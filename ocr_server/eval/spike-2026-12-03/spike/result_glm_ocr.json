@@ -1,0 +1,35 @@
+{
+ "test": "glm_ocr",
+ "model": "zai-org/GLM-OCR",
+ "ok": true,
+ "load_s": 130.0,
+ "pages": [
+  {
+   "variant": 1,
+   "page": "page_001.jpg",
+   "seconds": 10.3,
+   "chars": 426,
+   "tokens": 154,
+   "finish": "stop",
+   "start": "PART - A\n\nQ. No. 1. [ b ] Answer: A dedicated application.\n2. [ b ] Answer: Data processing and control.\n3. [ c ] Answer: Real-Time operating system.\n4. [ a ] Answer: Power Management unit.\n5. [ c ] A"
+  },
+  {
+   "variant": 1,
+   "page": "page_002.jpg",
+   "seconds": 9.2,
+   "chars": 603,
+   "tokens": 132,
+   "finish": "stop",
+   "start": "SECTION-BC\n\n21. b) Embedded Systems:\n\nDefinition:\nAn embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications, etc."
+  },
+  {
+   "variant": 1,
+   "page": "page_003.jpg",
+   "seconds": 9.8,
+   "chars": 719,
+   "tokens": 158,
+   "finish": "stop",
+   "start": "ii) Low-power consumption:\nSince most of the devices are battery powered, low power consumption is required.\n\niii) Memory:\nIt has low-memory, only less data will be stored.\n\niv) User Interaction:\nUser"
+  }
+ ]
+}

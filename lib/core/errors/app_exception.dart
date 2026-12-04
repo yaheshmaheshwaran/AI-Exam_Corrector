@@ -119,3 +119,13 @@ class PipelineException extends AppException {
   final String? stage;
   final int? page;
 }
+
+/// The OCR server (the Kaggle notebook) could not read a page: it is off,
+/// its address changed, or it failed on the page.
+class ScanServerException extends AppException {
+  const ScanServerException(super.message, {this.offline = false, this.page});
+
+  /// Not reachable at all, rather than failing on one page.
+  final bool offline;
+  final int? page;
+}

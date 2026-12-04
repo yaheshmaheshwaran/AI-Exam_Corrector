@@ -79,13 +79,27 @@ abstract class Workspace extends ChangeNotifier {
         pdfReader = pdfService,
         keyTextReader = keyReader,
         reportExporter = exporter {
-    if (!ai.hasModelAccess) {
-      statusText = notReadyMessage;
-      statusError = true;
-    }
+    _sayIfNotReady();
+  }
+
+  /// Puts the reason in the status bar while nothing can run.
+  void _sayIfNotReady() {
+    final bool ready = _scanOnly ? aiSettings.hasOcrServer : aiSettings.hasModelAccess;
+    if (ready) return;
+    statusText = _scanOnly ? notReadyMessage : AiSettings.notReadyMessage;
+    statusError = true;
   }
 
   final MarkingPipeline Function() pipelineOf;
+
+  /// This version scans and maps answers to questions; marking comes back
+  /// with the redesign. Tests of the old marking flow turn it off.
+  bool get scanOnly => _scanOnly;
+  bool _scanOnly = true;
+  set scanOnly(bool value) {
+    _scanOnly = value;
+    _sayIfNotReady();
+  }
 
   /// Keeps the computer awake and reports progress during a background run.
   final BackgroundSignals backgroundSignals;
@@ -102,8 +116,10 @@ abstract class Workspace extends ChangeNotifier {
 
 
 
-  /// What the teacher is told while no model can be reached at all.
-  static const String notReadyMessage = AiSettings.notReadyMessage;
+  /// What the teacher is told while no reading server is set.
+  static const String notReadyMessage =
+      'Paste the reading server address in Settings → Reading server to start scanning. '
+      'The Kaggle notebook prints it when it starts.';
   final DocumentInspector documentInspector;
   final FilePickerService picker;
   final SettingsStore settingsStore;
@@ -402,6 +418,7 @@ abstract class Workspace extends ChangeNotifier {
     MarkedScript script,
     CancellationToken token, {
     bool backup = false,
+    bool prepareOnly = false,
     void Function()? onMarking,
   });
 

@@ -1,0 +1,36 @@
+{
+ "_about": "Word-level checks the scorer looks for in each model's text. 'spelling': the student's own misspelling must appear as written. 'struck': a word the student crossed out. 'label': a question label that maps answers to questions. All readings confirmed by the user on 2026-12-03.",
+ "page_001": {
+  "spelling": [
+   "Arudino"
+  ],
+  "label": [
+   "Q\\.?\\s*No\\.?\\s*1",
+   "10\\s*\\."
+  ]
+ },
+ "page_002": {
+  "spelling": [
+   "Defenition"
+  ],
+  "struck": [
+   "B"
+  ],
+  "label": [
+   "21\\s*\\.?\\s*b\\s*\\)",
+   "SECTION"
+  ]
+ },
+ "page_003": {
+  "spelling": [
+   "curtain",
+   "exceded"
+  ],
+  "struck": [
+   "no"
+  ],
+  "label": [
+   "CONSTRA"
+  ]
+ }
+}

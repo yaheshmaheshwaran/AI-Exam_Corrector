@@ -1,0 +1,11 @@
+PART - A
+Q. No. 1. [ b ] Answer: A dedicated application.
+2. [ b ] Answer: Data processing and control.
+3. [ c ] Answer: Real-Time operating system.
+4. [ a ] Answer: Power Management Unit.
+5. [ c ] Answer: ATMega 328P
+6. [ c ] Answer: loop()
+7. [ b ] Answer: To simulate varying voltages between 0V and 5V.
+8. [ c ] Answer: Arudino Mega 2560.
+9. [ b ] Answer: DHT11 sensor.
+10. [ c ] Answer: HC-SR04 ultrasonic.

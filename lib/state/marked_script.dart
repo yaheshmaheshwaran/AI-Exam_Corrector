@@ -8,6 +8,7 @@ import 'package:exam_corrector/models/section_totals.dart';
 enum ScriptStatus {
   waiting('Not marked'),
   processing('Marking…'),
+  mapped('Mapped'),
   failed('Stopped'),
   reviewRequired('To review'),
   marked('Marked');
@@ -52,7 +53,8 @@ class MarkedScript {
     if (processing) return ScriptStatus.processing;
     final CorrectionResult? marked = result;
     if (marked == null) {
-      return error == null ? ScriptStatus.waiting : ScriptStatus.failed;
+      if (error != null) return ScriptStatus.failed;
+      return assessment == null ? ScriptStatus.waiting : ScriptStatus.mapped;
     }
     return reviews.outstanding(marked) > 0
         ? ScriptStatus.reviewRequired

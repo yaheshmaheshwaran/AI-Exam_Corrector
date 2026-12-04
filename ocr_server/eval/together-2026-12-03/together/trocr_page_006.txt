@@ -1,0 +1,29 @@
+22. also
+Arduino programming :
+actions .
+cis setupcs :
+structed .
+setupics is the function used to
+initializer .
+# It is a function where initiatisation occurs
+E program starts .
+information
+# It runs only once , and moves to the
+the
+next .
+example :
+void setups .
+e
+pin Mode (13 , output ) ;
+serial . begin ( around ;
+y
+ii ) loop ( ) :
+s loopcs is the function where the
+complementation runs .
+if
+# It runs continuously .
+" The block of , code given here is run .
+the code is implemented here .
+21
+6
+Page No.

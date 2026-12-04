@@ -1,0 +1,354 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "zai-org/GLM-OCR",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "0. No. 1. [ b ] Answer: A dedicated application.\n2. [ b ] Answer: Data processing and control.\n3. [ c ] Answer: Real-Time operating system.\n4. [ a ] Answer: Power Management unit.\n5. [ c ] Answer: ATMega 328P.\n6. [ c ] Answer: loop()\n7. [ b ] Answer: To simulate varying voltages between 0V and 5V.\n8. [ c ] Answer: Arduino Mega 2560.\n9. [ b ] Answer: DHT11 sensor.\n10. [ c ] Answer: HC-SRO4 ultrasonic.",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "0. No. 1. [ b ] Answer: A dedicated application.",
+   "box": [
+    0.0175,
+    0.1381,
+    0.539,
+    0.1723
+   ],
+   "rows": [
+    [
+     0.0175,
+     0.1381,
+     0.539,
+     0.1723
+    ]
+   ],
+   "match": 0.927,
+   "region_id": "r1",
+   "indent": -0.0406,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "2. [ b ] Answer: Data processing and control.",
+   "box": [
+    0.0744,
+    0.159,
+    0.5602,
+    0.195
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.159,
+     0.5602,
+     0.195
+    ]
+   ],
+   "match": 0.838,
+   "region_id": "r1",
+   "indent": 0.0163,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "3. [ c ] Answer: Real-Time operating system.",
+   "box": [
+    0.0744,
+    0.1843,
+    0.9419,
+    0.2219
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.1843,
+     0.9419,
+     0.2219
+    ]
+   ],
+   "match": 0.769,
+   "region_id": "r1",
+   "indent": 0.0163,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "4. [ a ] Answer: Power Management unit.",
+   "box": [
+    0.0744,
+    0.2069,
+    0.5269,
+    0.2428
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.2069,
+     0.5269,
+     0.2428
+    ]
+   ],
+   "match": 0.847,
+   "region_id": "r1",
+   "indent": 0.0163,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "5. [ c ] Answer: ATMega 328P.",
+   "box": [
+    0.0714,
+    0.2364,
+    0.4289,
+    0.2659
+   ],
+   "rows": [
+    [
+     0.0714,
+     0.2364,
+     0.4289,
+     0.2659
+    ]
+   ],
+   "match": 0.596,
+   "region_id": "r1",
+   "indent": 0.0133,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "6. [ c ] Answer: loop()",
+   "box": [
+    0.0684,
+    0.2651,
+    0.3702,
+    0.2864
+   ],
+   "rows": [
+    [
+     0.0684,
+     0.2651,
+     0.3702,
+     0.2864
+    ]
+   ],
+   "match": 0.579,
+   "region_id": "r1",
+   "indent": 0.0103,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "7. [ b ] Answer: To simulate varying voltages between 0V and 5V.",
+   "box": [
+    0.0714,
+    0.2736,
+    0.7979,
+    0.3147
+   ],
+   "rows": [
+    [
+     0.0714,
+     0.2736,
+     0.7979,
+     0.3147
+    ]
+   ],
+   "match": 0.764,
+   "region_id": "r1",
+   "indent": 0.0133,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 29,
+     "end": 36
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "8. [ c ] Answer: Arduino Mega 2560.",
+   "box": [
+    0.0702,
+    0.3083,
+    0.5148,
+    0.3386
+   ],
+   "rows": [
+    [
+     0.0702,
+     0.3083,
+     0.5148,
+     0.3386
+    ]
+   ],
+   "match": 0.688,
+   "region_id": "r1",
+   "indent": 0.0121,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "9. [ b ] Answer: DHT11 sensor.",
+   "box": [
+    0.0684,
+    0.3382,
+    0.4628,
+    0.3621
+   ],
+   "rows": [
+    [
+     0.0684,
+     0.3382,
+     0.4628,
+     0.3621
+    ]
+   ],
+   "match": 0.769,
+   "region_id": "r1",
+   "indent": 0.0103,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "10. [ c ] Answer: HC-SRO4 ultrasonic.",
+   "box": [
+    0.0581,
+    0.3621,
+    0.5185,
+    0.3899
+   ],
+   "rows": [
+    [
+     0.0581,
+     0.3621,
+     0.5185,
+     0.3899
+    ]
+   ],
+   "match": 0.848,
+   "region_id": "r1",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "table",
+   "label": "table",
+   "box": [
+    0.0,
+    0.1022,
+    1.0,
+    0.8884
+   ],
+   "order": 1,
+   "html": "<table><tr><td></td><td>UNIT -1</td></tr><tr><td>C.No.1.</td><td>1 b 1 Answer: A dedicated application.</td></tr><tr><td>2.</td><td>1 b 1 Answer: Data processing and control.</td></tr><tr><td>3.</td><td>1 c 1 Answer: Real-Time operating system.</td></tr><tr><td>4.</td><td>1 a 1 Answer: Power Management unit.</td></tr><tr><td>5.</td><td>1 c 1 Answer: ATmega328P...</td></tr><tr><td>6.</td><td>1 c 1 Answer: loop(s)...</td></tr><tr><td>7.</td><td>1 b 1 Answer: To simulate varying voltages between or and sv.</td></tr><tr><td>8.</td><td>1 c 1 Answer: Arduino Mega 2560.</td></tr><tr><td>9.</td><td>1 b 1 Answer: DHTT sensor...</td></tr><tr><td>10.</td><td>1 c 1 Answer: HC-PROA ultrasonic.</td></tr></table>"
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.3787,
+    0.1206,
+    0.4622,
+    0.1419
+   ],
+   "check_text": "about - a"
+  },
+  {
+   "box": [
+    0.3406,
+    0.4874,
+    0.533,
+    0.5118
+   ],
+   "check_text": "Later in a second"
+  },
+  {
+   "box": [
+    0.3823,
+    0.8226,
+    0.4943,
+    0.8452
+   ],
+   "check_text": "recognition . l"
+  }
+ ],
+ "edge_rows": [
+  [
+   0.9607,
+   0.2048,
+   1.0,
+   0.2232
+  ],
+  [
+   0.9716,
+   0.2531,
+   1.0,
+   0.2706
+  ]
+ ],
+ "watermarks": [],
+ "warnings": [
+  "main reader failed; page read by the backup (zai-org/GLM-OCR)",
+  "3 row(s) of writing are not in the reader's text; see missed_rows"
+ ],
+ "timings": {
+  "layout_lines_s": 1.86,
+  "spelling_check_s": 2.59,
+  "reader_s": 2.33,
+  "total_s": 121.78
+ },
+ "red_ink_share": 0.014
+}

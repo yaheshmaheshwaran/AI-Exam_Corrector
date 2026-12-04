@@ -1,0 +1,30 @@
+{
+ "test": "paddleocr_vl_1.6_native",
+ "ok": true,
+ "load_s": 34.7,
+ "pages": [
+  {
+   "page": "page_001.jpg",
+   "seconds": 11.4,
+   "blocks": {
+    "table": 1
+   }
+  },
+  {
+   "page": "page_002.jpg",
+   "seconds": 8.0,
+   "blocks": {
+    "text": 13,
+    "paragraph_title": 1
+   }
+  },
+  {
+   "page": "page_003.jpg",
+   "seconds": 9.7,
+   "blocks": {
+    "text": 7
+   }
+  }
+ ],
+ "peak_gpu_mb": 8121
+}

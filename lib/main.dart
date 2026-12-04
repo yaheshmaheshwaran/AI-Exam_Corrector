@@ -10,7 +10,13 @@ import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/app/app.dart';
 import 'package:exam_corrector/core/config/app_config.dart';
+import 'package:exam_corrector/marking/exam/question_paper/model_question_paper_extractor.dart';
+import 'package:exam_corrector/marking/exam/question_paper/question_paper_parser.dart';
 import 'package:exam_corrector/marking/marking_pipeline.dart';
+import 'package:exam_corrector/marking/marking_settings.dart';
+import 'package:exam_corrector/scanning/ocr_page_reader.dart';
+import 'package:exam_corrector/scanning/ocr_server_client.dart';
+import 'package:exam_corrector/scanning/scanned_paper_extractor.dart';
 import 'package:exam_corrector/marking/script/pages.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
 import 'package:exam_corrector/services/window_chrome.dart';
@@ -109,10 +115,41 @@ Future<void> main() async {
     Directory('${(support ?? Directory.systemTemp).path}${Platform.pathSeparator}cache'),
     enabled: config.cacheEnabled,
   );
+  // The OCR server (the Kaggle notebook) reads every page. One client per
+  // address: pasting a new address in Settings is picked up by the next scan.
+  OcrServerClient? ocrClient;
+  OcrServerClient? ocr() {
+    final String? address = controller.ai.ocrServer;
+    if (address == null || address.isEmpty) return null;
+    if (ocrClient?.address != OcrServerClient.normalise(address)) {
+      ocrClient?.close();
+      ocrClient = OcrServerClient(address);
+    }
+    return ocrClient;
+  }
+
   final MarkingPipeline pipeline = MarkingPipeline(
     settings: () => controller.markingSettings,
     store: store,
     client: models,
+    reader: (MarkingSettings _) => OcrPageReader(
+      ocr() ??
+          (throw const ScanServerException(
+            'Paste the reading server address in Settings → Reading server first.',
+            offline: true,
+          )),
+      store,
+    ),
+    // A paper's own text when it has one; a scanned paper is read on the OCR
+    // server first. Rules first, Gemini only when they fail.
+    questionExtractor: ScannedPaperExtractor(
+      inner: CompositeQuestionPaperExtractor(
+        parser: const HeuristicQuestionPaperParser(),
+        model: ModelQuestionPaperExtractor(models, () => controller.markingSettings),
+      ),
+      client: ocr,
+      store: store,
+    ),
   );
 
   controller = CorrectionController(

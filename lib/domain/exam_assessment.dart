@@ -1,5 +1,6 @@
 import 'package:exam_corrector/domain/evidence.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
+import 'package:exam_corrector/domain/paper_snaps.dart';
 import 'package:exam_corrector/domain/page_region.dart';
 import 'package:exam_corrector/domain/processing_job.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
@@ -24,7 +25,12 @@ class ExamAssessment {
     this.result,
     this.warnings = const <String>[],
     this.syllabus,
+    this.paperSnaps,
   });
+
+  /// The question paper's page images and where each question is on them;
+  /// null when the paper has no text to find them by (a scan).
+  final PaperSnaps? paperSnaps;
 
   final ProcessingJob job;
   final ExamDocument answerSheet;
@@ -71,6 +77,7 @@ class ExamAssessment {
       result: result == null ? this.result : result(),
       warnings: warnings ?? this.warnings,
       syllabus: syllabus,
+      paperSnaps: paperSnaps,
     );
   }
 }

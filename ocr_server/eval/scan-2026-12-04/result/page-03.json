@@ -1,0 +1,587 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "ii) Low-power consumption:\nSince most of the devices are battery powered, low power consumption is required.\n\niii) Memory:\nIt has ~~low~~ low-memory. only less data will be stored.\n\niv) User Interaction:\nUser can not alter any embedded device because it is present in a larger system.\n\nCONTRAINTS:\n\ni) Low - Power consumption/ Power Dissipation:\nThe power consumption is limited or low because most of the devices are battery powered.\n\nii) Speed of Processor:\nThe device will work according to the certain level that a processor can complete. It will not work well when exceeded.\n\niii) Memory consumption:\nMemory consumption is low because, it has only limited memory space. So it contains specific information/tasks of the device.\n\nPage No. 3",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "ii) Low-power consumption:",
+   "box": [
+    0.2317,
+    0.1548,
+    0.5971,
+    0.1868
+   ],
+   "rows": [
+    [
+     0.2317,
+     0.1548,
+     0.5971,
+     0.1868
+    ]
+   ],
+   "match": 0.98,
+   "region_id": "r3",
+   "indent": 0.092,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "Since most of the devices are battery powered, low power consumption is required.",
+   "box": [
+    0.1869,
+    0.2018,
+    0.9274,
+    0.2407
+   ],
+   "rows": [
+    [
+     0.1869,
+     0.2018,
+     0.9274,
+     0.2407
+    ]
+   ],
+   "match": 0.683,
+   "region_id": "r4",
+   "indent": 0.0472,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "iii) Memory:",
+   "box": [
+    0.2263,
+    0.2424,
+    0.3781,
+    0.2668
+   ],
+   "rows": [
+    [
+     0.2263,
+     0.2424,
+     0.3781,
+     0.2668
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.0866,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "It has low low-memory. only less data will be stored.",
+   "box": [
+    0.1742,
+    0.2569,
+    0.9583,
+    0.3198
+   ],
+   "rows": [
+    [
+     0.3273,
+     0.2569,
+     0.9583,
+     0.295
+    ],
+    [
+     0.1742,
+     0.2924,
+     0.4362,
+     0.3198
+    ]
+   ],
+   "match": 0.95,
+   "region_id": "r5",
+   "indent": 0.0345,
+   "struck_by_reader": [
+    {
+     "start": 7,
+     "end": 10
+    }
+   ],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "iv) User Interaction:",
+   "box": [
+    0.2275,
+    0.3241,
+    0.533,
+    0.3446
+   ],
+   "rows": [
+    [
+     0.2275,
+     0.3241,
+     0.533,
+     0.3446
+    ]
+   ],
+   "match": 0.974,
+   "region_id": "r6",
+   "indent": 0.0878,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "User can not alter any embedded device because it is present in a larger system.",
+   "box": [
+    0.1573,
+    0.3425,
+    0.8917,
+    0.4348
+   ],
+   "rows": [
+    [
+     0.2813,
+     0.3425,
+     0.8917,
+     0.3749
+    ],
+    [
+     0.1621,
+     0.372,
+     0.853,
+     0.4032
+    ],
+    [
+     0.1573,
+     0.4049,
+     0.2728,
+     0.4348
+    ]
+   ],
+   "match": 0.968,
+   "region_id": "r6",
+   "indent": 0.0176,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 66,
+     "end": 72
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "CONTRAINTS:",
+   "box": [
+    0.1397,
+    0.4643,
+    0.3218,
+    0.4844
+   ],
+   "rows": [
+    [
+     0.1397,
+     0.4643,
+     0.3218,
+     0.4844
+    ]
+   ],
+   "match": 0.952,
+   "region_id": null,
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 0,
+     "end": 10
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "i) Low - Power consumption/ Power Dissipation:",
+   "box": [
+    0.2172,
+    0.4865,
+    0.8766,
+    0.5156
+   ],
+   "rows": [
+    [
+     0.2172,
+     0.4865,
+     0.8766,
+     0.5156
+    ]
+   ],
+   "match": 0.988,
+   "region_id": "r7",
+   "indent": 0.0775,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "The power consumption is limited or low because most of the devices are battery powered.",
+   "box": [
+    0.1476,
+    0.5156,
+    0.9613,
+    0.5998
+   ],
+   "rows": [
+    [
+     0.2904,
+     0.5156,
+     0.9492,
+     0.5425
+    ],
+    [
+     0.1591,
+     0.5468,
+     0.9613,
+     0.572
+    ],
+    [
+     0.1476,
+     0.575,
+     0.2904,
+     0.5998
+    ]
+   ],
+   "match": 0.994,
+   "region_id": "r7",
+   "indent": 0.0079,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 80,
+     "end": 87
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "ii) Speed of Processor:",
+   "box": [
+    0.2081,
+    0.6054,
+    0.5535,
+    0.628
+   ],
+   "rows": [
+    [
+     0.2081,
+     0.6054,
+     0.5535,
+     0.628
+    ]
+   ],
+   "match": 0.952,
+   "region_id": "r8",
+   "indent": 0.0684,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "The device will work according to the certain level that a processor can complete. It will not work well when exceeded.",
+   "box": [
+    0.1397,
+    0.6323,
+    0.9716,
+    0.7165
+   ],
+   "rows": [
+    [
+     0.2795,
+     0.6323,
+     0.9165,
+     0.6584
+    ],
+    [
+     0.1488,
+     0.6614,
+     0.9716,
+     0.6896
+    ],
+    [
+     0.1397,
+     0.6926,
+     0.778,
+     0.7165
+    ]
+   ],
+   "match": 0.944,
+   "region_id": "r8",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 38,
+     "end": 45
+    },
+    {
+     "start": 110,
+     "end": 118
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "iii) Memory consumption:",
+   "box": [
+    0.1906,
+    0.726,
+    0.5372,
+    0.7469
+   ],
+   "rows": [
+    [
+     0.1906,
+     0.726,
+     0.5372,
+     0.7469
+    ]
+   ],
+   "match": 1.0,
+   "region_id": null,
+   "indent": 0.0509,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "Memory consumption is low because, it has only limited memory space. So it contains specific information/tasks of the device.",
+   "box": [
+    0.1204,
+    0.7542,
+    0.908,
+    0.8375
+   ],
+   "rows": [
+    [
+     0.2619,
+     0.7542,
+     0.905,
+     0.7781
+    ],
+    [
+     0.1367,
+     0.7811,
+     0.8736,
+     0.8072
+    ],
+    [
+     0.1204,
+     0.8102,
+     0.908,
+     0.8375
+    ]
+   ],
+   "match": 0.967,
+   "region_id": "r9",
+   "indent": -0.0193,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l14",
+   "order": 14,
+   "kind": "footer",
+   "text": "Page No. 3",
+   "box": [
+    0.3872,
+    0.8354,
+    0.5209,
+    0.8615
+   ],
+   "rows": [
+    [
+     0.3872,
+     0.8354,
+     0.5209,
+     0.8615
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.3884,
+    0.8418,
+    0.4701,
+    0.8585
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.4912,
+    0.8414,
+    0.5172,
+    0.8585
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2281,
+    0.1586,
+    0.9679,
+    0.2125
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1839,
+    0.2056,
+    0.9407,
+    0.2407
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1881,
+    0.2403,
+    0.9631,
+    0.2984
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1561,
+    0.3206,
+    0.9032,
+    0.4361
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.147,
+    0.4857,
+    0.9728,
+    0.5994
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1331,
+    0.6075,
+    0.9873,
+    0.7191
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1313,
+    0.782,
+    0.899,
+    0.8106
+   ],
+   "order": 9
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 5.69,
+  "spelling_check_s": 2.6,
+  "reader_s": 49.21,
+  "total_s": 49.42
+ },
+ "red_ink_share": 0.0001
+}

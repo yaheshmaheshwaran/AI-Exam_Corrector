@@ -1,0 +1,148 @@
+{
+ "pages": 6,
+ "ok": true,
+ "paddle_server_start_s": 255.1,
+ "nanonets_server_start_s": 0.0,
+ "memory_after_servers_mb": {
+  "0": 6545,
+  "1": 11931
+ },
+ "paddle_load_s": 27.7,
+ "trocr_load_s": 40.0,
+ "wall_s_all_pages": 79.5,
+ "wall_s_per_page": 13.24,
+ "nanonets": [
+  {
+   "page": "page_001",
+   "nanonets_s": 79.46,
+   "tokens": 431
+  },
+  {
+   "page": "page_002",
+   "nanonets_s": 46.76,
+   "tokens": 130
+  },
+  {
+   "page": "page_003",
+   "nanonets_s": 57.86,
+   "tokens": 155
+  },
+  {
+   "page": "page_004",
+   "nanonets_s": 69.36,
+   "tokens": 182
+  },
+  {
+   "page": "page_005",
+   "nanonets_s": 27.67,
+   "tokens": 151
+  },
+  {
+   "page": "page_006",
+   "nanonets_s": 16.18,
+   "tokens": 119
+  }
+ ],
+ "paddle": [
+  {
+   "page": "page_001",
+   "lines_s": 2.31,
+   "layout_s": 37.33,
+   "lines": 32,
+   "blocks": {
+    "table": 1
+   }
+  },
+  {
+   "page": "page_002",
+   "lines_s": 0.18,
+   "layout_s": 2.57,
+   "lines": 23,
+   "blocks": {
+    "text": 13,
+    "paragraph_title": 1
+   }
+  },
+  {
+   "page": "page_003",
+   "lines_s": 0.18,
+   "layout_s": 2.96,
+   "lines": 25,
+   "blocks": {
+    "text": 7
+   }
+  },
+  {
+   "page": "page_004",
+   "lines_s": 0.18,
+   "layout_s": 3.04,
+   "lines": 31,
+   "blocks": {
+    "text": 8,
+    "image": 1,
+    "paragraph_title": 3
+   }
+  },
+  {
+   "page": "page_005",
+   "lines_s": 0.17,
+   "layout_s": 3.34,
+   "lines": 29,
+   "blocks": {
+    "text": 6,
+    "image": 1,
+    "footer": 1
+   }
+  },
+  {
+   "page": "page_006",
+   "lines_s": 0.18,
+   "layout_s": 2.64,
+   "lines": 29,
+   "blocks": {
+    "text": 11,
+    "footer": 1,
+    "number": 1
+   }
+  }
+ ],
+ "trocr": [
+  {
+   "page": "page_001",
+   "trocr_s": 3.84,
+   "lines": 32
+  },
+  {
+   "page": "page_002",
+   "trocr_s": 2.0,
+   "lines": 23
+  },
+  {
+   "page": "page_003",
+   "trocr_s": 2.42,
+   "lines": 25
+  },
+  {
+   "page": "page_004",
+   "trocr_s": 2.76,
+   "lines": 31
+  },
+  {
+   "page": "page_005",
+   "trocr_s": 3.18,
+   "lines": 29
+  },
+  {
+   "page": "page_006",
+   "trocr_s": 2.68,
+   "lines": 29
+  },
+  {
+   "trocr_peak_mb": 1535
+  }
+ ],
+ "peak_gpu_mb": {
+  "0": 8447,
+  "1": 12101
+ }
+}

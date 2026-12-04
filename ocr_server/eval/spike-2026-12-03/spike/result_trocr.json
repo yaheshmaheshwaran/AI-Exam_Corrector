@@ -1,0 +1,92 @@
+{
+ "test": "trocr_large_handwritten",
+ "ok": true,
+ "load_s": 19.7,
+ "pages": [
+  {
+   "page": "page_001.jpg",
+   "lines": 32,
+   "seconds": 18.84,
+   "mean_conf": 0.26
+  },
+  {
+   "page": "page_002.jpg",
+   "lines": 23,
+   "seconds": 1.07,
+   "mean_conf": 0.578
+  },
+  {
+   "page": "page_003.jpg",
+   "lines": 25,
+   "seconds": 1.27,
+   "mean_conf": 0.56
+  }
+ ],
+ "samples": [
+  {
+   "text": "part - A",
+   "conf": 0.165
+  },
+  {
+   "text": "I Answer . A dedicated application .",
+   "conf": 0.389
+  },
+  {
+   "text": "Q. No. 1 .",
+   "conf": 0.336
+  },
+  {
+   "text": "1 b .",
+   "conf": 0.175
+  },
+  {
+   "text": "I answer data processing and control .",
+   "conf": 0.362
+  },
+  {
+   "text": "2 .",
+   "conf": 0.148
+  },
+  {
+   "text": "I b .",
+   "conf": 0.192
+  },
+  {
+   "text": "I Answer Real-Time operating system .",
+   "conf": 0.399
+  },
+  {
+   "text": "section - Pac .",
+   "conf": 0.366
+  },
+  {
+   "text": "Embedded Systems :",
+   "conf": 0.489
+  },
+  {
+   "text": "21-6 ) .",
+   "conf": 0.505
+  },
+  {
+   "text": "Defenition :",
+   "conf": 0.444
+  },
+  {
+   "text": "An embedded system is a system which has",
+   "conf": 0.899
+  },
+  {
+   "text": "embedded software and computer hardware working",
+   "conf": 0.777
+  },
+  {
+   "text": "together to complete a specific functions , applications ,",
+   "conf": 0.979
+  },
+  {
+   "text": "etc.",
+   "conf": 0.256
+  }
+ ],
+ "peak_gpu_mb": 1593
+}

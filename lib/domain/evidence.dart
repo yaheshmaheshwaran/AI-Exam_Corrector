@@ -26,6 +26,9 @@ enum EvidenceBasis {
 enum ReadingSource {
   textLayer('text layer'),
   vision('vision model'),
+
+  /// The Marklume OCR server: Nanonets' reading, placed and checked.
+  ocrServer('OCR server'),
   teacher('teacher');
 
   const ReadingSource(this.label);

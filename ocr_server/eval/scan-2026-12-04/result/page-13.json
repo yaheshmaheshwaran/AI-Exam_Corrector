@@ -1,0 +1,591 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "15. **Arduino Boards :**\n\n<table>\n  <tr>\n    <td>1) Arduino Uno</td>\n    <td>-</td>\n    <td>General purpose board.</td>\n  </tr>\n  <tr>\n    <td>(i) Arduino Nano</td>\n    <td>-</td>\n    <td>More complexed than uno.</td>\n  </tr>\n  <tr>\n    <td>(ii) Arduino Leonardo</td>\n    <td>-</td>\n    <td>USB pin purposes.</td>\n  </tr>\n  <tr>\n    <td>(iv) Arduino Ethernet</td>\n    <td>-</td>\n    <td>Used for Ethernet purposes.</td>\n  </tr>\n  <tr>\n    <td>vs Arduino Mega 2560</td>\n    <td>-</td>\n    <td>Used for complexed functions.</td>\n  </tr>\n</table>\n\n16. **Analog I/O function :**\n\n<table>\n  <tr>\n    <td>i) pinMode -</td>\n    <td>- Reads the pin as input.</td>\n  </tr>\n  <tr>\n    <td>(i) AnalogWrite -</td>\n    <td>- Writes in analog pin.</td>\n  </tr>\n  <tr>\n    <td>(ii) AnalogRead -</td>\n    <td>- Reads / gets data from PWM pins.</td>\n  </tr>\n</table>\n\n17. **Arduino Mega 2560 :**\n\nIt uses ARMega 2560 processor with 16 kHz clock speed with a RAM of 4KB & EEPROM of 16KB. So it can be used effectively for a smart parking system because it handles large data.\n\nPage No. 13",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "15. Arduino Boards :",
+   "box": [
+    0.0714,
+    0.1569,
+    0.3618,
+    0.1826
+   ],
+   "rows": [
+    [
+     0.0714,
+     0.1569,
+     0.3618,
+     0.1826
+    ]
+   ],
+   "match": 0.824,
+   "region_id": "r3",
+   "indent": 0.0133,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 4,
+     "end": 11
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "table_row",
+   "text": "1) Arduino Uno | - | General purpose board.",
+   "box": [
+    0.1633,
+    0.1945,
+    0.8221,
+    0.2334
+   ],
+   "rows": [
+    [
+     0.1633,
+     0.1945,
+     0.8221,
+     0.2334
+    ]
+   ],
+   "match": 0.944,
+   "region_id": "r4",
+   "indent": 0.1052,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 3,
+     "end": 10
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "table_row",
+   "text": "(i) Arduino Nano | - | More complexed than uno.",
+   "box": [
+    0.1531,
+    0.2236,
+    0.8693,
+    0.2604
+   ],
+   "rows": [
+    [
+     0.1531,
+     0.2236,
+     0.8693,
+     0.2604
+    ]
+   ],
+   "match": 0.886,
+   "region_id": "r4",
+   "indent": 0.095,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "table_row",
+   "text": "(ii) Arduino Leonardo | - | USB pin purposes.",
+   "box": [
+    0.15,
+    0.2548,
+    0.7459,
+    0.2907
+   ],
+   "rows": [
+    [
+     0.15,
+     0.2548,
+     0.7459,
+     0.2907
+    ]
+   ],
+   "match": 0.93,
+   "region_id": "r6",
+   "indent": 0.0919,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "table_row",
+   "text": "(iv) Arduino Ethernet | - | Used for Ethernet purposes.",
+   "box": [
+    0.147,
+    0.2788,
+    0.8826,
+    0.3211
+   ],
+   "rows": [
+    [
+     0.147,
+     0.2788,
+     0.8826,
+     0.3211
+    ]
+   ],
+   "match": 0.87,
+   "region_id": "r7",
+   "indent": 0.0889,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 5,
+     "end": 12
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "table_row",
+   "text": "vs Arduino Mega 2560 | - | Used for complexed functions.",
+   "box": [
+    0.1391,
+    0.3006,
+    0.9214,
+    0.3523
+   ],
+   "rows": [
+    [
+     0.1391,
+     0.3006,
+     0.9214,
+     0.3523
+    ]
+   ],
+   "match": 0.721,
+   "region_id": "r8",
+   "indent": 0.081,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "16. Analog I/O function :",
+   "box": [
+    0.0581,
+    0.3792,
+    0.3781,
+    0.401
+   ],
+   "rows": [
+    [
+     0.0581,
+     0.3792,
+     0.3781,
+     0.401
+    ]
+   ],
+   "match": 0.955,
+   "region_id": "r10",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "table_row",
+   "text": "i) pinMode - | - Reads the pin as input.",
+   "box": [
+    0.1845,
+    0.4237,
+    0.7399,
+    0.4587
+   ],
+   "rows": [
+    [
+     0.1845,
+     0.4237,
+     0.7399,
+     0.4587
+    ]
+   ],
+   "match": 0.848,
+   "region_id": "r9",
+   "indent": 0.1264,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 17,
+     "end": 22
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "table_row",
+   "text": "(i) AnalogWrite - | - Writes in analog pin.",
+   "box": [
+    0.1875,
+    0.457,
+    0.6606,
+    0.4844
+   ],
+   "rows": [
+    [
+     0.1875,
+     0.457,
+     0.6606,
+     0.4844
+    ]
+   ],
+   "match": 0.912,
+   "region_id": "r11",
+   "indent": 0.1294,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "table_row",
+   "text": "(ii) AnalogRead - | - Reads / gets data from PWM pins.",
+   "box": [
+    0.1815,
+    0.481,
+    0.9062,
+    0.5147
+   ],
+   "rows": [
+    [
+     0.1815,
+     0.481,
+     0.9062,
+     0.5147
+    ]
+   ],
+   "match": 0.921,
+   "region_id": "r12",
+   "indent": 0.1234,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 22,
+     "end": 27
+    }
+   ]
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "17. Arduino Mega 2560 :",
+   "box": [
+    0.0448,
+    0.5447,
+    0.415,
+    0.5686
+   ],
+   "rows": [
+    [
+     0.0448,
+     0.5447,
+     0.415,
+     0.5686
+    ]
+   ],
+   "match": 0.95,
+   "region_id": "r13",
+   "indent": -0.0133,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 4,
+     "end": 11
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "It uses ARMega 2560 processor with 16 kHz clock speed with a RAM of 4KB & EEPROM of 16KB. So it can be used effectively for a smart parking system because it handles large data.",
+   "box": [
+    0.1059,
+    0.5686,
+    0.997,
+    0.6866
+   ],
+   "rows": [
+    [
+     0.2051,
+     0.5686,
+     0.9256,
+     0.5981
+    ],
+    [
+     0.1222,
+     0.599,
+     0.9734,
+     0.6259
+    ],
+    [
+     0.1204,
+     0.6272,
+     0.9419,
+     0.6571
+    ],
+    [
+     0.1059,
+     0.6571,
+     0.997,
+     0.6866
+    ]
+   ],
+   "match": 0.963,
+   "region_id": "r14",
+   "indent": 0.0478,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 8,
+     "end": 14
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "footer",
+   "text": "Page No. 13",
+   "box": [
+    0.3733,
+    0.8311,
+    0.5057,
+    0.8529
+   ],
+   "rows": [
+    [
+     0.3733,
+     0.8311,
+     0.5057,
+     0.8529
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.3751,
+    0.8345,
+    0.4513,
+    0.8495
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.4725,
+    0.8345,
+    0.5027,
+    0.8512
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1428,
+    0.1612,
+    0.3678,
+    0.1838
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1609,
+    0.1988,
+    0.8288,
+    0.2386
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.15,
+    0.227,
+    0.8772,
+    0.2642
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1488,
+    0.2565,
+    0.7544,
+    0.2933
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.147,
+    0.2835,
+    0.8923,
+    0.3198
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1416,
+    0.3091,
+    0.9232,
+    0.3514
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1857,
+    0.4297,
+    0.7453,
+    0.4575
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1283,
+    0.3805,
+    0.3848,
+    0.4053
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1845,
+    0.46,
+    0.6703,
+    0.4874
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1803,
+    0.4861,
+    0.9141,
+    0.5156
+   ],
+   "order": 12
+  },
+  {
+   "id": "r13",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1119,
+    0.5472,
+    0.4211,
+    0.5695
+   ],
+   "order": 13
+  },
+  {
+   "id": "r14",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1071,
+    0.5733,
+    0.9988,
+    0.6892
+   ],
+   "order": 14
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 2.1,
+  "spelling_check_s": 1.78,
+  "reader_s": 37.39,
+  "total_s": 37.53
+ },
+ "red_ink_share": 0.0002
+}

@@ -1,0 +1,22 @@
+{
+ "test": "ppocrv5_line_detection",
+ "ok": true,
+ "load_s": 12.4,
+ "pages": [
+  {
+   "page": "page_001.jpg",
+   "seconds": 0.66,
+   "lines": 32
+  },
+  {
+   "page": "page_002.jpg",
+   "seconds": 0.17,
+   "lines": 23
+  },
+  {
+   "page": "page_003.jpg",
+   "seconds": 0.16,
+   "lines": 25
+  }
+ ]
+}

@@ -1,0 +1,329 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "water has to be pumped or pumped out to the control tank.\n4. Then after making decision the processor will tell it to actuator and it will do the physical action.\n\nThe main mechanism used here is if-else conditional statements.\n\n<mermaid>\ngraph TD\n    subgraph Water Management System\n        A[Water-level sensor<br>Sensor data<br>(Overflow/Not)] --> B[Processor]\n        B -- \"Yes\" --> C[Pump the water to outer tank]\n        C --> D[Repeat]\n        B -- \"No\" --> E{No water?}\n        E -- \"Yes\" --> F[Pump more water]\n        F --> G[Repeat]\n        E -- \"No\" --> H[Nothing changed]\n    end\n\n    style A fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style B fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style C fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style D fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style E fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style F fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style G fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style H fill:#fff,stroke:#333,stroke-width:2px,color:#333\n</mermaid>\n\n<watermark>Beyond</watermark>\n\nPage No. 10",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "water has to be pumped or pumped out to the control tank.",
+   "box": [
+    0.3273,
+    0.1543,
+    0.9897,
+    0.2031
+   ],
+   "rows": [
+    [
+     0.3333,
+     0.1543,
+     0.9897,
+     0.1821
+    ],
+    [
+     0.3273,
+     0.1791,
+     0.539,
+     0.2031
+    ]
+   ],
+   "match": 0.904,
+   "region_id": "r4",
+   "indent": 0.1059,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [
+    [
+     0.3993,
+     0.1791,
+     0.4604,
+     0.2031
+    ]
+   ],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "4. Then after making decision the processor will tell it to actuator and it will do the physical action.",
+   "box": [
+    0.2874,
+    0.2031,
+    0.9123,
+    0.2792
+   ],
+   "rows": [
+    [
+     0.2874,
+     0.2031,
+     0.8869,
+     0.2313
+    ],
+    [
+     0.32,
+     0.2283,
+     0.9123,
+     0.2531
+    ],
+    [
+     0.3061,
+     0.2531,
+     0.5644,
+     0.2792
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.066,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "The main mechanism used here is if-else conditional statements.",
+   "box": [
+    0.2214,
+    0.3031,
+    0.8838,
+    0.3553
+   ],
+   "rows": [
+    [
+     0.2263,
+     0.3031,
+     0.8838,
+     0.3322
+    ],
+    [
+     0.2214,
+     0.3313,
+     0.5257,
+     0.3553
+    ]
+   ],
+   "match": 0.968,
+   "region_id": "r6",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "footer",
+   "text": "Page No. 10",
+   "box": [
+    0.5445,
+    0.5917,
+    0.726,
+    0.6199
+   ],
+   "rows": [
+    [
+     0.5445,
+     0.5917,
+     0.726,
+     0.6199
+    ]
+   ],
+   "match": 0.381,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.2214,
+    0.4305,
+    0.8306,
+    0.7392
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.4628,
+    0.8414,
+    0.5802,
+    0.8572
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.5499,
+    0.8414,
+    0.5789,
+    0.8563
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3218,
+    0.1586,
+    0.9952,
+    0.2031
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2855,
+    0.2065,
+    0.922,
+    0.2805
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2178,
+    0.3065,
+    0.8929,
+    0.3578
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2057,
+    0.3895,
+    0.3358,
+    0.4109
+   ],
+   "order": 7
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    subgraph Water Management System\n        A[Water-level sensor<br>Sensor data<br>(Overflow/Not)] --> B[Processor]\n        B -- \"Yes\" --> C[Pump the water to outer tank]\n        C --> D[Repeat]\n        B -- \"No\" --> E{No water?}\n        E -- \"Yes\" --> F[Pump more water]\n        F --> G[Repeat]\n        E -- \"No\" --> H[Nothing changed]\n    end\n\n    style A fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style B fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style C fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style D fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style E fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style F fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style G fill:#fff,stroke:#333,stroke-width:2px,color:#333\n    style H fill:#fff,stroke:#333,stroke-width:2px,color:#333",
+   "region_id": "r1",
+   "box": [
+    0.2214,
+    0.4305,
+    0.8306,
+    0.7392
+   ],
+   "check_words": [
+    "water-level sensor .",
+    "Sensor data .",
+    "corestiourl not ) .",
+    "Processor . Beyond",
+    "overflow ) # No water ?",
+    "yes ?",
+    "Pump the",
+    "water to pump more Inothing",
+    "cutter tanks . warry changed .",
+    "Repeat Repeat"
+   ]
+  }
+ ],
+ "missed_rows": [
+  {
+   "box": [
+    0.2081,
+    0.3895,
+    0.3321,
+    0.4074
+   ],
+   "check_text": "workflow :"
+  },
+  {
+   "box": [
+    0.461,
+    0.8363,
+    0.5789,
+    0.8593
+   ],
+   "check_text": "research . \" Lo"
+  }
+ ],
+ "edge_rows": [
+  [
+   0.0,
+   0.2501,
+   0.0315,
+   0.2689
+  ],
+  [
+   0.0,
+   0.2792,
+   0.0327,
+   0.295
+  ],
+  [
+   0.0,
+   0.3061,
+   0.0121,
+   0.3168
+  ],
+  [
+   0.0,
+   0.4301,
+   0.0653,
+   0.4502
+  ],
+  [
+   0.0,
+   0.4575,
+   0.0417,
+   0.4771
+  ]
+ ],
+ "watermarks": [
+  "Beyond"
+ ],
+ "warnings": [
+  "2 row(s) of writing are not in the reader's text; see missed_rows"
+ ],
+ "timings": {
+  "layout_lines_s": 2.29,
+  "spelling_check_s": 6.56,
+  "reader_s": 19.41,
+  "total_s": 19.58
+ },
+ "red_ink_share": 0.0159
+}

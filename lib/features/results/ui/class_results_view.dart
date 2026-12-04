@@ -259,7 +259,7 @@ class _Row extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ScriptStatus status = script.status;
     final Color colour = switch (status) {
-      ScriptStatus.marked => context.colors.success,
+      ScriptStatus.marked || ScriptStatus.mapped => context.colors.success,
       ScriptStatus.reviewRequired => context.colors.warning,
       ScriptStatus.failed => context.colors.danger,
       ScriptStatus.processing => context.colors.primary,

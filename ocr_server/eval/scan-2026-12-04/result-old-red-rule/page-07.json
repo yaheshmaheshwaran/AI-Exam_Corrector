@@ -1,0 +1,783 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "Example:\n```c\nvoid loop()\n{\n    pinMode(13, HIGH);\n    delay(100);\n}\n```\n\n<u>CONDITIONAL STATEMENTS:</u>\n\ni) <u>If</u>:\nThe <u>if statement will run if the condition given is true / satisfied.</u>\n<u>Eg:</u> `if (a > 0):`\n`c = a + b;`\n\nii) <u>if-else</u>:\nIf the <u>if statement doesn't satisfy then the else statement will run.</u>\n<u>Eg:</u> `if (a >= 0):`\n`c = a + b;`\n<u>else</u>: `print(\"b\");`\n\niii) <u>else-if</u>:\nWhen there are many <u>if conditions else-if is used.</u>\n\n<watermark>Learn Beyond</watermark>\nPage No. 4",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "Example:",
+   "box": [
+    0.1682,
+    0.1518,
+    0.2976,
+    0.1761
+   ],
+   "rows": [
+    [
+     0.1682,
+     0.1518,
+     0.2976,
+     0.1761
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r2",
+   "indent": 0.0109,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "code",
+   "text": "void loop()",
+   "box": [
+    0.2632,
+    0.1791,
+    0.4289,
+    0.2052
+   ],
+   "rows": [
+    [
+     0.2632,
+     0.1791,
+     0.4289,
+     0.2052
+    ]
+   ],
+   "match": 0.857,
+   "region_id": "r3",
+   "indent": 0.1059,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "code",
+   "text": "{",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "code",
+   "text": "    pinMode(13, HIGH);",
+   "box": [
+    0.3327,
+    0.2309,
+    0.5941,
+    0.2595
+   ],
+   "rows": [
+    [
+     0.3327,
+     0.2309,
+     0.5941,
+     0.2595
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.1754,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "code",
+   "text": "    delay(100);",
+   "box": [
+    0.3285,
+    0.2612,
+    0.5076,
+    0.2899
+   ],
+   "rows": [
+    [
+     0.3285,
+     0.2612,
+     0.5076,
+     0.2899
+    ]
+   ],
+   "match": 0.947,
+   "region_id": "r6",
+   "indent": 0.1712,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "code",
+   "text": "}",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "CONDITIONAL STATEMENTS:",
+   "box": [
+    0.1561,
+    0.3523,
+    0.5088,
+    0.3698
+   ],
+   "rows": [
+    [
+     0.1561,
+     0.3523,
+     0.5088,
+     0.3698
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r8",
+   "indent": -0.0012,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "i) If :",
+   "box": [
+    0.1712,
+    0.3771,
+    0.265,
+    0.4032
+   ],
+   "rows": [
+    [
+     0.1712,
+     0.3771,
+     0.265,
+     0.4032
+    ]
+   ],
+   "match": 0.75,
+   "region_id": "r9",
+   "indent": 0.0139,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "The if statement will run if the condition given is true / satisfied.",
+   "box": [
+    0.2323,
+    0.401,
+    0.9183,
+    0.4617
+   ],
+   "rows": [
+    [
+     0.2323,
+     0.401,
+     0.9183,
+     0.4314
+    ],
+    [
+     0.2335,
+     0.4344,
+     0.6086,
+     0.4617
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r10",
+   "indent": 0.075,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "Eg: `if (a > 0):`",
+   "box": [
+    0.1936,
+    0.4669,
+    0.4241,
+    0.4887
+   ],
+   "rows": [
+    [
+     0.1936,
+     0.4669,
+     0.4241,
+     0.4887
+    ]
+   ],
+   "match": 0.7,
+   "region_id": "r11",
+   "indent": 0.0363,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "`c = a + b;`",
+   "box": [
+    0.3182,
+    0.4968,
+    0.4374,
+    0.5186
+   ],
+   "rows": [
+    [
+     0.3182,
+     0.4968,
+     0.4374,
+     0.5186
+    ]
+   ],
+   "match": 0.4,
+   "region_id": "r12",
+   "indent": 0.1609,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "ii) if-else :",
+   "box": [
+    0.1573,
+    0.5528,
+    0.3545,
+    0.5772
+   ],
+   "rows": [
+    [
+     0.1573,
+     0.5528,
+     0.3545,
+     0.5772
+    ]
+   ],
+   "match": 0.8,
+   "region_id": "r13",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "If the if statement doesn't satisfy then the else statement will run.",
+   "box": [
+    0.1754,
+    0.5832,
+    0.9643,
+    0.6345
+   ],
+   "rows": [
+    [
+     0.2293,
+     0.5832,
+     0.9643,
+     0.6084
+    ],
+    [
+     0.1754,
+     0.6135,
+     0.5771,
+     0.6345
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r14",
+   "indent": 0.0181,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l14",
+   "order": 14,
+   "kind": "text",
+   "text": "Eg: `if (a >= 0):`",
+   "box": [
+    0.1694,
+    0.6404,
+    0.4065,
+    0.6691
+   ],
+   "rows": [
+    [
+     0.1694,
+     0.6404,
+     0.4065,
+     0.6691
+    ]
+   ],
+   "match": 0.7,
+   "region_id": "r15",
+   "indent": 0.0121,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l15",
+   "order": 15,
+   "kind": "text",
+   "text": "`c = a + b;`",
+   "box": [
+    0.3436,
+    0.6652,
+    0.4688,
+    0.6896
+   ],
+   "rows": [
+    [
+     0.3436,
+     0.6652,
+     0.4688,
+     0.6896
+    ]
+   ],
+   "match": 0.8,
+   "region_id": "r16",
+   "indent": 0.1863,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l16",
+   "order": 16,
+   "kind": "text",
+   "text": "else : `print(\"b\");`",
+   "box": [
+    0.2662,
+    0.6939,
+    0.4973,
+    0.7294
+   ],
+   "rows": [
+    [
+     0.2662,
+     0.6939,
+     0.4973,
+     0.7294
+    ]
+   ],
+   "match": 0.917,
+   "region_id": "r17",
+   "indent": 0.1089,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l17",
+   "order": 17,
+   "kind": "text",
+   "text": "iii) else-if :",
+   "box": [
+    0.1639,
+    0.7584,
+    0.317,
+    0.7802
+   ],
+   "rows": [
+    [
+     0.1639,
+     0.7584,
+     0.317,
+     0.7802
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r18",
+   "indent": 0.0066,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l18",
+   "order": 18,
+   "kind": "text",
+   "text": "When there are many if conditions else-if is used.",
+   "box": [
+    0.1621,
+    0.779,
+    0.9552,
+    0.844
+   ],
+   "rows": [
+    [
+     0.2408,
+     0.779,
+     0.9552,
+     0.8085
+    ],
+    [
+     0.1621,
+     0.8187,
+     0.3188,
+     0.844
+    ]
+   ],
+   "match": 0.959,
+   "region_id": "r18",
+   "indent": 0.0048,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l19",
+   "order": 19,
+   "kind": "footer",
+   "text": "Page No. 4",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.4906,
+    0.8542,
+    0.5148,
+    0.87
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1694,
+    0.1569,
+    0.2995,
+    0.1757
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2662,
+    0.1851,
+    0.4301,
+    0.2035
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2668,
+    0.2108,
+    0.291,
+    0.2313
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "formula",
+   "label": "display_formula",
+   "box": [
+    0.3339,
+    0.2364,
+    0.5947,
+    0.2599
+   ],
+   "order": 5,
+   "latex": "\\text{pin Mode}(13,\\text{H}(6)H);"
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3291,
+    0.2655,
+    0.5088,
+    0.2903
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2607,
+    0.2912,
+    0.2916,
+    0.3151
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1549,
+    0.3536,
+    0.5148,
+    0.372
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1766,
+    0.3805,
+    0.2613,
+    0.4019
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.225,
+    0.4066,
+    0.922,
+    0.4639
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1966,
+    0.4707,
+    0.4265,
+    0.49
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "formula",
+   "label": "display_formula",
+   "box": [
+    0.3237,
+    0.5002,
+    0.4398,
+    0.5199
+   ],
+   "order": 12,
+   "latex": "c=a+b;"
+  },
+  {
+   "id": "r13",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1579,
+    0.5571,
+    0.3218,
+    0.5767
+   ],
+   "order": 13
+  },
+  {
+   "id": "r14",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1724,
+    0.5849,
+    0.9691,
+    0.637
+   ],
+   "order": 14
+  },
+  {
+   "id": "r15",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1712,
+    0.6451,
+    0.4077,
+    0.6682
+   ],
+   "order": 15
+  },
+  {
+   "id": "r16",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3485,
+    0.6712,
+    0.4707,
+    0.6905
+   ],
+   "order": 16
+  },
+  {
+   "id": "r17",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2644,
+    0.6977,
+    0.4985,
+    0.7289
+   ],
+   "order": 17
+  },
+  {
+   "id": "r18",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1615,
+    0.7593,
+    0.3194,
+    0.7807
+   ],
+   "order": 18
+  },
+  {
+   "id": "r19",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2402,
+    0.7841,
+    0.9577,
+    0.8072
+   ],
+   "order": 19
+  },
+  {
+   "id": "r20",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1652,
+    0.8221,
+    0.3188,
+    0.8435
+   ],
+   "order": 20
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.265,
+    0.2095,
+    0.2904,
+    0.23
+   ],
+   "check_text": "f"
+  },
+  {
+   "box": [
+    0.2559,
+    0.2886,
+    0.2989,
+    0.3155
+   ],
+   "check_text": "3 ."
+  },
+  {
+   "box": [
+    0.4912,
+    0.8542,
+    0.5136,
+    0.8679
+   ],
+   "check_text": "y"
+  }
+ ],
+ "edge_rows": [],
+ "watermarks": [
+  "Learn Beyond"
+ ],
+ "warnings": [
+  "3 row(s) of writing are not in the reader's text; see missed_rows",
+  "2 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 6.31,
+  "spelling_check_s": 2.52,
+  "reader_s": 10.42,
+  "total_s": 10.6
+ },
+ "red_ink_share": 0.0146
+}

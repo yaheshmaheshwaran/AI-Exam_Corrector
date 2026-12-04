@@ -1,0 +1,12 @@
+15. Arudino Barude:
+i) Arudino Uno - General purpose board.
+(i) Arudino Nano - More complexed than uno.
+iii) Arudino Lenardo - USB pin purposes.
+iv) Arudino Ethernet - Used for Ethernet purposes.
+v) Arudino Mega 2560 - Used for complexed functions.
+16. Analog I/O function:
+i) PinMode - Reads the pin as input.
+(i) AnalogWrite - Writes in analog pin.
+(ii) AnalogRead - Reads/ Gets data from PWD pins.
+17. Arudino Mega 2560:
+It uses ATMega 2560 processor with 16 KHz clock speed with a SRAM of ~~4KB~~ 54KB & EEPROM of 16KB. So it can be used effectively for a smart parking system because it handles large data.

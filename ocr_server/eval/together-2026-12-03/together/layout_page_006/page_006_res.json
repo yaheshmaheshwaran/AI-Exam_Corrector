@@ -1,0 +1,918 @@
+{
+    "input_path": "/kaggle/working/together/page_006.jpg",
+    "page_index": null,
+    "page_count": null,
+    "width": 1653,
+    "height": 2339,
+    "model_settings": {
+        "use_doc_preprocessor": false,
+        "use_layout_detection": true,
+        "use_chart_recognition": false,
+        "use_seal_recognition": false,
+        "use_ocr_for_image_block": false,
+        "format_block_content": false,
+        "merge_layout_blocks": true,
+        "use_layout_deform": false,
+        "markdown_ignore_labels": [
+            "number",
+            "footnote",
+            "header",
+            "header_image",
+            "footer",
+            "footer_image",
+            "aside_text"
+        ],
+        "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+        {
+            "block_label": "text",
+            "block_content": "information",
+            "block_bbox": [
+                0,
+                772,
+                220,
+                880
+            ],
+            "block_id": 0,
+            "block_order": 1,
+            "group_id": 0,
+            "block_polygon_points": [
+                [
+                    0.0,
+                    772.0
+                ],
+                [
+                    220.0,
+                    772.0
+                ],
+                [
+                    220.0,
+                    880.0
+                ],
+                [
+                    0.0,
+                    880.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "ARDUINO PROGRAMMING:",
+            "block_bbox": [
+                465,
+                451,
+                963,
+                498
+            ],
+            "block_id": 1,
+            "block_order": 2,
+            "group_id": 1,
+            "block_polygon_points": [
+                [
+                    465.0,
+                    451.0
+                ],
+                [
+                    963.0,
+                    451.0
+                ],
+                [
+                    963.0,
+                    498.0
+                ],
+                [
+                    465.0,
+                    498.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "(i) setup():\n→setup() is the function used to initialize.",
+            "block_bbox": [
+                444,
+                549,
+                1458,
+                696
+            ],
+            "block_id": 2,
+            "block_order": 3,
+            "group_id": 2,
+            "block_polygon_points": [
+                [
+                    444.0,
+                    549.0
+                ],
+                [
+                    1458.0,
+                    549.0
+                ],
+                [
+                    1458.0,
+                    696.0
+                ],
+                [
+                    444.0,
+                    696.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "→ It is a function where initialization occurs\nE program starts.",
+            "block_bbox": [
+                499,
+                705,
+                1625,
+                808
+            ],
+            "block_id": 3,
+            "block_order": 4,
+            "group_id": 3,
+            "block_polygon_points": [
+                [
+                    499.0,
+                    705.0
+                ],
+                [
+                    1625.0,
+                    705.0
+                ],
+                [
+                    1625.0,
+                    808.0
+                ],
+                [
+                    499.0,
+                    808.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "→ It runs only once and moves to the next.",
+            "block_bbox": [
+                494,
+                809,
+                1533,
+                916
+            ],
+            "block_id": 4,
+            "block_order": 5,
+            "group_id": 4,
+            "block_polygon_points": [
+                [
+                    494.0,
+                    809.0
+                ],
+                [
+                    1533.0,
+                    809.0
+                ],
+                [
+                    1533.0,
+                    916.0
+                ],
+                [
+                    494.0,
+                    916.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Example:\nvoid setup()",
+            "block_bbox": [
+                408,
+                986,
+                861,
+                1143
+            ],
+            "block_id": 5,
+            "block_order": 6,
+            "group_id": 5,
+            "block_polygon_points": [
+                [
+                    408.0,
+                    986.0
+                ],
+                [
+                    861.0,
+                    986.0
+                ],
+                [
+                    861.0,
+                    1143.0
+                ],
+                [
+                    408.0,
+                    1143.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "pinNode(13, OUTPUT);\nserial.begin(9600);",
+            "block_bbox": [
+                620,
+                1157,
+                1095,
+                1280
+            ],
+            "block_id": 6,
+            "block_order": 7,
+            "group_id": 6,
+            "block_polygon_points": [
+                [
+                    620.0,
+                    1157.0
+                ],
+                [
+                    1095.0,
+                    1157.0
+                ],
+                [
+                    1095.0,
+                    1280.0
+                ],
+                [
+                    620.0,
+                    1280.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "ii) loop (C):",
+            "block_bbox": [
+                318,
+                1417,
+                560,
+                1468
+            ],
+            "block_id": 7,
+            "block_order": 8,
+            "group_id": 7,
+            "block_polygon_points": [
+                [
+                    318.0,
+                    1417.0
+                ],
+                [
+                    560.0,
+                    1417.0
+                ],
+                [
+                    560.0,
+                    1468.0
+                ],
+                [
+                    318.0,
+                    1468.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "→ loop() is the function where the implementation runs.",
+            "block_bbox": [
+                404,
+                1470,
+                1427,
+                1596
+            ],
+            "block_id": 8,
+            "block_order": 9,
+            "group_id": 8,
+            "block_polygon_points": [
+                [
+                    404.0,
+                    1470.0
+                ],
+                [
+                    1427.0,
+                    1470.0
+                ],
+                [
+                    1427.0,
+                    1596.0
+                ],
+                [
+                    404.0,
+                    1596.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "→ It runs continuously.",
+            "block_bbox": [
+                391,
+                1607,
+                1050,
+                1665
+            ],
+            "block_id": 9,
+            "block_order": 10,
+            "group_id": 9,
+            "block_polygon_points": [
+                [
+                    391.0,
+                    1607.0
+                ],
+                [
+                    1050.0,
+                    1607.0
+                ],
+                [
+                    1050.0,
+                    1665.0
+                ],
+                [
+                    391.0,
+                    1665.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "→ the block of code given here is run, the code is implemented here.",
+            "block_bbox": [
+                381,
+                1671,
+                1537,
+                1800
+            ],
+            "block_id": 10,
+            "block_order": 11,
+            "group_id": 10,
+            "block_polygon_points": [
+                [
+                    381.0,
+                    1671.0
+                ],
+                [
+                    1537.0,
+                    1671.0
+                ],
+                [
+                    1537.0,
+                    1800.0
+                ],
+                [
+                    381.0,
+                    1800.0
+                ]
+            ]
+        },
+        {
+            "block_label": "footer",
+            "block_content": "Pagê No.",
+            "block_bbox": [
+                749,
+                1876,
+                869,
+                1913
+            ],
+            "block_id": 11,
+            "block_order": null,
+            "group_id": 11,
+            "block_polygon_points": [
+                [
+                    749.0,
+                    1876.0
+                ],
+                [
+                    869.0,
+                    1876.0
+                ],
+                [
+                    869.0,
+                    1913.0
+                ],
+                [
+                    749.0,
+                    1913.0
+                ]
+            ]
+        },
+        {
+            "block_label": "number",
+            "block_content": "6",
+            "block_bbox": [
+                908,
+                1878,
+                947,
+                1916
+            ],
+            "block_id": 12,
+            "block_order": null,
+            "group_id": 12,
+            "block_polygon_points": [
+                [
+                    908.0,
+                    1878.0
+                ],
+                [
+                    946.0,
+                    1878.0
+                ],
+                [
+                    946.0,
+                    1915.0
+                ],
+                [
+                    908.0,
+                    1915.0
+                ]
+            ]
+        }
+    ],
+    "layout_det_res": {
+        "input_path": null,
+        "page_index": null,
+        "boxes": [
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.38871312141418457,
+                "coordinate": [
+                    0,
+                    772,
+                    220,
+                    880
+                ],
+                "order": 1,
+                "polygon_points": [
+                    [
+                        0.0,
+                        772.0
+                    ],
+                    [
+                        220.0,
+                        772.0
+                    ],
+                    [
+                        220.0,
+                        880.0
+                    ],
+                    [
+                        0.0,
+                        880.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.5272921919822693,
+                "coordinate": [
+                    465,
+                    451,
+                    963,
+                    498
+                ],
+                "order": 2,
+                "polygon_points": [
+                    [
+                        465.0,
+                        451.0
+                    ],
+                    [
+                        963.0,
+                        451.0
+                    ],
+                    [
+                        963.0,
+                        498.0
+                    ],
+                    [
+                        465.0,
+                        498.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.692505419254303,
+                "coordinate": [
+                    444,
+                    549,
+                    1458,
+                    696
+                ],
+                "order": 3,
+                "polygon_points": [
+                    [
+                        444.0,
+                        549.0
+                    ],
+                    [
+                        1458.0,
+                        549.0
+                    ],
+                    [
+                        1458.0,
+                        696.0
+                    ],
+                    [
+                        444.0,
+                        696.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.5605813264846802,
+                "coordinate": [
+                    499,
+                    705,
+                    1625,
+                    808
+                ],
+                "order": 4,
+                "polygon_points": [
+                    [
+                        499.0,
+                        705.0
+                    ],
+                    [
+                        1625.0,
+                        705.0
+                    ],
+                    [
+                        1625.0,
+                        808.0
+                    ],
+                    [
+                        499.0,
+                        808.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.4169463515281677,
+                "coordinate": [
+                    494,
+                    809,
+                    1533,
+                    916
+                ],
+                "order": 5,
+                "polygon_points": [
+                    [
+                        494.0,
+                        809.0
+                    ],
+                    [
+                        1533.0,
+                        809.0
+                    ],
+                    [
+                        1533.0,
+                        916.0
+                    ],
+                    [
+                        494.0,
+                        916.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.3053184747695923,
+                "coordinate": [
+                    415,
+                    988,
+                    633,
+                    1035
+                ],
+                "order": 6,
+                "polygon_points": [
+                    [
+                        415.0,
+                        988.0
+                    ],
+                    [
+                        624.0,
+                        988.0
+                    ],
+                    [
+                        624.0,
+                        1034.0
+                    ],
+                    [
+                        415.0,
+                        1034.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.3005576431751251,
+                "coordinate": [
+                    408,
+                    986,
+                    861,
+                    1143
+                ],
+                "order": 7,
+                "polygon_points": [
+                    [
+                        408.0,
+                        986.0
+                    ],
+                    [
+                        861.0,
+                        986.0
+                    ],
+                    [
+                        861.0,
+                        1143.0
+                    ],
+                    [
+                        408.0,
+                        1143.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.30759772658348083,
+                "coordinate": [
+                    631,
+                    1159,
+                    1095,
+                    1214
+                ],
+                "order": 8,
+                "polygon_points": [
+                    [
+                        631.0,
+                        1159.0
+                    ],
+                    [
+                        1095.0,
+                        1159.0
+                    ],
+                    [
+                        1095.0,
+                        1214.0
+                    ],
+                    [
+                        631.0,
+                        1214.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.3977296054363251,
+                "coordinate": [
+                    620,
+                    1157,
+                    1095,
+                    1280
+                ],
+                "order": 9,
+                "polygon_points": [
+                    [
+                        620.0,
+                        1157.0
+                    ],
+                    [
+                        1095.0,
+                        1157.0
+                    ],
+                    [
+                        1095.0,
+                        1280.0
+                    ],
+                    [
+                        620.0,
+                        1280.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.3353273570537567,
+                "coordinate": [
+                    625,
+                    1219,
+                    1092,
+                    1274
+                ],
+                "order": 10,
+                "polygon_points": [
+                    [
+                        625.0,
+                        1219.0
+                    ],
+                    [
+                        1092.0,
+                        1219.0
+                    ],
+                    [
+                        1092.0,
+                        1274.0
+                    ],
+                    [
+                        625.0,
+                        1274.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.40449997782707214,
+                "coordinate": [
+                    318,
+                    1417,
+                    560,
+                    1468
+                ],
+                "order": 11,
+                "polygon_points": [
+                    [
+                        318.0,
+                        1417.0
+                    ],
+                    [
+                        560.0,
+                        1417.0
+                    ],
+                    [
+                        560.0,
+                        1468.0
+                    ],
+                    [
+                        318.0,
+                        1468.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.681764543056488,
+                "coordinate": [
+                    404,
+                    1470,
+                    1427,
+                    1596
+                ],
+                "order": 12,
+                "polygon_points": [
+                    [
+                        404.0,
+                        1470.0
+                    ],
+                    [
+                        1427.0,
+                        1470.0
+                    ],
+                    [
+                        1427.0,
+                        1596.0
+                    ],
+                    [
+                        404.0,
+                        1596.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.62980055809021,
+                "coordinate": [
+                    391,
+                    1607,
+                    1050,
+                    1665
+                ],
+                "order": 13,
+                "polygon_points": [
+                    [
+                        391.0,
+                        1607.0
+                    ],
+                    [
+                        1050.0,
+                        1607.0
+                    ],
+                    [
+                        1050.0,
+                        1665.0
+                    ],
+                    [
+                        391.0,
+                        1665.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.7178129553794861,
+                "coordinate": [
+                    381,
+                    1671,
+                    1537,
+                    1800
+                ],
+                "order": 14,
+                "polygon_points": [
+                    [
+                        381.0,
+                        1671.0
+                    ],
+                    [
+                        1537.0,
+                        1671.0
+                    ],
+                    [
+                        1537.0,
+                        1800.0
+                    ],
+                    [
+                        381.0,
+                        1800.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 8,
+                "label": "footer",
+                "score": 0.7778175473213196,
+                "coordinate": [
+                    749,
+                    1876,
+                    869,
+                    1913
+                ],
+                "order": null,
+                "polygon_points": [
+                    [
+                        749.0,
+                        1876.0
+                    ],
+                    [
+                        869.0,
+                        1876.0
+                    ],
+                    [
+                        869.0,
+                        1913.0
+                    ],
+                    [
+                        749.0,
+                        1913.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 16,
+                "label": "number",
+                "score": 0.6596961617469788,
+                "coordinate": [
+                    908,
+                    1878,
+                    947,
+                    1916
+                ],
+                "order": 15,
+                "polygon_points": [
+                    [
+                        908.0,
+                        1878.0
+                    ],
+                    [
+                        946.0,
+                        1878.0
+                    ],
+                    [
+                        946.0,
+                        1915.0
+                    ],
+                    [
+                        908.0,
+                        1915.0
+                    ]
+                ]
+            }
+        ]
+    }
+}

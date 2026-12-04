@@ -1,0 +1,623 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "SECTION - BC\n\n21. b) Embedded Systems:\n\n**Definition:**\nAn embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications, etc.\n\n**Embedded Software:**\nAn embedded software is the software where the system codes are stored. The software programs are found in embedded software.\n\n**Computer Hardware:**\nA computer hardware is which external devices are connected. For example,\ni) Microprocessor.\nii) Microcontroller\niii) I/O devices, etc.\n\n**CHARACTERISTICS:**\ni) Embedded device:- A device with embedded software must be present.\n\nPage No. 2",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "SECTION - BC",
+   "box": [
+    0.4779,
+    0.1697,
+    0.6104,
+    0.1877
+   ],
+   "rows": [
+    [
+     0.4779,
+     0.1697,
+     0.6104,
+     0.1877
+    ]
+   ],
+   "match": 0.952,
+   "region_id": "r1",
+   "indent": 0.3472,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "21. b) Embedded Systems:",
+   "box": [
+    0.1162,
+    0.2133,
+    0.4574,
+    0.2386
+   ],
+   "rows": [
+    [
+     0.1162,
+     0.2133,
+     0.4574,
+     0.2386
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r2",
+   "indent": -0.0145,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "Definition:",
+   "box": [
+    0.1966,
+    0.2668,
+    0.3291,
+    0.2856
+   ],
+   "rows": [
+    [
+     0.1966,
+     0.2668,
+     0.3291,
+     0.2856
+    ]
+   ],
+   "match": 0.9,
+   "region_id": "r3",
+   "indent": 0.0659,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 0,
+     "end": 10
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "An embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications, etc.",
+   "box": [
+    0.1845,
+    0.2886,
+    0.9794,
+    0.3873
+   ],
+   "rows": [
+    [
+     0.2843,
+     0.2886,
+     0.9794,
+     0.3155
+    ],
+    [
+     0.1936,
+     0.3147,
+     0.9583,
+     0.3429
+    ],
+    [
+     0.1906,
+     0.3416,
+     0.9685,
+     0.3677
+    ],
+    [
+     0.1845,
+     0.3668,
+     0.2365,
+     0.3873
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r4",
+   "indent": 0.0538,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "Embedded Software:",
+   "box": [
+    0.1936,
+    0.3968,
+    0.4404,
+    0.4147
+   ],
+   "rows": [
+    [
+     0.1936,
+     0.3968,
+     0.4404,
+     0.4147
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.0629,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "An embedded software is the software where the system codes are stored. The software programs are found in embedded software.",
+   "box": [
+    0.1724,
+    0.4198,
+    0.9734,
+    0.4989
+   ],
+   "rows": [
+    [
+     0.2662,
+     0.4198,
+     0.9734,
+     0.4468
+    ],
+    [
+     0.1773,
+     0.4459,
+     0.9407,
+     0.4763
+    ],
+    [
+     0.1724,
+     0.4758,
+     0.7054,
+     0.4989
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r6",
+   "indent": 0.0417,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "Computer Hardware:",
+   "box": [
+    0.1621,
+    0.5331,
+    0.4392,
+    0.5511
+   ],
+   "rows": [
+    [
+     0.1621,
+     0.5331,
+     0.4392,
+     0.5511
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0314,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "A computer hardware is which external devices are connected. For example,",
+   "box": [
+    0.1591,
+    0.5592,
+    0.951,
+    0.6092
+   ],
+   "rows": [
+    [
+     0.2619,
+     0.5592,
+     0.951,
+     0.5832
+    ],
+    [
+     0.1591,
+     0.5887,
+     0.5789,
+     0.6092
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0284,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "i) Microprocessor.",
+   "box": [
+    0.2081,
+    0.6156,
+    0.418,
+    0.6387
+   ],
+   "rows": [
+    [
+     0.2081,
+     0.6156,
+     0.418,
+     0.6387
+    ]
+   ],
+   "match": 0.97,
+   "region_id": "r9",
+   "indent": 0.0774,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "ii) Microcontroller",
+   "box": [
+    0.1875,
+    0.6477,
+    0.4283,
+    0.6657
+   ],
+   "rows": [
+    [
+     0.1875,
+     0.6477,
+     0.4283,
+     0.6657
+    ]
+   ],
+   "match": 0.973,
+   "region_id": "r10",
+   "indent": 0.0568,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "iii) I/O devices, etc.",
+   "box": [
+    0.2021,
+    0.6751,
+    0.4852,
+    0.6969
+   ],
+   "rows": [
+    [
+     0.2021,
+     0.6751,
+     0.4852,
+     0.6969
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r11",
+   "indent": 0.0714,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "CHARACTERISTICS:",
+   "box": [
+    0.1307,
+    0.7354,
+    0.3527,
+    0.7555
+   ],
+   "rows": [
+    [
+     0.1307,
+     0.7354,
+     0.3527,
+     0.7555
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r12",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "i) Embedded device:- A device with embedded software must be present.",
+   "box": [
+    0.2021,
+    0.7636,
+    0.8941,
+    0.8187
+   ],
+   "rows": [
+    [
+     0.2021,
+     0.7636,
+     0.8941,
+     0.7867
+    ],
+    [
+     0.2377,
+     0.7956,
+     0.6491,
+     0.8187
+    ]
+   ],
+   "match": 0.992,
+   "region_id": "r13",
+   "indent": 0.0714,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l14",
+   "order": 14,
+   "kind": "footer",
+   "text": "Page No. 2",
+   "box": [
+    0.418,
+    0.8204,
+    0.5493,
+    0.8418
+   ],
+   "rows": [
+    [
+     0.418,
+     0.8204,
+     0.5493,
+     0.8418
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r15",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "heading",
+   "label": "doc_title",
+   "box": [
+    0.4755,
+    0.1727,
+    0.6134,
+    0.1894
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2045,
+    0.2172,
+    0.4549,
+    0.2416
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1918,
+    0.2672,
+    0.3327,
+    0.2886
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1875,
+    0.2933,
+    0.9819,
+    0.3869
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1881,
+    0.3968,
+    0.4477,
+    0.4186
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.17,
+    0.4237,
+    0.977,
+    0.5011
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1561,
+    0.5336,
+    0.9564,
+    0.584
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1567,
+    0.5887,
+    0.7774,
+    0.6122
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2093,
+    0.6186,
+    0.4235,
+    0.6409
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2069,
+    0.6486,
+    0.4192,
+    0.6704
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2015,
+    0.6781,
+    0.484,
+    0.6999
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1301,
+    0.7379,
+    0.3606,
+    0.758
+   ],
+   "order": 12
+  },
+  {
+   "id": "r13",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2057,
+    0.7661,
+    0.9056,
+    0.7905
+   ],
+   "order": 13
+  },
+  {
+   "id": "r14",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2365,
+    0.7978,
+    0.6528,
+    0.8209
+   ],
+   "order": 14
+  },
+  {
+   "id": "r15",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.418,
+    0.8234,
+    0.5523,
+    0.8431
+   ],
+   "order": 15
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 13.32,
+  "spelling_check_s": 2.18,
+  "reader_s": 47.99,
+  "total_s": 48.23
+ },
+ "red_ink_share": 0.0
+}

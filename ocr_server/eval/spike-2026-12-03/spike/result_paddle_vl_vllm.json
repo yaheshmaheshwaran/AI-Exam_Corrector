@@ -1,0 +1,19 @@
+{
+ "test": "paddleocr_vl_1.6_vllm",
+ "ok": true,
+ "server_start_s": 160.0,
+ "pages": [
+  {
+   "page": "page_001.jpg",
+   "seconds": 13.3
+  },
+  {
+   "page": "page_002.jpg",
+   "seconds": 1.6
+  },
+  {
+   "page": "page_003.jpg",
+   "seconds": 1.8
+  }
+ ]
+}

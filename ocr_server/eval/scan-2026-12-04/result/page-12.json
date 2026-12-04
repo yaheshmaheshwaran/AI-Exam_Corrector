@@ -1,0 +1,291 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "12. Interrupt Service Routine (ISR):\n\nThe external interrupts are received by the INTO & INTI and these interrupts will be sent to the processor. The main role of the ISR is to receive the interrupts and send it to the processor.\n\n13.\n<mermaid>\ngraph TD\n    A[Sensor<br>(Checks for darkness)] --> B[Processor<br>(Checks the info given)]\n    B --> C[Actuator<br>(Processor told to turn on light)]\n    C --> D[Turns ON light.]\n</mermaid>\n\n14.\n<mermaid>\ngraph TD\n    A[DTH 11/DTH 22 sensor] --> B[processor]\n    B --> C{Low moisture?}\n    C -- Yes --> D[Turn ON water pump]\n    C -- No --> E[Nothing]\n    B --> F{High moisture?}\n    F -- Yes --> G[Turn on fan]\n    F -- No --> H[Nothing]\n</mermaid>\n\nPage No. 12",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "12. Interrupt Service Routine (ISR):",
+   "box": [
+    0.0145,
+    0.1603,
+    0.5299,
+    0.1962
+   ],
+   "rows": [
+    [
+     0.0145,
+     0.1603,
+     0.5299,
+     0.1962
+    ]
+   ],
+   "match": 0.984,
+   "region_id": "r4",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "The external interrupts are received by the INTO & INTI and these interrupts will be sent to the processor. The main role of the ISR is to receive the interrupts and send it to the processor.",
+   "box": [
+    0.0774,
+    0.2155,
+    0.9601,
+    0.3587
+   ],
+   "rows": [
+    [
+     0.147,
+     0.2155,
+     0.8766,
+     0.2488
+    ],
+    [
+     0.0774,
+     0.2407,
+     0.9601,
+     0.2805
+    ],
+    [
+     0.0805,
+     0.2719,
+     0.8929,
+     0.3074
+    ],
+    [
+     0.0817,
+     0.301,
+     0.8288,
+     0.3365
+    ],
+    [
+     0.0799,
+     0.333,
+     0.2922,
+     0.3587
+    ]
+   ],
+   "match": 0.979,
+   "region_id": "r5",
+   "indent": 0.0629,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "13.",
+   "box": [
+    0.02,
+    0.3933,
+    0.3067,
+    0.4228
+   ],
+   "rows": [
+    [
+     0.02,
+     0.3933,
+     0.3067,
+     0.4228
+    ]
+   ],
+   "match": 0.364,
+   "region_id": "r2",
+   "indent": 0.0055,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "14.",
+   "box": [
+    0.1216,
+    0.8277,
+    0.5433,
+    0.8572
+   ],
+   "rows": [
+    [
+     0.1216,
+     0.8277,
+     0.5433,
+     0.8572
+    ]
+   ],
+   "match": 0.564,
+   "region_id": "r3",
+   "indent": 0.1071,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "footer",
+   "text": "Page No. 12",
+   "box": [
+    0.1216,
+    0.8277,
+    0.5433,
+    0.8572
+   ],
+   "rows": [
+    [
+     0.1216,
+     0.8277,
+     0.5433,
+     0.8572
+    ]
+   ],
+   "match": 0.564,
+   "region_id": "r3",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "header",
+   "box": [
+    0.4132,
+    0.1026,
+    0.6673,
+    0.1142
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.1839,
+    0.3805,
+    0.3714,
+    0.6409
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.0944,
+    0.6695,
+    0.6588,
+    0.8662
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0581,
+    0.1646,
+    0.5336,
+    0.195
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0768,
+    0.2185,
+    0.9661,
+    0.3604
+   ],
+   "order": 5
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    A[Sensor<br>(Checks for darkness)] --> B[Processor<br>(Checks the info given)]\n    B --> C[Actuator<br>(Processor told to turn on light)]\n    C --> D[Turns ON light.]",
+   "region_id": "r2",
+   "box": [
+    0.1839,
+    0.3805,
+    0.3714,
+    0.6409
+   ],
+   "check_words": [
+    "( Cheeke too",
+    "daukness )",
+    "processor",
+    "( checks the",
+    "infogirens",
+    "Actuator .",
+    "c precursor .",
+    "told to turn .",
+    "oin . frit .",
+    "Turns on",
+    "light ."
+   ]
+  },
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    A[DTH 11/DTH 22 sensor] --> B[processor]\n    B --> C{Low moisture?}\n    C -- Yes --> D[Turn ON water pump]\n    C -- No --> E[Nothing]\n    B --> F{High moisture?}\n    F -- Yes --> G[Turn on fan]\n    F -- No --> H[Nothing]",
+   "region_id": "r3",
+   "box": [
+    0.0944,
+    0.6695,
+    0.6588,
+    0.8662
+   ],
+   "check_words": [
+    "14 . DTHIII ( DTH 22",
+    "sensor .",
+    "processor .",
+    "Low moisture ? High moisture ?",
+    "tyest . inui fresl not",
+    "rumorgan ! Nothing .",
+    "waterpump"
+   ]
+  }
+ ],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 3.78,
+  "spelling_check_s": 2.29,
+  "reader_s": 49.78,
+  "total_s": 49.94
+ },
+ "red_ink_share": 0.0004
+}

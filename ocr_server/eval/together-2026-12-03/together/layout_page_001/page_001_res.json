@@ -1,0 +1,96 @@
+{
+    "input_path": "/kaggle/working/together/page_001.jpg",
+    "page_index": null,
+    "page_count": null,
+    "width": 1653,
+    "height": 2339,
+    "model_settings": {
+        "use_doc_preprocessor": false,
+        "use_layout_detection": true,
+        "use_chart_recognition": false,
+        "use_seal_recognition": false,
+        "use_ocr_for_image_block": false,
+        "format_block_content": false,
+        "merge_layout_blocks": true,
+        "use_layout_deform": false,
+        "markdown_ignore_labels": [
+            "number",
+            "footnote",
+            "header",
+            "header_image",
+            "footer",
+            "footer_image",
+            "aside_text"
+        ],
+        "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+        {
+            "block_label": "table",
+            "block_content": "<table><tr><td colspan=\"6\">PART - A</td></tr><tr><td>Q. No. 1.</td><td colspan=\"5\">[ b ] Answer: A dedicated application.</td></tr><tr><td>2.</td><td colspan=\"5\">[ b ] Answer: Data processing and control.</td></tr><tr><td>3.</td><td colspan=\"5\">[ c ] Answer: Real-Time operating system.</td></tr><tr><td>4.</td><td colspan=\"5\">[ a ] Answer: Power Management Unit.</td></tr><tr><td>5.</td><td colspan=\"5\">[ c ] Answer: ATmega 328P.</td></tr><tr><td>6.</td><td colspan=\"5\">[ c ] Answer: loop(c)</td></tr><tr><td>7.</td><td colspan=\"5\">[ b ] Answer: To simulate varying voltages between or and 5V.</td></tr><tr><td>8.</td><td colspan=\"5\">[ c ] Answer: Arduino Mega 2560.</td></tr><tr><td>9.</td><td colspan=\"5\">[ b ] Answer: DHTT sensor...</td></tr><tr><td>10.</td><td colspan=\"5\">[ c ] Answer: HC-ROA ultrasonic.</td></tr></table>",
+            "block_bbox": [
+                0,
+                255,
+                1653,
+                2064
+            ],
+            "block_id": 0,
+            "block_order": null,
+            "group_id": 0,
+            "block_polygon_points": [
+                [
+                    0.0,
+                    255.0
+                ],
+                [
+                    1653.0,
+                    255.0
+                ],
+                [
+                    1653.0,
+                    2064.0
+                ],
+                [
+                    0.0,
+                    2064.0
+                ]
+            ]
+        }
+    ],
+    "layout_det_res": {
+        "input_path": null,
+        "page_index": null,
+        "boxes": [
+            {
+                "cls_id": 21,
+                "label": "table",
+                "score": 0.66473788022995,
+                "coordinate": [
+                    0,
+                    255,
+                    1653,
+                    2064
+                ],
+                "order": null,
+                "polygon_points": [
+                    [
+                        0.0,
+                        255.0
+                    ],
+                    [
+                        1653.0,
+                        255.0
+                    ],
+                    [
+                        1653.0,
+                        2064.0
+                    ],
+                    [
+                        0.0,
+                        2064.0
+                    ]
+                ]
+            }
+        ]
+    }
+}

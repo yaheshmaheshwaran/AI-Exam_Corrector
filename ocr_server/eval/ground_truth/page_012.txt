@@ -1,0 +1,4 @@
+12. Interrupt Service Routine (ISR):
+The external interrupts are recived by the INT0 & INT1 and these interrupts will be sent to the processor. The main role of the ISR is to receive the interrupts and send it to the processor.
+13.
+14.

@@ -1,0 +1,62 @@
+{
+ "test": "nanonets",
+ "model": "nanonets/Nanonets-OCR2-3B",
+ "ok": true,
+ "load_s": 310.0,
+ "pages": [
+  {
+   "variant": 1,
+   "page": "page_001.jpg",
+   "seconds": 25.6,
+   "chars": 1035,
+   "tokens": 428,
+   "finish": "stop",
+   "start": "PART - A\n\n<table>\n  <tr>\n    <td>Q. No. 1.</td>\n    <td>[ b ]</td>\n    <td>Answer: A dedicated application.</td>\n  </tr>\n  <tr>\n    <td>2.</td>\n    <td>[ b ]</td>\n    <td>Answer: Data processing and c"
+  },
+  {
+   "variant": 1,
+   "page": "page_002.jpg",
+   "seconds": 14.4,
+   "chars": 620,
+   "tokens": 130,
+   "finish": "stop",
+   "start": "SECTION - BC\n\n21. b) Embedded Systems:\n\n**Definition:**\nAn embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications"
+  },
+  {
+   "variant": 1,
+   "page": "page_003.jpg",
+   "seconds": 15.3,
+   "chars": 742,
+   "tokens": 155,
+   "finish": "stop",
+   "start": "ii) Low-power consumption:\nSince most of the devices are battery powered, low power consumption is required.\n\niii) Memory:\nIt has ~~low~~ low-memory. only less data will be stored.\n\niv) User Interacti"
+  },
+  {
+   "variant": 2,
+   "page": "page_001.jpg",
+   "seconds": 15.5,
+   "chars": 1045,
+   "tokens": 431,
+   "finish": "stop",
+   "start": "PART - A\n\n<table>\n  <tr>\n    <td>Q. No. 1.</td>\n    <td>[ b ]</td>\n    <td>Answer: A dedicated application.</td>\n  </tr>\n  <tr>\n    <td>2.</td>\n    <td>[ b ]</td>\n    <td>Answer: Data processing and c"
+  },
+  {
+   "variant": 2,
+   "page": "page_002.jpg",
+   "seconds": 4.9,
+   "chars": 620,
+   "tokens": 130,
+   "finish": "stop",
+   "start": "SECTION - BC\n\n21. b) Embedded Systems:\n\n**Definition:**\nAn embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications"
+  },
+  {
+   "variant": 2,
+   "page": "page_003.jpg",
+   "seconds": 5.8,
+   "chars": 742,
+   "tokens": 155,
+   "finish": "stop",
+   "start": "ii) Low-power consumption:\nSince most of the devices are battery powered, low power consumption is required.\n\niii) Memory:\nIt has ~~low~~ low-memory. only less data will be stored.\n\niv) User Interacti"
+  }
+ ]
+}

@@ -1,0 +1,674 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "23.a) WATER-LEVEL SENSOR:\n\nAIM:\nA residential building requires an automated security system to monitor the water level in an overhead tank and control the pump. It has to be implemented.\n\nREQUIREMENTS:\ni) Water-level sensor - To measure the level of water.\nii) HIGH, LOW water sensors - For high/low level water.\niii) Water pump.\niv) Relay Module\nv) Arduino Uno.\n\nWORKING:\n1. The level of water is first determined by the water level sensor.\n2. When there is HIGH water level the HIGH-sensor will send information to the processor.\n   & if it is low then LOW-water sensor will send.\n3. When something is noted the processor will make decision whether the\n\nPage No. 9",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "23.a) WATER-LEVEL SENSOR:",
+   "box": [
+    0.0623,
+    0.1603,
+    0.4301,
+    0.1847
+   ],
+   "rows": [
+    [
+     0.0623,
+     0.1603,
+     0.4301,
+     0.1847
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r4",
+   "indent": -0.0744,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "AIM:",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "A residential building requires an automated security system to monitor the water level in an overhead tank and control the pump. It has to be implemented.",
+   "box": [
+    0.15,
+    0.2189,
+    0.9141,
+    0.3472
+   ],
+   "rows": [
+    [
+     0.15,
+     0.2189,
+     0.9038,
+     0.2659
+    ],
+    [
+     0.1603,
+     0.2518,
+     0.9141,
+     0.2984
+    ],
+    [
+     0.1621,
+     0.2822,
+     0.899,
+     0.3232
+    ],
+    [
+     0.1561,
+     0.3228,
+     0.3975,
+     0.3472
+    ]
+   ],
+   "match": 0.981,
+   "region_id": "r6",
+   "indent": 0.0133,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 103,
+     "end": 107
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "REQUIREMENTS:",
+   "box": [
+    0.1458,
+    0.3844,
+    0.3569,
+    0.4019
+   ],
+   "rows": [
+    [
+     0.1458,
+     0.3844,
+     0.3569,
+     0.4019
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0091,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "i) Water-level sensor - To measure the level of water.",
+   "box": [
+    0.1978,
+    0.4292,
+    0.9776,
+    0.4575
+   ],
+   "rows": [
+    [
+     0.1978,
+     0.4292,
+     0.9776,
+     0.4575
+    ]
+   ],
+   "match": 0.931,
+   "region_id": "r8",
+   "indent": 0.0611,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "ii) HIGH, LOW water sensors - For high/low level water.",
+   "box": [
+    0.1857,
+    0.4583,
+    0.9631,
+    0.4887
+   ],
+   "rows": [
+    [
+     0.1857,
+     0.4583,
+     0.9631,
+     0.4887
+    ]
+   ],
+   "match": 0.92,
+   "region_id": "r9",
+   "indent": 0.049,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "iii) Water pump.",
+   "box": [
+    0.1875,
+    0.4959,
+    0.3987,
+    0.5135
+   ],
+   "rows": [
+    [
+     0.1875,
+     0.4959,
+     0.3987,
+     0.5135
+    ]
+   ],
+   "match": 0.966,
+   "region_id": "r10",
+   "indent": 0.0508,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 11,
+     "end": 15
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "iv) Relay Module",
+   "box": [
+    0.1875,
+    0.5207,
+    0.5995,
+    0.546
+   ],
+   "rows": [
+    [
+     0.1875,
+     0.5207,
+     0.5995,
+     0.546
+    ]
+   ],
+   "match": 0.833,
+   "region_id": "r11",
+   "indent": 0.0508,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [
+    [
+     0.5378,
+     0.5207,
+     0.5995,
+     0.546
+    ]
+   ],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "v) Arduino Uno.",
+   "box": [
+    0.1887,
+    0.5511,
+    0.4259,
+    0.575
+   ],
+   "rows": [
+    [
+     0.1887,
+     0.5511,
+     0.4259,
+     0.575
+    ]
+   ],
+   "match": 0.846,
+   "region_id": "r12",
+   "indent": 0.052,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 3,
+     "end": 10
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "WORKING:",
+   "box": [
+    0.1367,
+    0.6114,
+    0.2638,
+    0.6323
+   ],
+   "rows": [
+    [
+     0.1367,
+     0.6114,
+     0.2638,
+     0.6323
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r13",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "1. The level of water is first determined by the water level sensor.",
+   "box": [
+    0.2293,
+    0.6375,
+    0.9552,
+    0.6896
+   ],
+   "rows": [
+    [
+     0.2293,
+     0.6375,
+     0.9552,
+     0.6605
+    ],
+    [
+     0.2662,
+     0.6665,
+     0.634,
+     0.6896
+    ]
+   ],
+   "match": 0.985,
+   "region_id": "r14",
+   "indent": 0.0926,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "2. When there is HIGH water level the HIGH-sensor will send information to the processor.",
+   "box": [
+    0.2099,
+    0.6956,
+    0.9704,
+    0.7478
+   ],
+   "rows": [
+    [
+     0.2099,
+     0.6956,
+     0.9704,
+     0.7208
+    ],
+    [
+     0.2692,
+     0.7302,
+     0.9328,
+     0.7478
+    ]
+   ],
+   "match": 0.955,
+   "region_id": "r15",
+   "indent": 0.0732,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "& if it is low then LOW-water sensor will send.",
+   "box": [
+    0.2722,
+    0.7572,
+    0.994,
+    0.7781
+   ],
+   "rows": [
+    [
+     0.2722,
+     0.7572,
+     0.994,
+     0.7781
+    ]
+   ],
+   "match": 0.841,
+   "region_id": "r15",
+   "indent": 0.1355,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l14",
+   "order": 14,
+   "kind": "text",
+   "text": "3. When something is noted the processor will make decision whether the",
+   "box": [
+    0.2081,
+    0.7862,
+    0.8778,
+    0.8397
+   ],
+   "rows": [
+    [
+     0.2081,
+     0.7862,
+     0.8778,
+     0.8093
+    ],
+    [
+     0.2529,
+     0.8157,
+     0.8185,
+     0.8397
+    ]
+   ],
+   "match": 0.957,
+   "region_id": "r16",
+   "indent": 0.0714,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l15",
+   "order": 15,
+   "kind": "footer",
+   "text": "Page No. 9",
+   "box": [
+    0.3987,
+    0.8397,
+    0.5251,
+    0.8658
+   ],
+   "rows": [
+    [
+     0.3987,
+     0.8397,
+     0.5251,
+     0.8658
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.4017,
+    0.8448,
+    0.4797,
+    0.8623
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.4936,
+    0.8448,
+    0.5203,
+    0.8628
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0629,
+    0.165,
+    0.1331,
+    0.1851
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1488,
+    0.1642,
+    0.4356,
+    0.1855
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1518,
+    0.2215,
+    0.2178,
+    0.2386
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1567,
+    0.2322,
+    0.9183,
+    0.3501
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1422,
+    0.3848,
+    0.3636,
+    0.4053
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1918,
+    0.4344,
+    0.9837,
+    0.4617
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1851,
+    0.4639,
+    0.9716,
+    0.49
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1827,
+    0.4938,
+    0.4041,
+    0.5186
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1857,
+    0.5224,
+    0.4023,
+    0.5477
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1875,
+    0.5528,
+    0.4332,
+    0.578
+   ],
+   "order": 12
+  },
+  {
+   "id": "r13",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1361,
+    0.6139,
+    0.2692,
+    0.6336
+   ],
+   "order": 13
+  },
+  {
+   "id": "r14",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2238,
+    0.6387,
+    0.9679,
+    0.693
+   ],
+   "order": 14
+  },
+  {
+   "id": "r15",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2057,
+    0.699,
+    0.9982,
+    0.7807
+   ],
+   "order": 15
+  },
+  {
+   "id": "r16",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2063,
+    0.7879,
+    0.8887,
+    0.8127
+   ],
+   "order": 16
+  },
+  {
+   "id": "r17",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2529,
+    0.8187,
+    0.8258,
+    0.8414
+   ],
+   "order": 17
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [
+  "1 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 2.54,
+  "spelling_check_s": 1.64,
+  "reader_s": 55.67,
+  "total_s": 55.84
+ },
+ "red_ink_share": 0.0
+}

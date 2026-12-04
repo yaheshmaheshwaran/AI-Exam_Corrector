@@ -398,6 +398,7 @@ class LabelBoundaryDetector implements AnswerBoundaryDetector {
     if (region.type == RegionType.header || region.type == RegionType.footer) {
       return false;
     }
+    if (region.origin == RegionOrigin.checkOnly) return false;
     if (region.origin == RegionOrigin.derived &&
         region.type == RegionType.equation &&
         region.parentRegionId != null) {
@@ -478,6 +479,9 @@ class LabelBoundaryDetector implements AnswerBoundaryDetector {
         if (region.type == RegionType.header || region.type == RegionType.footer) {
           continue;
         }
+        // Ink only the spelling check read is listed for the teacher, never
+        // part of an answer.
+        if (region.origin == RegionOrigin.checkOnly) continue;
         // Equations cut out of a paragraph belong wherever the paragraph does.
         if (region.origin == RegionOrigin.derived &&
             region.type == RegionType.equation &&

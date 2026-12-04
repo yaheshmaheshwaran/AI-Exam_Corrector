@@ -1,0 +1,437 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "PART - A\n\n<table>\n  <tr>\n    <td>Q. No. 1.</td>\n    <td>[ b ]</td>\n    <td>Answer: A dedicated application.</td>\n  </tr>\n  <tr>\n    <td>2.</td>\n    <td>[ b ]</td>\n    <td>Answer: Data processing and control.</td>\n  </tr>\n  <tr>\n    <td>3.</td>\n    <td>[ c ]</td>\n    <td>Answer: Real-Time operating system.</td>\n  </tr>\n  <tr>\n    <td>4.</td>\n    <td>[ a ]</td>\n    <td>Answer: Power Management Unit.</td>\n  </tr>\n  <tr>\n    <td>5.</td>\n    <td>[ c ]</td>\n    <td>Answer: ATmega 328P.</td>\n  </tr>\n  <tr>\n    <td>6.</td>\n    <td>[ c ]</td>\n    <td>Answer: loop().</td>\n  </tr>\n  <tr>\n    <td>7.</td>\n    <td>[ b ]</td>\n    <td>Answer: To simulate varying voltages between 0V and 5V.</td>\n  </tr>\n  <tr>\n    <td>8.</td>\n    <td>[ C ]</td>\n    <td>Answer: Arduino Mega 2560.</td>\n  </tr>\n  <tr>\n    <td>9.</td>\n    <td>[ b ]</td>\n    <td>Answer: DHT!! sensor.</td>\n  </tr>\n  <tr>\n    <td>10.</td>\n    <td>[ c ]</td>\n    <td>Answer: HC-SR04 ultrasonic.</td>\n  </tr>\n</table>\n\n<signature>A</signature>\n<watermark>Learn Beyond</watermark>\n\nPage No. 1",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "PART - A",
+   "box": [
+    0.3799,
+    0.1206,
+    0.4622,
+    0.1419
+   ],
+   "rows": [
+    [
+     0.3799,
+     0.1206,
+     0.4622,
+     0.1419
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": 0.3206,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "table_row",
+   "text": "Q. No. 1. | [ b ] | Answer: A dedicated application.",
+   "box": [
+    0.0175,
+    0.136,
+    0.539,
+    0.1732
+   ],
+   "rows": [
+    [
+     0.0175,
+     0.136,
+     0.539,
+     0.1732
+    ]
+   ],
+   "match": 0.951,
+   "region_id": "r1",
+   "indent": -0.0418,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "table_row",
+   "text": "2. | [ b ] | Answer: Data processing and control.",
+   "box": [
+    0.0744,
+    0.1569,
+    0.5632,
+    0.1971
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.1569,
+     0.5632,
+     0.1971
+    ]
+   ],
+   "match": 0.95,
+   "region_id": "r1",
+   "indent": 0.0151,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "table_row",
+   "text": "3. | [ c ] | Answer: Real-Time operating system.",
+   "box": [
+    0.0744,
+    0.1843,
+    0.9437,
+    0.2227
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.1843,
+     0.9437,
+     0.2227
+    ]
+   ],
+   "match": 0.892,
+   "region_id": "r1",
+   "indent": 0.0151,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "table_row",
+   "text": "4. | [ a ] | Answer: Power Management Unit.",
+   "box": [
+    0.0744,
+    0.2082,
+    0.5257,
+    0.242
+   ],
+   "rows": [
+    [
+     0.0744,
+     0.2082,
+     0.5257,
+     0.242
+    ]
+   ],
+   "match": 0.882,
+   "region_id": "r1",
+   "indent": 0.0151,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "table_row",
+   "text": "5. | [ c ] | Answer: ATmega 328P.",
+   "box": [
+    0.0732,
+    0.233,
+    0.441,
+    0.2668
+   ],
+   "rows": [
+    [
+     0.0732,
+     0.233,
+     0.441,
+     0.2668
+    ]
+   ],
+   "match": 0.816,
+   "region_id": "r1",
+   "indent": 0.0139,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "table_row",
+   "text": "6. | [ c ] | Answer: loop().",
+   "box": [
+    0.0732,
+    0.2634,
+    0.5463,
+    0.2864
+   ],
+   "rows": [
+    [
+     0.0732,
+     0.2634,
+     0.5463,
+     0.2864
+    ]
+   ],
+   "match": 0.769,
+   "region_id": "r1",
+   "indent": 0.0139,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "table_row",
+   "text": "7. | [ b ] | Answer: To simulate varying voltages between 0V and 5V.",
+   "box": [
+    0.0702,
+    0.2728,
+    0.7979,
+    0.3159
+   ],
+   "rows": [
+    [
+     0.0702,
+     0.2728,
+     0.7979,
+     0.3159
+    ]
+   ],
+   "match": 0.768,
+   "region_id": "r1",
+   "indent": 0.0109,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 41,
+     "end": 49
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "table_row",
+   "text": "8. | [ C ] | Answer: Arduino Mega 2560.",
+   "box": [
+    0.0684,
+    0.3083,
+    0.5124,
+    0.3386
+   ],
+   "rows": [
+    [
+     0.0684,
+     0.3083,
+     0.5124,
+     0.3386
+    ]
+   ],
+   "match": 0.833,
+   "region_id": "r1",
+   "indent": 0.0091,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 21,
+     "end": 28
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "table_row",
+   "text": "9. | [ b ] | Answer: DHT!! sensor.",
+   "box": [
+    0.0672,
+    0.3382,
+    0.4525,
+    0.3638
+   ],
+   "rows": [
+    [
+     0.0672,
+     0.3382,
+     0.4525,
+     0.3638
+    ]
+   ],
+   "match": 0.776,
+   "region_id": "r1",
+   "indent": 0.0079,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 27,
+     "end": 33
+    }
+   ]
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "table_row",
+   "text": "10. | [ c ] | Answer: HC-SR04 ultrasonic.",
+   "box": [
+    0.0593,
+    0.3621,
+    0.5178,
+    0.3899
+   ],
+   "rows": [
+    [
+     0.0593,
+     0.3621,
+     0.5178,
+     0.3899
+    ]
+   ],
+   "match": 0.831,
+   "region_id": "r1",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 30,
+     "end": 40
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "A",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "footer",
+   "text": "Page No. 1",
+   "box": [
+    0.3805,
+    0.8226,
+    0.4985,
+    0.8452
+   ],
+   "rows": [
+    [
+     0.3805,
+     0.8226,
+     0.4985,
+     0.8452
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "table",
+   "label": "table",
+   "box": [
+    0.0,
+    0.1082,
+    1.0,
+    0.8837
+   ],
+   "order": 1,
+   "html": "<table><tr><td></td><td>PART - A</td></tr><tr><td>Q. No. 1.</td><td>[ b ] Answer: A dedicated application.</td></tr><tr><td>2.</td><td>[ b ] Answer: Data processing and control.</td></tr><tr><td>3.</td><td>[ c ] Answer: Real-Time operating system.</td></tr><tr><td>4.</td><td>[ a ] Answer: Power Management Unit.</td></tr><tr><td>5.</td><td>[ c ] Answer: ATmega 328P</td></tr><tr><td>6.</td><td>[ c ] Answer: loop(c)</td></tr><tr><td>7.</td><td>[ b ] Answer: To simulate varying voltages between or and sv.</td></tr><tr><td>8.</td><td>[ c ] Answer: Arduino Mega 2560.</td></tr><tr><td>9.</td><td>[ b ] Answer: DHTT sensor</td></tr><tr><td>10.</td><td>[ c ] Answer: HC-ROA ultrasonic.</td></tr></table>"
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.0732,
+    0.422,
+    0.1101,
+    0.4468
+   ],
+   "check_text": "of"
+  },
+  {
+   "box": [
+    0.3926,
+    0.4729,
+    0.4259,
+    0.4844
+   ],
+   "check_text": "theatre"
+  },
+  {
+   "box": [
+    0.4301,
+    0.4925,
+    0.4434,
+    0.4989
+   ],
+   "check_text": "sire ."
+  }
+ ],
+ "edge_rows": [
+  [
+   0.9607,
+   0.2048,
+   1.0,
+   0.2245
+  ],
+  [
+   0.9704,
+   0.2531,
+   1.0,
+   0.2719
+  ]
+ ],
+ "watermarks": [
+  "Learn Beyond"
+ ],
+ "warnings": [
+  "3 row(s) of writing are not in the reader's text; see missed_rows",
+  "1 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 9.43,
+  "spelling_check_s": 4.59,
+  "reader_s": 121.85,
+  "total_s": 122.1
+ },
+ "red_ink_share": 0.0001
+}

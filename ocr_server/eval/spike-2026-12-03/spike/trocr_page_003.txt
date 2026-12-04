@@ -1,0 +1,25 @@
+0.477	iiiLow-power consumption :
+0.301	battery .
+0.582	since most of the devices are
+0.728	powered . low power consumption is required .
+0.355	iii . Memory :
+0.799	it has ex low-memory - only less data
+0.413	will be stored .
+0.556	ivl User Interaction : "
+0.537	user can not alter any embedded
+0.669	device because it is present in a large
+0.250	system .
+0.356	constrants :
+0.772	ID Low-Power consumption ( Power Dissipation :
+0.582	The power consumption is limited or
+0.688	low because most of the devices are battery
+0.297	spowered .
+0.487	ii ) Speed of Processor :
+0.611	the device will work according to the
+0.876	cutain level that a precursor can complete . It
+0.614	will not work well when excluded .
+0.473	iii ) Memory consumption :
+0.547	memory consumption is low because ,
+0.815	it has only limited memory space . So it
+0.859	contains specific information ( tasks of the device .
+0.348	page No. 3

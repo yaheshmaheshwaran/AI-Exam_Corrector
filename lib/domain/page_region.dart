@@ -91,6 +91,11 @@ enum RegionOrigin {
   /// Derived from another region — a label line split off a block, an
   /// equation line promoted out of a paragraph.
   derived,
+
+  /// Ink only the OCR server's spelling check read: writing the main reader
+  /// left out, or an examiner's mark, or the facing page's edge. Never part
+  /// of an answer; listed for the teacher to check.
+  checkOnly,
 }
 
 /// One semantic region of one page.

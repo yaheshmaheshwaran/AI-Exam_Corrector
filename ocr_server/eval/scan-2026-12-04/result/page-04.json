@@ -1,0 +1,488 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "DIAGRAM:\n\n<mermaid>\ngraph TD\n    subgraph Sensors\n        A[Sensors]\n    end\n\n    subgraph Processors\n        B[Processors]\n    end\n\n    subgraph Memory\n        C[Memory]\n    end\n\n    A -- Input --> B\n    B -- Output --> C\n</mermaid>\n\nWORKING:\n\ni) Processors:\nThe processors contain the informations of the input data & the functions. It requires data from the sensors and provides the makes decision based on the information provided and it passed what work has to be completed to the actuators.\n\nii) Sensors:\nSensors are the input source. Sensors gets information from the surrounding or from required source and provides the information to the processor.\nThis data is used by the processor.\n\nPage No. 4",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "DIAGRAM:",
+   "box": [
+    0.2438,
+    0.1655,
+    0.3503,
+    0.1868
+   ],
+   "rows": [
+    [
+     0.2438,
+     0.1655,
+     0.3503,
+     0.1868
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r2",
+   "indent": 0.0829,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "WORKING:",
+   "box": [
+    0.196,
+    0.4134,
+    0.3085,
+    0.4344
+   ],
+   "rows": [
+    [
+     0.196,
+     0.4134,
+     0.3085,
+     0.4344
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r4",
+   "indent": 0.0351,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "i) Processors:",
+   "box": [
+    0.219,
+    0.4425,
+    0.4005,
+    0.4605
+   ],
+   "rows": [
+    [
+     0.219,
+     0.4425,
+     0.4005,
+     0.4605
+    ]
+   ],
+   "match": 0.96,
+   "region_id": "r5",
+   "indent": 0.0581,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "The processors contain the informations of the input data & the functions. It requires data from the sensors and provides the makes decision based on the information provided and it passed what work has to be completed to the actuators.",
+   "box": [
+    0.199,
+    0.4647,
+    0.9988,
+    0.6336
+   ],
+   "rows": [
+    [
+     0.2904,
+     0.4647,
+     0.957,
+     0.4908
+    ],
+    [
+     0.2263,
+     0.4938,
+     0.8887,
+     0.5186
+    ],
+    [
+     0.2202,
+     0.5207,
+     0.9988,
+     0.5468
+    ],
+    [
+     0.2142,
+     0.549,
+     0.9613,
+     0.575
+    ],
+    [
+     0.2111,
+     0.5802,
+     0.9389,
+     0.6041
+    ],
+    [
+     0.199,
+     0.6092,
+     0.4065,
+     0.6336
+    ]
+   ],
+   "match": 0.962,
+   "region_id": "r6",
+   "indent": 0.0381,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [
+    [
+     0.7356,
+     0.5207,
+     0.8306,
+     0.5468
+    ]
+   ],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "ii) Sensors:",
+   "box": [
+    0.1724,
+    0.6738,
+    0.3037,
+    0.6926
+   ],
+   "rows": [
+    [
+     0.1724,
+     0.6738,
+     0.3037,
+     0.6926
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0115,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "Sensors are the input source. Sensors gets information from the surrounding or from required source and provides the information to the processor.",
+   "box": [
+    0.1694,
+    0.6999,
+    0.9958,
+    0.7875
+   ],
+   "rows": [
+    [
+     0.2589,
+     0.6999,
+     0.9328,
+     0.7238
+    ],
+    [
+     0.1694,
+     0.7311,
+     0.9855,
+     0.7584
+    ],
+    [
+     0.1694,
+     0.7636,
+     0.9958,
+     0.7875
+    ]
+   ],
+   "match": 0.979,
+   "region_id": "r9",
+   "indent": 0.0085,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 0,
+     "end": 7
+    },
+    {
+     "start": 22,
+     "end": 28
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "This data is used by the processor.",
+   "box": [
+    0.1609,
+    0.7956,
+    0.7695,
+    0.8209
+   ],
+   "rows": [
+    [
+     0.1609,
+     0.7956,
+     0.7695,
+     0.8209
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r11",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "footer",
+   "text": "Page No. 4",
+   "box": [
+    0.4229,
+    0.8217,
+    0.5596,
+    0.8469
+   ],
+   "rows": [
+    [
+     0.4229,
+     0.8217,
+     0.5596,
+     0.8469
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r12",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.274,
+    0.2069,
+    0.8427,
+    0.3608
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2426,
+    0.1684,
+    0.3557,
+    0.1868
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.4682,
+    0.357,
+    0.5983,
+    0.3801
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1972,
+    0.4177,
+    0.3128,
+    0.4361
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2148,
+    0.4425,
+    0.4023,
+    0.4634
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2057,
+    0.4681,
+    0.9988,
+    0.6349
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1694,
+    0.6746,
+    0.3097,
+    0.6956
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2517,
+    0.7024,
+    0.948,
+    0.7281
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1664,
+    0.7332,
+    1.0,
+    0.7619
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1652,
+    0.7644,
+    1.0,
+    0.7922
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1555,
+    0.7973,
+    0.7786,
+    0.8226
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.4223,
+    0.8256,
+    0.5626,
+    0.8465
+   ],
+   "order": 12
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    subgraph Sensors\n        A[Sensors]\n    end\n\n    subgraph Processors\n        B[Processors]\n    end\n\n    subgraph Memory\n        C[Memory]\n    end\n\n    A -- Input --> B\n    B -- Output --> C",
+   "region_id": "r1",
+   "box": [
+    0.274,
+    0.2069,
+    0.8427,
+    0.3608
+   ],
+   "check_words": [
+    "by processors . A",
+    "c.c.",
+    "n. t",
+    "s .",
+    "lo's u",
+    "s . to a",
+    "s ."
+   ]
+  }
+ ],
+ "missed_rows": [
+  {
+   "box": [
+    0.467,
+    0.3531,
+    0.591,
+    0.3792
+   ],
+   "check_text": "memory ."
+  }
+ ],
+ "edge_rows": [
+  [
+   0.0,
+   0.1612,
+   0.0466,
+   0.195
+  ],
+  [
+   0.0,
+   0.2428,
+   0.0236,
+   0.2617
+  ]
+ ],
+ "watermarks": [],
+ "warnings": [
+  "1 row(s) of writing are not in the reader's text; see missed_rows"
+ ],
+ "timings": {
+  "layout_lines_s": 2.07,
+  "spelling_check_s": 3.48,
+  "reader_s": 49.67,
+  "total_s": 49.88
+ },
+ "red_ink_share": 0.0
+}

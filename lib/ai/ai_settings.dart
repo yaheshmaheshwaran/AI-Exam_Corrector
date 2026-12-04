@@ -17,7 +17,16 @@ class AiSettings {
     this.roles = ModelRoles.defaults,
     this.retries = defaultRetries,
     this.warnings = const <String>[],
+    this.ocrServer,
   });
+
+  /// The Marklume OCR server's address, as the Kaggle notebook prints it
+  /// (`https://…/k/<key>`); null until the teacher pastes one.
+  final String? ocrServer;
+
+  static const String ocrServerName = 'MARKLUME_OCR_SERVER';
+
+  bool get hasOcrServer => ocrServer?.isNotEmpty ?? false;
 
   final Providers providers;
   final ModelRoles roles;
@@ -41,11 +50,12 @@ class AiSettings {
         (ModelRole role) => roles.chain(role).any((String model) => providers.of(model)?.isConfigured ?? false),
       );
 
-  AiSettings copyWith({Providers? providers, ModelRoles? roles, int? retries}) => AiSettings(
+  AiSettings copyWith({Providers? providers, ModelRoles? roles, int? retries, String? ocrServer}) => AiSettings(
         providers: providers ?? this.providers,
         roles: roles ?? this.roles,
         retries: retries ?? this.retries,
         warnings: warnings,
+        ocrServer: ocrServer ?? this.ocrServer,
       );
 
   /// Reads the environment, the saved settings and `.env`. A real environment
@@ -86,6 +96,12 @@ class AiSettings {
         }
       }
     }
-    return AiSettings(providers: providers, roles: roles, retries: retries, warnings: warnings);
+    return AiSettings(
+      providers: providers,
+      roles: roles,
+      retries: retries,
+      warnings: warnings,
+      ocrServer: read(ocrServerName),
+    );
   }
 }

@@ -1,0 +1,9 @@
+[32mCreating model: ('PP-DocLayoutV3', None, None)[0m
+[33mChecking connectivity to the model hosters, this may take a while. To bypass this check, set `PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK` to `True`.[0m
+[32mUsing official model (PP-DocLayoutV3), the model files will be automatically downloaded and saved in `/root/.paddlex/official_models/PP-DocLayoutV3`.[0m
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [00:00<00:00,  7.11it/s]Fetching 5 files: 100%|██████████| 5/5 [00:02<00:00,  2.16it/s]Fetching 5 files: 100%|██████████| 5/5 [00:02<00:00,  2.26it/s]
+/kaggle/working/paddle-env/lib/python3.12/site-packages/paddle/utils/cpp_extension/extension_utils.py:718: UserWarning: No ccache found. Please be aware that recompiling all source files may be required. You can download and install ccache from: https://github.com/ccache/ccache/blob/master/doc/INSTALL.md
+  warnings.warn(warning_message)
+[32mCreating model: ('PaddleOCR-VL-1.6-0.9B', None, None)[0m
+[32mUsing official model (PP-OCRv5_server_det), the model files will be automatically downloaded and saved in `/root/.paddlex/official_models/PP-OCRv5_server_det`.[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  33%|███▎      | 2/6 [00:00<00:00, 15.74it/s]Fetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  2.45it/s]Fetching 6 files: 100%|██████████| 6/6 [00:02<00:00,  2.68it/s]

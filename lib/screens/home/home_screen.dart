@@ -32,7 +32,9 @@ import 'package:exam_corrector/features/marking_style/ui/marking_standard_dialog
 import 'package:exam_corrector/features/marking_run/ui/model_usage_indicator.dart';
 import 'package:exam_corrector/features/exam_setup/ui/pdf_upload.dart';
 import 'package:exam_corrector/features/marking_run/ui/processing_panel.dart';
+import 'package:exam_corrector/features/results/ui/mapping_view.dart';
 import 'package:exam_corrector/features/results/ui/results_view.dart';
+import 'package:exam_corrector/features/marking_run/marking_run.dart' show MarkingRunFeature;
 import 'package:exam_corrector/features/settings/ui/settings_dialog.dart';
 import 'package:exam_corrector/features/syllabus/ui/syllabus_library_dialog.dart';
 import 'package:exam_corrector/features/syllabus/ui/syllabus_section.dart';
@@ -443,9 +445,11 @@ class _HomeScreenState extends State<HomeScreen> {
       if (controller.questionPaper == null) 'the question paper',
     ];
     final (String, ToneKind) readiness = controller.isProcessing
-        ? ('Correction in progress', ToneKind.primary)
+        ? (controller.scanOnly ? 'Scanning' : 'Correction in progress', ToneKind.primary)
         : controller.canCorrect
-            ? (controller.isClass ? '${scripts.length} scripts ready to mark' : 'Ready to correct', ToneKind.success)
+            ? (controller.isClass
+                ? '${scripts.length} scripts ready to mark'
+                : (controller.scanOnly ? 'Ready to scan' : 'Ready to correct'), ToneKind.success)
             : missing.isNotEmpty
                 ? ('Needs ${missing.join(' and ')}', ToneKind.neutral)
                 : ('', ToneKind.neutral);
@@ -453,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final Widget action = _RailAction(
       readiness: readiness.$1,
       readinessTone: readiness.$2,
-      label: controller.isClass ? 'Mark all ${scripts.length} scripts' : 'Correct paper',
+      label: controller.isClass ? 'Mark all ${scripts.length} scripts' : (controller.scanOnly ? 'Scan' : 'Correct paper'),
       onCorrect: !controller.canCorrect
           ? null
           : controller.isClass
@@ -477,13 +481,18 @@ class _HomeScreenState extends State<HomeScreen> {
       aiKey: controller.aiKeyStatus,
     );
 
+    // Scanning only for now: the answer key, marking standard and syllabus
+    // come back with the marking redesign. The guidance box stays — a mark
+    // scheme typed there is mapped to its questions.
     final List<Widget> sections = <Widget>[
       answerSheet,
       questionPaper,
-      answerKey,
-      guidance,
-      ?standard,
-      if (controller.hasSyllabusLibrary) SyllabusSection(controller: controller),
+      if (controller.scanOnly) ...<Widget>[guidance] else ...<Widget>[
+        answerKey,
+        guidance,
+        ?standard,
+        if (controller.hasSyllabusLibrary) SyllabusSection(controller: controller),
+      ],
     ];
 
     return LayoutBuilder(
@@ -589,7 +598,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final List<Widget> actions;
     if (watching && controller.job == null) {
       // Marking has started but nothing has been counted yet.
-      body = const SkeletonRows(label: 'Starting to mark');
+      body = SkeletonRows(label: controller.scanOnly ? 'Starting to scan' : 'Starting to mark');
       actions = const <Widget>[];
     } else if (watching && controller.job != null) {
       // Only the panel follows the progress; the rest of the window waits
@@ -631,6 +640,26 @@ class _HomeScreenState extends State<HomeScreen> {
           label: const Text('Export class…'),
         ),
       ];
+    } else if (controller.scanOnly && assessment != null && assessment.result == null && controller.job?.error == null) {
+      body = MappingView(
+        assessment: assessment,
+        summary: MarkingRunFeature.mappedSummary(assessment),
+        onOpenPages: () => PageInspectorScreen.open(page, assessment),
+      );
+      actions = <Widget>[
+        if (controller.isClass)
+          TextButton.icon(
+            onPressed: controller.showClass,
+            icon: const Icon(Icons.arrow_back, size: 14),
+            label: const Text('All scripts'),
+          ),
+        OutlinedButton.icon(
+          key: const Key('open-pages'),
+          onPressed: () => PageInspectorScreen.open(page, assessment),
+          icon: const Icon(Icons.find_in_page_outlined, size: 16),
+          label: const Text('Pages'),
+        ),
+      ];
     } else {
       body = ResultsView(
         emptyDetail: _EmptyChecklist(
@@ -644,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
             (label: 'Add your answer key', done: controller.teacherKey != null, optional: true),
           ],
           closing: controller.canCorrect
-              ? 'Everything needed is here. Press ${controller.isClass ? 'Mark all' : 'Correct paper'} to start.'
+              ? 'Everything needed is here. Press ${controller.isClass ? 'Mark all' : (controller.scanOnly ? 'Scan' : 'Correct paper')} to start.'
               : 'Choose what is still needed in the panel on the left.',
         ),
         assessment: assessment,
@@ -696,7 +725,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return _ResultsPane(
       title: watching
-          ? 'Marking'
+          ? (controller.scanOnly ? 'Scanning' : 'Marking')
           : controller.showingClass
               ? 'Class results'
               : controller.isClass && controller.answerSheet != null

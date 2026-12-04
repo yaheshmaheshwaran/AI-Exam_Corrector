@@ -1,0 +1,406 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "iii) Actuators:\nActuators completes the physical actions that it has to complete which was instructed by the processor.\n\niv) Memory:\nAll the required data such as program & sensor are stored in the memory.\n\nWORKFLOW:\n<mermaid>\ngraph TD\n    A[Data] --> B[Sensors]\n    B --> C[Processor]\n    C --> D[Actuator]\n    D --> E[Physical Action]\n</mermaid>\n\nCONCLUSION:\nHence in smart greenhouse systems, the DHT22 sensors checks the temperature & humidity levels and it sends the data to processors, then the processor decides what to do and sends it to the actuators and it does physical action.\n\nPage No. 5",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "iii) Actuators:",
+   "box": [
+    0.2244,
+    0.1855,
+    0.3854,
+    0.2031
+   ],
+   "rows": [
+    [
+     0.2244,
+     0.1855,
+     0.3854,
+     0.2031
+    ]
+   ],
+   "match": 0.963,
+   "region_id": "r2",
+   "indent": 0.0889,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 5,
+     "end": 14
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "Actuators completes the physical actions that it has to complete which was instructed by the processor.",
+   "box": [
+    0.1827,
+    0.2018,
+    0.9377,
+    0.2843
+   ],
+   "rows": [
+    [
+     0.3303,
+     0.2018,
+     0.9377,
+     0.2364
+    ],
+    [
+     0.1875,
+     0.2223,
+     0.9341,
+     0.2612
+    ],
+    [
+     0.1827,
+     0.2604,
+     0.4198,
+     0.2843
+    ]
+   ],
+   "match": 0.951,
+   "region_id": "r2",
+   "indent": 0.0472,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 0,
+     "end": 9
+    },
+    {
+     "start": 75,
+     "end": 85
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "iv) Memory:",
+   "box": [
+    0.2063,
+    0.3112,
+    0.3648,
+    0.3378
+   ],
+   "rows": [
+    [
+     0.2063,
+     0.3112,
+     0.3648,
+     0.3378
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r3",
+   "indent": 0.0708,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "All the required data such as program & sensor are stored in the memory.",
+   "box": [
+    0.1579,
+    0.3301,
+    0.9825,
+    0.4134
+   ],
+   "rows": [
+    [
+     0.2946,
+     0.3301,
+     0.9825,
+     0.3762
+    ],
+    [
+     0.1579,
+     0.3553,
+     0.9437,
+     0.3938
+    ],
+    [
+     0.1712,
+     0.3895,
+     0.677,
+     0.4134
+    ]
+   ],
+   "match": 0.708,
+   "region_id": "r3",
+   "indent": 0.0224,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "WORKFLOW:",
+   "box": [
+    0.1428,
+    0.4434,
+    0.2759,
+    0.4647
+   ],
+   "rows": [
+    [
+     0.1428,
+     0.4434,
+     0.2759,
+     0.4647
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r4",
+   "indent": 0.0073,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "CONCLUSION:",
+   "box": [
+    0.1355,
+    0.6593,
+    0.2813,
+    0.6794
+   ],
+   "rows": [
+    [
+     0.1355,
+     0.6593,
+     0.2813,
+     0.6794
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r6",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "Hence in smart greenhouse systems, the DHT22 sensors checks the temperature & humidity levels and it sends the data to processors, then the processor decides what to do and sends it to the actuators and it does physical action.",
+   "box": [
+    0.15,
+    0.6853,
+    0.9746,
+    0.8187
+   ],
+   "rows": [
+    [
+     0.2571,
+     0.6853,
+     0.9746,
+     0.7106
+    ],
+    [
+     0.1621,
+     0.7144,
+     0.9062,
+     0.7345
+    ],
+    [
+     0.1561,
+     0.7405,
+     0.9613,
+     0.7636
+    ],
+    [
+     0.1531,
+     0.77,
+     0.9244,
+     0.7897
+    ],
+    [
+     0.15,
+     0.7956,
+     0.8584,
+     0.8187
+    ]
+   ],
+   "match": 0.962,
+   "region_id": "r7",
+   "indent": 0.0145,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "footer",
+   "text": "Page No. 5",
+   "box": [
+    0.409,
+    0.8183,
+    0.5287,
+    0.8418
+   ],
+   "rows": [
+    [
+     0.409,
+     0.8183,
+     0.5287,
+     0.8418
+    ]
+   ],
+   "match": 0.444,
+   "region_id": "r7",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.3158,
+    0.4626,
+    0.5209,
+    0.6285
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1827,
+    0.1843,
+    0.9419,
+    0.2847
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1573,
+    0.3117,
+    0.9788,
+    0.4198
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1416,
+    0.4459,
+    0.2801,
+    0.4673
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3291,
+    0.5938,
+    0.4422,
+    0.6268
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1325,
+    0.6601,
+    0.2886,
+    0.6819
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1458,
+    0.6862,
+    0.9758,
+    0.8311
+   ],
+   "order": 7
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    A[Data] --> B[Sensors]\n    B --> C[Processor]\n    C --> D[Actuator]\n    D --> E[Physical Action]",
+   "region_id": "r1",
+   "box": [
+    0.3158,
+    0.4626,
+    0.5209,
+    0.6285
+   ],
+   "check_words": [
+    "sencars .",
+    "data .",
+    "processor .",
+    "1 Actulator .",
+    "physical .",
+    "action ."
+   ]
+  }
+ ],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 6.6,
+  "spelling_check_s": 4.12,
+  "reader_s": 7.19,
+  "total_s": 10.88
+ },
+ "red_ink_share": 0.0123
+}

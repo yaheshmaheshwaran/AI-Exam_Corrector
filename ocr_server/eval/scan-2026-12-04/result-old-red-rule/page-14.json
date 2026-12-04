@@ -1,0 +1,418 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "18. Arduino Function:\nThe Arduino function used to perform repeated pick and place operations in a robotic arm is Arduino Mega 2560.\n\n19. Temperature Sensor: (DTH11 / DTH22):\nIn a green-house monitoring system, the temperature level of the surroundings is very important. Here the temperature sensor will get input of the temperatures using from the place & will give it to the processor.\n\n20. Ultrasonic Sensor:\nAn ultrasonic sensor (HC-SR04) will send rays towards an object and the echos will be formed. Once it reaches the object it will reach back to the sensor. It calculates the time & distance using this. So this is how it will be used in water level monitoring system.\n\nLearn Beyond\n\nProject No. 14",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "18. Arduino Function:",
+   "box": [
+    0.0417,
+    0.1573,
+    0.3527,
+    0.1855
+   ],
+   "rows": [
+    [
+     0.0417,
+     0.1573,
+     0.3527,
+     0.1855
+    ]
+   ],
+   "match": 0.947,
+   "region_id": "r3",
+   "indent": 0.0072,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 4,
+     "end": 11
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "The Arduino function used to perform repeated pick and place operations in a robotic arm is Arduino Mega 2560.",
+   "box": [
+    0.1155,
+    0.1808,
+    0.9093,
+    0.2775
+   ],
+   "rows": [
+    [
+     0.1948,
+     0.1808,
+     0.9093,
+     0.224
+    ],
+    [
+     0.1155,
+     0.2082,
+     0.8542,
+     0.2522
+    ],
+    [
+     0.1174,
+     0.2381,
+     0.6806,
+     0.2775
+    ]
+   ],
+   "match": 0.892,
+   "region_id": "r4",
+   "indent": 0.081,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 92,
+     "end": 99
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "19. Temperature Sensor: (DTH11 / DTH22):",
+   "box": [
+    0.046,
+    0.2937,
+    0.6667,
+    0.3292
+   ],
+   "rows": [
+    [
+     0.046,
+     0.2937,
+     0.6667,
+     0.3292
+    ]
+   ],
+   "match": 0.925,
+   "region_id": "r5",
+   "indent": 0.0115,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "In a green-house monitoring system, the temperature level of the surroundings is very important. Here the temperature sensor will get input of the temperatures using from the place & will give it to the processor.",
+   "box": [
+    0.1192,
+    0.3219,
+    0.9407,
+    0.4699
+   ],
+   "rows": [
+    [
+     0.2021,
+     0.3219,
+     0.9195,
+     0.3574
+    ],
+    [
+     0.1246,
+     0.3497,
+     0.9032,
+     0.3835
+    ],
+    [
+     0.1222,
+     0.3749,
+     0.9153,
+     0.4096
+    ],
+    [
+     0.1192,
+     0.4053,
+     0.9407,
+     0.4386
+    ],
+    [
+     0.1192,
+     0.4344,
+     0.8215,
+     0.4699
+    ]
+   ],
+   "match": 0.986,
+   "region_id": "r6",
+   "indent": 0.0847,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "20. Ultrasonic Sensor:",
+   "box": [
+    0.0345,
+    0.4917,
+    0.3993,
+    0.5173
+   ],
+   "rows": [
+    [
+     0.0345,
+     0.4917,
+     0.3993,
+     0.5173
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "An ultrasonic sensor (HC-SR04) will send rays towards an object and the echos will be formed. Once it reaches the object it will reach back to the sensor. It calculates the time & distance using this. So this is how it will be used in water level monitoring system.",
+   "box": [
+    0.0835,
+    0.5481,
+    0.9988,
+    0.7157
+   ],
+   "rows": [
+    [
+     0.1966,
+     0.5481,
+     0.9377,
+     0.5729
+    ],
+    [
+     0.1143,
+     0.5759,
+     0.9377,
+     0.5998
+    ],
+    [
+     0.1131,
+     0.6032,
+     0.948,
+     0.628
+    ],
+    [
+     0.1071,
+     0.631,
+     0.9988,
+     0.6563
+    ],
+    [
+     0.0835,
+     0.6614,
+     0.9746,
+     0.6845
+    ],
+    [
+     0.1143,
+     0.6896,
+     0.4852,
+     0.7157
+    ]
+   ],
+   "match": 0.965,
+   "region_id": "r8",
+   "indent": 0.049,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 72,
+     "end": 77
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "Learn Beyond",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "Project No. 14",
+   "box": [
+    0.4253,
+    0.8247,
+    0.5644,
+    0.8521
+   ],
+   "rows": [
+    [
+     0.4253,
+     0.8247,
+     0.5644,
+     0.8521
+    ]
+   ],
+   "match": 0.462,
+   "region_id": "r1",
+   "indent": 0.3908,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.4289,
+    0.8316,
+    0.5064,
+    0.8478
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.5293,
+    0.8324,
+    0.559,
+    0.8512
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.092,
+    0.1608,
+    0.3581,
+    0.186
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1101,
+    0.1873,
+    0.9195,
+    0.2745
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0442,
+    0.2997,
+    0.6739,
+    0.3301
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1131,
+    0.3254,
+    0.9425,
+    0.4707
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0345,
+    0.4947,
+    0.4053,
+    0.519
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0992,
+    0.5537,
+    0.9982,
+    0.7136
+   ],
+   "order": 8
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.3672,
+    0.5293,
+    0.631,
+    0.5511
+   ],
+   "check_text": "Learn beyond -"
+  }
+ ],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [
+  "1 row(s) of writing are not in the reader's text; see missed_rows",
+  "1 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 2.2,
+  "spelling_check_s": 1.51,
+  "reader_s": 8.45,
+  "total_s": 8.58
+ },
+ "red_ink_share": 0.0117
+}

@@ -1,0 +1,548 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "SECTION - B.\n\n11. CHARACTERISTICS OF AN EMBEDDED SYSTEM:\n\ni) Specific Task:\nIt is mainly used to complete a specific task. It doesn't do multitasking.\nEg: Washing Machine - only washes clothes.\n\nii) Power consumption:\nPower consumption is relatively low because most of the devices are battery powered. So it will use the power efficiently. No wastage of power will occur.\n\niii) Memory Usage:\nThe memory used is low because its capacity is already low because it is very smaller in size.\n\niv) User interaction:\nIt cannot be altered by any of the users.\nThe device is present inside a larger system, so it cannot be altered.\n\nPage No | 11",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "SECTION - B.",
+   "box": [
+    0.4132,
+    0.1655,
+    0.5699,
+    0.1885
+   ],
+   "rows": [
+    [
+     0.4132,
+     0.1655,
+     0.5699,
+     0.1885
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r1",
+   "indent": 0.2226,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "11. CHARACTERISTICS OF AN EMBEDDED SYSTEM:",
+   "box": [
+    0.0774,
+    0.2146,
+    0.7725,
+    0.2428
+   ],
+   "rows": [
+    [
+     0.0774,
+     0.2146,
+     0.7725,
+     0.2428
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r4",
+   "indent": -0.1132,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "i) Specific Task:",
+   "box": [
+    0.2232,
+    0.2728,
+    0.4822,
+    0.2959
+   ],
+   "rows": [
+    [
+     0.2232,
+     0.2728,
+     0.4822,
+     0.2959
+    ]
+   ],
+   "match": 0.903,
+   "region_id": "r5",
+   "indent": 0.0326,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 12,
+     "end": 16
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "It is mainly used to complete a specific task. It doesn't do multitasking.",
+   "box": [
+    0.2202,
+    0.298,
+    0.9226,
+    0.351
+   ],
+   "rows": [
+    [
+     0.3109,
+     0.298,
+     0.9226,
+     0.3228
+    ],
+    [
+     0.2202,
+     0.3249,
+     0.9105,
+     0.351
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.0296,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "Eg: Washing Machine - only washes clothes.",
+   "box": [
+    0.2275,
+    0.3519,
+    0.8754,
+    0.3801
+   ],
+   "rows": [
+    [
+     0.2275,
+     0.3519,
+     0.8754,
+     0.3801
+    ]
+   ],
+   "match": 0.974,
+   "region_id": "r5",
+   "indent": 0.0369,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 27,
+     "end": 33
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "ii) Power consumption:",
+   "box": [
+    0.2021,
+    0.3822,
+    0.4882,
+    0.404
+   ],
+   "rows": [
+    [
+     0.2021,
+     0.3822,
+     0.4882,
+     0.404
+    ]
+   ],
+   "match": 0.927,
+   "region_id": "r6",
+   "indent": 0.0115,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "text",
+   "text": "Power consumption is relatively low because most of the devices are battery powered. So it will use the power efficiently. No wastage of power will occur.",
+   "box": [
+    0.2154,
+    0.4062,
+    1.0,
+    0.5156
+   ],
+   "rows": [
+    [
+     0.2989,
+     0.4062,
+     1.0,
+     0.4395
+    ],
+    [
+     0.2232,
+     0.4365,
+     0.951,
+     0.4626
+    ],
+    [
+     0.2154,
+     0.4634,
+     0.954,
+     0.4929
+    ],
+    [
+     0.219,
+     0.4938,
+     0.5463,
+     0.5156
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r7",
+   "indent": 0.0248,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "text",
+   "text": "iii) Memory Usage:",
+   "box": [
+    0.1918,
+    0.5195,
+    0.4779,
+    0.5481
+   ],
+   "rows": [
+    [
+     0.1918,
+     0.5195,
+     0.4779,
+     0.5481
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r8",
+   "indent": 0.0012,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "text",
+   "text": "The memory used is low because its capacity is already low because it is very smaller in size.",
+   "box": [
+    0.2142,
+    0.5477,
+    0.9492,
+    0.6272
+   ],
+   "rows": [
+    [
+     0.2989,
+     0.5477,
+     0.9492,
+     0.575
+    ],
+    [
+     0.2142,
+     0.5759,
+     0.9347,
+     0.6062
+    ],
+    [
+     0.2232,
+     0.6062,
+     0.4864,
+     0.6272
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r9",
+   "indent": 0.0236,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "text",
+   "text": "iv) User interaction:",
+   "box": [
+    0.1906,
+    0.6375,
+    0.4779,
+    0.6571
+   ],
+   "rows": [
+    [
+     0.1906,
+     0.6375,
+     0.4779,
+     0.6571
+    ]
+   ],
+   "match": 0.811,
+   "region_id": "r10",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "text",
+   "text": "It cannot be altered by any of the users.",
+   "box": [
+    0.2571,
+    0.6644,
+    0.9825,
+    0.6917
+   ],
+   "rows": [
+    [
+     0.2571,
+     0.6644,
+     0.9825,
+     0.6917
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r10",
+   "indent": 0.0665,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "The device is present inside a larger system, so it cannot be altered.",
+   "box": [
+    0.2232,
+    0.6956,
+    0.8869,
+    0.7499
+   ],
+   "rows": [
+    [
+     0.2232,
+     0.6956,
+     0.8869,
+     0.7187
+    ],
+    [
+     0.2396,
+     0.726,
+     0.7707,
+     0.7499
+    ]
+   ],
+   "match": 0.993,
+   "region_id": "r10",
+   "indent": 0.0326,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 31,
+     "end": 37
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "Page No | 11",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "header",
+   "box": [
+    0.4102,
+    0.171,
+    0.5783,
+    0.1898
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.3999,
+    0.8431,
+    0.4701,
+    0.8576
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.4985,
+    0.8444,
+    0.5209,
+    0.8598
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.147,
+    0.2202,
+    0.7792,
+    0.2428
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2148,
+    0.2749,
+    0.9262,
+    0.3814
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2015,
+    0.3848,
+    0.4918,
+    0.4066
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2093,
+    0.4096,
+    0.9927,
+    0.519
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1906,
+    0.5237,
+    0.4537,
+    0.5468
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1984,
+    0.5374,
+    0.9564,
+    0.6323
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1978,
+    0.6417,
+    0.9855,
+    0.7546
+   ],
+   "order": 10
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.3938,
+    0.8371,
+    0.5227,
+    0.8619
+   ],
+   "check_text": "Faganism ! ."
+  }
+ ],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [
+  "1 row(s) of writing are not in the reader's text; see missed_rows",
+  "1 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 6.06,
+  "spelling_check_s": 4.73,
+  "reader_s": 7.85,
+  "total_s": 10.98
+ },
+ "red_ink_share": 0.014
+}

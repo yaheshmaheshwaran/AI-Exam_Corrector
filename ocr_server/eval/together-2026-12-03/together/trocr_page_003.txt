@@ -1,0 +1,25 @@
+iiiLow-power consumption :
+battery .
+since most of the devices are
+powered . low power consumption is required .
+iii . Memory :
+it has ex low-memory - only less data
+will be stored .
+ivl User Interaction : "
+user can not alter any embedded
+device because it is present in a large
+system .
+constrants :
+ID Low-Power consumption ( Power Dissipation :
+The power consumption is limited or
+low because most of the devices are battery
+spowered .
+ii ) Speed of Processor :
+the device will work according to the
+cutain level that a precursor can complete . It
+will not work well when excluded .
+iii ) Memory consumption :
+memory consumption is low because ,
+it has only limited memory space . So it
+contains specific information ( tasks of the device .
+page No. 3

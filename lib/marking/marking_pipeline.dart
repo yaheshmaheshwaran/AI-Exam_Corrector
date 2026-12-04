@@ -37,6 +37,8 @@ import 'package:exam_corrector/marking/script/matching/teacher_assignments.dart'
 import 'package:exam_corrector/marking/script/page_reader.dart';
 import 'package:exam_corrector/marking/script/pages.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
+import 'package:exam_corrector/domain/paper_snaps.dart';
+import 'package:exam_corrector/scanning/paper_locator.dart';
 import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/models/question_result.dart';
 import 'package:exam_corrector/services/review/teacher_work_store.dart';
@@ -60,7 +62,7 @@ class MarkingPipeline {
     required ModelClient client,
     PageRenderer? renderer,
     DocumentReader documents = const DocumentReader(),
-    PageReader Function(MarkingSettings settings)? reader,
+    ScriptReader Function(MarkingSettings settings)? reader,
     QuestionPaperExtractor? questionExtractor,
     AnswerKeyEngine? answerKeys,
     bool writeAnswerKeys = true,
@@ -95,13 +97,14 @@ class MarkingPipeline {
   final StageStore _store;
   final PageRenderer _renderer;
   final DocumentReader _documents;
-  final PageReader Function(MarkingSettings settings) _reader;
+  final ScriptReader Function(MarkingSettings settings) _reader;
   final QuestionPaperExtractor _questionExtractor;
   final AnswerKeyEngine? _answerKeys;
   final TeacherKeyReader _teacherKeys;
   final MarkingEngine _marker;
   final AnswerBoundaryDetector _boundaries;
   final QuestionAligner _aligner;
+  final PaperLocator _locator = const PaperLocator();
 
   /// Run in order just before marking; see [MarkingHook].
   final List<MarkingHook> hooks;
@@ -190,6 +193,9 @@ class MarkingPipeline {
       job.update(counts: job.counts.copyWith(questions: questions.paper.markable.length));
       job.warn(questions.paper.warnings);
       final ({Syllabus syllabus, String how})? syllabus = _syllabusFor(questions.paper, syllabi, syllabusChoice, job);
+      // Where each question is on the paper, for the snaps the teacher checks
+      // answers against. Never stops a run.
+      final PaperSnaps? paperSnaps = await _paperSnaps(questionPaper, questions.paper, questions.key, job, cancel);
 
       // 2. Pages.
       final List<ExamPage> pages = await _stage(job, ProcessingStage.rendering, () => _render(answerSheet, job, cancel));
@@ -250,6 +256,7 @@ class MarkingPipeline {
         answers: answers,
         warnings: job.current.warnings,
         syllabus: syllabus == null ? null : (id: syllabus.syllabus.id, name: syllabus.syllabus.name, how: syllabus.how),
+        paperSnaps: paperSnaps,
       );
       if (prepareOnly) return assessment;
 
@@ -355,6 +362,46 @@ class MarkingPipeline {
     return (paper: paper, key: identity);
   }
 
+  /// The question paper's pages, rendered, and each question's place on
+  /// them. Only for a paper with its own text; null when anything fails.
+  Future<PaperSnaps?> _paperSnaps(
+    SelectedDocument document,
+    QuestionPaper paper,
+    String questionsKey,
+    _Reporter job,
+    CancellationToken? cancel,
+  ) async {
+    if (document.source == DocumentSource.scanned || document.source == DocumentSource.image) return null;
+    final String key = 'paper-snaps-${StageStore.fingerprint(<Object?>[PaperLocator.version, _renderer.fingerprint, questionsKey])}';
+    if (await _store.read(document.contentHash, key) case final JsonMap cached) {
+      if (PaperSnaps.fromJson(cached) case final PaperSnaps snaps
+          when snaps.pages.every((ExamPage p) => p.imagePath == null || File(p.imagePath!).existsSync())) {
+        return snaps;
+      }
+    }
+    try {
+      final Directory folder =
+          await _store.folder(document.contentHash, 'render-${StageStore.fingerprint(_renderer.fingerprint)}');
+      final List<ExamPage> pages = await _renderer.render(
+        document.filePath,
+        documentId: document.contentHash,
+        folder: folder,
+        cancel: cancel,
+      );
+      final PaperSnaps snaps = PaperSnaps(
+        pages: pages,
+        questions: await _locator.locate(document.filePath, paper),
+      );
+      await _store.write(document.contentHash, key, snaps.toJson());
+      return snaps;
+    } on CancelledException {
+      rethrow;
+    } on Object catch (error) {
+      job.warn(<String>['The question snaps could not be made: $error']);
+      return null;
+    }
+  }
+
   Future<List<ExamPage>> _render(SelectedDocument document, _Reporter job, CancellationToken? cancel) async {
     final String key = 'render-${StageStore.fingerprint(_renderer.fingerprint)}';
     // Rendered before, with every page image still there: the PDF need not
@@ -396,7 +443,7 @@ class MarkingPipeline {
     _Reporter job,
     CancellationToken? cancel,
   ) async {
-    final PageReader reader = _reader(settings);
+    final ScriptReader reader = _reader(settings);
     final String key = 'read-${StageStore.fingerprint(<Object?>[_renderer.fingerprint, reader.fingerprint])}';
     final PageReadout? cached = switch (await _store.read(document.contentHash, key)) {
       final JsonMap json => PageReadout.fromJson(json),

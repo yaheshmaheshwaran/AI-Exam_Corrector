@@ -1,0 +1,685 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "22. a) ARDUINO PROGRAMMING:\n\n(i) setup():\n-> setup() is the function used to initialize.\n-> It is a function where initialization occurs & program starts.\n-> It runs only once and moves to the next.\n\nExample:\n```c\nvoid setup()\n{\n    pinMode(13, OUTPUT);\n    serial.begin(9600);\n}\n```\n\n(ii) loop():\n-> loop() is the function where the implementation runs.\n-> It runs continuously.\n-> The block of code given here is run, the code is implemented here.\n\n<footer>Page No. 6</footer>",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "22. a) ARDUINO PROGRAMMING:",
+   "box": [
+    0.1912,
+    0.1894,
+    0.5759,
+    0.2129
+   ],
+   "rows": [
+    [
+     0.1912,
+     0.1894,
+     0.5759,
+     0.2129
+    ]
+   ],
+   "match": 0.98,
+   "region_id": "r5",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "(i) setup():",
+   "box": [
+    0.274,
+    0.2334,
+    0.4138,
+    0.251
+   ],
+   "rows": [
+    [
+     0.274,
+     0.2334,
+     0.4138,
+     0.251
+    ]
+   ],
+   "match": 0.737,
+   "region_id": "r6",
+   "indent": 0.0828,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "-> setup() is the function used to initialize.",
+   "box": [
+    0.32,
+    0.2522,
+    0.8705,
+    0.2959
+   ],
+   "rows": [
+    [
+     0.32,
+     0.2522,
+     0.8705,
+     0.2783
+    ],
+    [
+     0.3424,
+     0.2783,
+     0.4598,
+     0.2959
+    ]
+   ],
+   "match": 0.976,
+   "region_id": "r6",
+   "indent": 0.1288,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "-> It is a function where initialization occurs & program starts.",
+   "box": [
+    0.3079,
+    0.2988,
+    0.9746,
+    0.345
+   ],
+   "rows": [
+    [
+     0.3079,
+     0.2988,
+     0.9746,
+     0.3198
+    ],
+    [
+     0.3291,
+     0.3249,
+     0.5802,
+     0.345
+    ]
+   ],
+   "match": 0.891,
+   "region_id": "r7",
+   "indent": 0.1167,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 26,
+     "end": 40
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "order": 5,
+   "kind": "text",
+   "text": "-> It runs only once and moves to the next.",
+   "box": [
+    0.0127,
+    0.3437,
+    0.9195,
+    0.3908
+   ],
+   "rows": [
+    [
+     0.0127,
+     0.3437,
+     0.9195,
+     0.3758
+    ],
+    [
+     0.3194,
+     0.3694,
+     0.3993,
+     0.3908
+    ]
+   ],
+   "match": 0.951,
+   "region_id": "r8",
+   "indent": -0.1785,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l6",
+   "order": 6,
+   "kind": "text",
+   "text": "Example:",
+   "box": [
+    0.2553,
+    0.4194,
+    0.3769,
+    0.4421
+   ],
+   "rows": [
+    [
+     0.2553,
+     0.4194,
+     0.3769,
+     0.4421
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r9",
+   "indent": 0.0641,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l7",
+   "order": 7,
+   "kind": "code",
+   "text": "void setup()",
+   "box": [
+    0.3364,
+    0.4425,
+    0.5106,
+    0.4669
+   ],
+   "rows": [
+    [
+     0.3364,
+     0.4425,
+     0.5106,
+     0.4669
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r10",
+   "indent": 0.1452,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l8",
+   "order": 8,
+   "kind": "code",
+   "text": "{",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l9",
+   "order": 9,
+   "kind": "code",
+   "text": "    pinMode(13, OUTPUT);",
+   "box": [
+    0.3835,
+    0.4947,
+    0.6534,
+    0.5156
+   ],
+   "rows": [
+    [
+     0.3835,
+     0.4947,
+     0.6534,
+     0.5156
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r11",
+   "indent": 0.1923,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l10",
+   "order": 10,
+   "kind": "code",
+   "text": "    serial.begin(9600);",
+   "box": [
+    0.3793,
+    0.5186,
+    0.6534,
+    0.543
+   ],
+   "rows": [
+    [
+     0.3793,
+     0.5186,
+     0.6534,
+     0.543
+    ]
+   ],
+   "match": 0.722,
+   "region_id": "r11",
+   "indent": 0.1881,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l11",
+   "order": 11,
+   "kind": "code",
+   "text": "}",
+   "box": null,
+   "rows": [],
+   "match": 0.0,
+   "region_id": null,
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l12",
+   "order": 12,
+   "kind": "text",
+   "text": "(ii) loop():",
+   "box": [
+    0.1948,
+    0.6041,
+    0.3406,
+    0.6259
+   ],
+   "rows": [
+    [
+     0.1948,
+     0.6041,
+     0.3406,
+     0.6259
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r12",
+   "indent": 0.0036,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l13",
+   "order": 13,
+   "kind": "text",
+   "text": "-> loop() is the function where the implementation runs.",
+   "box": [
+    0.248,
+    0.6229,
+    0.859,
+    0.6802
+   ],
+   "rows": [
+    [
+     0.248,
+     0.6229,
+     0.859,
+     0.6554
+    ],
+    [
+     0.2874,
+     0.6571,
+     0.6056,
+     0.6802
+    ]
+   ],
+   "match": 0.933,
+   "region_id": "r13",
+   "indent": 0.0568,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 36,
+     "end": 50
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "order": 14,
+   "kind": "text",
+   "text": "-> It runs continuously.",
+   "box": [
+    0.2377,
+    0.6866,
+    0.6267,
+    0.7093
+   ],
+   "rows": [
+    [
+     0.2377,
+     0.6866,
+     0.6267,
+     0.7093
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r14",
+   "indent": 0.0465,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l15",
+   "order": 15,
+   "kind": "text",
+   "text": "-> The block of code given here is run, the code is implemented here.",
+   "box": [
+    0.2305,
+    0.7136,
+    0.9244,
+    0.7666
+   ],
+   "rows": [
+    [
+     0.2305,
+     0.7136,
+     0.9244,
+     0.7405
+    ],
+    [
+     0.2765,
+     0.7439,
+     0.8094,
+     0.7666
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r15",
+   "indent": 0.0393,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l16",
+   "order": 16,
+   "kind": "footer",
+   "text": "Page No. 6",
+   "box": [
+    0.4507,
+    0.7991,
+    0.5759,
+    0.8209
+   ],
+   "rows": [
+    [
+     0.4507,
+     0.7991,
+     0.5759,
+     0.8209
+    ]
+   ],
+   "match": 0.545,
+   "region_id": "r1",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.4531,
+    0.8021,
+    0.5251,
+    0.8174
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.5499,
+    0.8029,
+    0.5735,
+    0.8187
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0,
+    0.2142,
+    0.1095,
+    0.2587
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0,
+    0.3301,
+    0.1343,
+    0.3767
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.1894,
+    0.1937,
+    0.585,
+    0.2138
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2692,
+    0.2356,
+    0.8814,
+    0.2976
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3031,
+    0.301,
+    0.9831,
+    0.3463
+   ],
+   "order": 7
+  },
+  {
+   "id": "r8",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3001,
+    0.3467,
+    0.9274,
+    0.392
+   ],
+   "order": 8
+  },
+  {
+   "id": "r9",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.2523,
+    0.4224,
+    0.3829,
+    0.4425
+   ],
+   "order": 9
+  },
+  {
+   "id": "r10",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3333,
+    0.4459,
+    0.5209,
+    0.4681
+   ],
+   "order": 10
+  },
+  {
+   "id": "r11",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3672,
+    0.4955,
+    0.6642,
+    0.5447
+   ],
+   "order": 11
+  },
+  {
+   "id": "r12",
+   "type": "heading",
+   "label": "paragraph_title",
+   "box": [
+    0.1954,
+    0.6058,
+    0.343,
+    0.628
+   ],
+   "order": 12
+  },
+  {
+   "id": "r13",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2432,
+    0.6293,
+    0.8639,
+    0.6828
+   ],
+   "order": 13
+  },
+  {
+   "id": "r14",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2371,
+    0.6879,
+    0.6352,
+    0.7123
+   ],
+   "order": 14
+  },
+  {
+   "id": "r15",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2299,
+    0.7148,
+    0.931,
+    0.7696
+   ],
+   "order": 15
+  }
+ ],
+ "diagrams": [],
+ "missed_rows": [
+  {
+   "box": [
+    0.3291,
+    0.4656,
+    0.3618,
+    0.4917
+   ],
+   "check_text": "8 ."
+  },
+  {
+   "box": [
+    0.3273,
+    0.5468,
+    0.3527,
+    0.5699
+   ],
+   "check_text": "y"
+  }
+ ],
+ "edge_rows": [
+  [
+   0.0097,
+   0.2121,
+   0.1034,
+   0.2339
+  ],
+  [
+   0.0,
+   0.2343,
+   0.0913,
+   0.2552
+  ],
+  [
+   0.0,
+   0.3275,
+   0.1276,
+   0.357
+  ]
+ ],
+ "watermarks": [],
+ "warnings": [
+  "2 row(s) of writing are not in the reader's text; see missed_rows",
+  "2 line(s) could not be placed on the page"
+ ],
+ "timings": {
+  "layout_lines_s": 4.15,
+  "spelling_check_s": 1.78,
+  "reader_s": 35.26,
+  "total_s": 35.36
+ },
+ "red_ink_share": 0.008
+}

@@ -1,0 +1,260 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "12. Interrupt Service Routine (ISR):\n\nThe external interrupts are received by the INTO & INTI and these interrupts will be sent to the processor. The main role of the ISR is to receive the interrupts and send it to the processor.\n\n13.\n<mermaid>\ngraph TD\n    A[Sensor<br>(Checks for darkness)] --> B[Processor<br>(Checks the info given)]\n    B --> C[Actuator<br>(Processor told to turn on light)]\n    C --> D[Turns ON light.]\n</mermaid>\n\n14.\n<mermaid>\ngraph TD\n    A[DTH 11 / DTH 22 sensor] --> B[Processor]\n    B --> C{Low moisture?}\n    C -- Yes --> D[Turn ON water pump]\n    C -- No --> E[Nothing]\n    B --> F{High moisture?}\n    F -- Yes --> G[Turn on fan]\n    F -- No --> H[Nothing]\n</mermaid>",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "12. Interrupt Service Routine (ISR):",
+   "box": [
+    0.0163,
+    0.1612,
+    0.5299,
+    0.1962
+   ],
+   "rows": [
+    [
+     0.0163,
+     0.1612,
+     0.5299,
+     0.1962
+    ]
+   ],
+   "match": 0.875,
+   "region_id": "r3",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": [
+    {
+     "start": 4,
+     "end": 13
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "The external interrupts are received by the INTO & INTI and these interrupts will be sent to the processor. The main role of the ISR is to receive the interrupts and send it to the processor.",
+   "box": [
+    0.0563,
+    0.2155,
+    0.957,
+    0.3587
+   ],
+   "rows": [
+    [
+     0.1639,
+     0.2155,
+     0.8766,
+     0.2488
+    ],
+    [
+     0.0817,
+     0.2424,
+     0.957,
+     0.2843
+    ],
+    [
+     0.0756,
+     0.2706,
+     0.8941,
+     0.3083
+    ],
+    [
+     0.0563,
+     0.301,
+     0.8288,
+     0.3373
+    ],
+    [
+     0.0726,
+     0.333,
+     0.2934,
+     0.3587
+    ]
+   ],
+   "match": 0.96,
+   "region_id": "r4",
+   "indent": 0.04,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "13.",
+   "box": [
+    0.0206,
+    0.3933,
+    0.3067,
+    0.4228
+   ],
+   "rows": [
+    [
+     0.0206,
+     0.3933,
+     0.3067,
+     0.4228
+    ]
+   ],
+   "match": 0.429,
+   "region_id": "r1",
+   "indent": 0.0043,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "text",
+   "text": "14.",
+   "box": [
+    0.0206,
+    0.3933,
+    0.3067,
+    0.4228
+   ],
+   "rows": [
+    [
+     0.0206,
+     0.3933,
+     0.3067,
+     0.4228
+    ]
+   ],
+   "match": 0.429,
+   "region_id": "r1",
+   "indent": 0.0043,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.1869,
+    0.3801,
+    0.3727,
+    0.6443
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.1016,
+    0.6691,
+    0.6552,
+    0.8653
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0611,
+    0.1633,
+    0.5336,
+    0.1954
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.0768,
+    0.218,
+    0.9619,
+    0.357
+   ],
+   "order": 4
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    A[Sensor<br>(Checks for darkness)] --> B[Processor<br>(Checks the info given)]\n    B --> C[Actuator<br>(Processor told to turn on light)]\n    C --> D[Turns ON light.]",
+   "region_id": "r1",
+   "box": [
+    0.1869,
+    0.3801,
+    0.3727,
+    0.6443
+   ],
+   "check_words": [
+    "( Cheek #",
+    "daukness )",
+    "processor",
+    "checks the",
+    "info given )",
+    "Actuator",
+    "( Professor .",
+    "told to turn .",
+    "oin .",
+    "#",
+    "turns on",
+    "light ."
+   ]
+  },
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    A[DTH 11 / DTH 22 sensor] --> B[Processor]\n    B --> C{Low moisture?}\n    C -- Yes --> D[Turn ON water pump]\n    C -- No --> E[Nothing]\n    B --> F{High moisture?}\n    F -- Yes --> G[Turn on fan]\n    F -- No --> H[Nothing]",
+   "region_id": "r2",
+   "box": [
+    0.1016,
+    0.6691,
+    0.6552,
+    0.8653
+   ],
+   "check_words": [
+    "14 . DTHIII ( DTH 22 .",
+    "sensor .",
+    "processor .",
+    "Low moisture ? High moisture ?",
+    "tyest . inul frees .",
+    "Humorters . morning .",
+    "turn on nothing performance . 12",
+    "water pump"
+   ]
+  }
+ ],
+ "missed_rows": [],
+ "edge_rows": [],
+ "watermarks": [],
+ "warnings": [],
+ "timings": {
+  "layout_lines_s": 2.57,
+  "spelling_check_s": 3.2,
+  "reader_s": 10.97,
+  "total_s": 11.11
+ },
+ "red_ink_share": 0.0141
+}

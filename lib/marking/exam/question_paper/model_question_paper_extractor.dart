@@ -11,6 +11,7 @@ import 'package:exam_corrector/domain/question_label.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/marking/contracts.dart';
 import 'package:exam_corrector/marking/exam/question_paper/question_paper_parser.dart';
+import 'package:exam_corrector/marking/exam/question_paper/table_paper_parser.dart';
 import 'package:exam_corrector/marking/exam/question_paper/question_tree.dart';
 import 'package:exam_corrector/ai/model_request.dart';
 
@@ -284,14 +285,20 @@ class CompositeQuestionPaperExtractor implements QuestionPaperExtractor {
   const CompositeQuestionPaperExtractor({
     required this.parser,
     required this.model,
+    this.table = const TablePaperParser(),
   });
 
   final HeuristicQuestionPaperParser parser;
+
+  /// Tried first: papers printed as a table (Q.No | Question | RBT | Marks
+  /// | CO). Its result is used only when every question has marks and the
+  /// paper's own totals agree.
+  final TablePaperParser? table;
   final ModelQuestionPaperExtractor? model;
 
   @override
   String get fingerprint =>
-      'composite:${parser.fingerprint}:${model?.fingerprint ?? '-'}';
+      'composite:${table == null ? '' : '${TablePaperParser.version}:'}${parser.fingerprint}:${model?.fingerprint ?? '-'}';
 
   @override
   Future<QuestionPaper> extract(
@@ -305,6 +312,8 @@ class CompositeQuestionPaperExtractor implements QuestionPaperExtractor {
 
     if (text != null && text.trim().isNotEmpty) {
       onProgress?.call('Reading the question paper…', 0);
+      final QuestionPaper? tabled = table?.parse(text, documentId: source.document.contentHash);
+      if (tabled != null && HeuristicQuestionPaperParser.isTrustworthy(tabled)) return tabled;
       final QuestionPaper parsed = parser.parse(
         text,
         documentId: source.document.contentHash,

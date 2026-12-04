@@ -1,0 +1,10 @@
+{
+ "test": "all_models_together",
+ "ok": false,
+ "error": "RuntimeError: vLLM server exited; see together_server.log",
+ "trace": "Traceback (most recent call last):\n  File \"/kaggle/working/spike/test_together.py\", line 29, in <module>\n    raise RuntimeError(\"vLLM server exited; see together_server.log\")\nRuntimeError: vLLM server exited; see together_server.log\n",
+ "peak_gpu_mb": {
+  "0": 0,
+  "1": 13589
+ }
+}

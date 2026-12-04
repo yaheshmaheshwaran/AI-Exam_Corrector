@@ -11,55 +11,9 @@ import 'package:exam_corrector/domain/geometry.dart';
 import 'package:exam_corrector/domain/json_read.dart';
 import 'package:exam_corrector/domain/page_region.dart';
 import 'package:exam_corrector/marking/script/pages.dart';
+import 'package:exam_corrector/marking/script/script_reader.dart';
 
-/// What the reader made of a set of pages.
-class PageReadout {
-  const PageReadout({
-    required this.pages,
-    required this.handwriting,
-    required this.visuals,
-    required this.models,
-    this.warnings = const <String>[],
-  });
-
-  /// The pages, each with its regions.
-  final List<ExamPage> pages;
-  final Map<String, HandwritingEvidence> handwriting;
-  final Map<String, VisualEvidence> visuals;
-
-  /// Which model read each page, by page number.
-  final Map<int, String> models;
-  final List<String> warnings;
-
-  EvidenceSet get evidence => EvidenceSet(handwriting: handwriting, visuals: visuals);
-
-  JsonMap toJson() => <String, Object?>{
-        'pages': <JsonMap>[for (final ExamPage page in pages) page.toJson()],
-        'handwriting': <JsonMap>[for (final HandwritingEvidence e in handwriting.values) e.toJson()],
-        'visuals': <JsonMap>[for (final VisualEvidence v in visuals.values) v.toJson()],
-        'models': <String, Object?>{for (final MapEntry<int, String> e in models.entries) '${e.key}': e.value},
-        'warnings': warnings,
-      };
-
-  static PageReadout? fromJson(JsonMap json) {
-    final List<ExamPage> pages = readObjects(json['pages'], ExamPage.fromJson);
-    if (pages.isEmpty) return null;
-    return PageReadout(
-      pages: pages,
-      handwriting: <String, HandwritingEvidence>{
-        for (final HandwritingEvidence e in readObjects(json['handwriting'], HandwritingEvidence.fromJson)) e.regionId: e,
-      },
-      visuals: <String, VisualEvidence>{
-        for (final VisualEvidence v in readObjects(json['visuals'], VisualEvidence.fromJson)) v.regionId: v,
-      },
-      models: <int, String>{
-        for (final MapEntry<String, Object?> e in (readMap(json['models']) ?? const <String, Object?>{}).entries)
-          if (int.tryParse(e.key) case final int page) page: readString(e.value) ?? '',
-      },
-      warnings: readStringList(json['warnings']),
-    );
-  }
-}
+export 'package:exam_corrector/marking/script/script_reader.dart' show PageReadout, ScriptReader;
 
 /// Stage 3: reads whole pages — handwriting, diagrams, equations, tables —
 /// in one pass, and says where each part is on the page.
@@ -68,7 +22,7 @@ class PageReadout {
 /// 15-page script is read in a few requests. What comes back is mapped into
 /// the same regions and evidence the rest of the pipeline, and the screens,
 /// already understand.
-class PageReader {
+class PageReader implements ScriptReader {
   PageReader(
     this._client, {
     required this.models,
@@ -97,9 +51,11 @@ class PageReader {
 
   static const String promptVersion = 'page-reader:v4';
 
+  @override
   String get fingerprint => '$promptVersion:${models.join(',')}:$pagesPerRequest';
 
   /// Reads [pages]; crops go into [cropFolder].
+  @override
   Future<PageReadout> read(
     List<ExamPage> pages, {
     required Directory cropFolder,

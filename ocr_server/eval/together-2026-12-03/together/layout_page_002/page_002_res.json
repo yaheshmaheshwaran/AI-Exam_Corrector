@@ -1,0 +1,919 @@
+{
+    "input_path": "/kaggle/working/together/page_002.jpg",
+    "page_index": null,
+    "page_count": null,
+    "width": 1653,
+    "height": 2339,
+    "model_settings": {
+        "use_doc_preprocessor": false,
+        "use_layout_detection": true,
+        "use_chart_recognition": false,
+        "use_seal_recognition": false,
+        "use_ocr_for_image_block": false,
+        "format_block_content": false,
+        "merge_layout_blocks": true,
+        "use_layout_deform": false,
+        "markdown_ignore_labels": [
+            "number",
+            "footnote",
+            "header",
+            "header_image",
+            "footer",
+            "footer_image",
+            "aside_text"
+        ],
+        "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+        {
+            "block_label": "text",
+            "block_content": "Embedded Systems:",
+            "block_bbox": [
+                336,
+                507,
+                752,
+                565
+            ],
+            "block_id": 0,
+            "block_order": 1,
+            "group_id": 0,
+            "block_polygon_points": [
+                [
+                    336.0,
+                    507.0
+                ],
+                [
+                    752.0,
+                    507.0
+                ],
+                [
+                    752.0,
+                    565.0
+                ],
+                [
+                    336.0,
+                    565.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Definition:",
+            "block_bbox": [
+                316,
+                625,
+                549,
+                674
+            ],
+            "block_id": 1,
+            "block_order": 2,
+            "group_id": 1,
+            "block_polygon_points": [
+                [
+                    316.0,
+                    625.0
+                ],
+                [
+                    549.0,
+                    625.0
+                ],
+                [
+                    549.0,
+                    674.0
+                ],
+                [
+                    316.0,
+                    674.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "An embedded system is a system which has embedded software and computer hardware working together to complete a specific functions, applications, etc.",
+            "block_bbox": [
+                310,
+                684,
+                1622,
+                904
+            ],
+            "block_id": 2,
+            "block_order": 3,
+            "group_id": 2,
+            "block_polygon_points": [
+                [
+                    310.0,
+                    684.0
+                ],
+                [
+                    1622.0,
+                    684.0
+                ],
+                [
+                    1622.0,
+                    904.0
+                ],
+                [
+                    310.0,
+                    904.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Embedded Software:",
+            "block_bbox": [
+                311,
+                927,
+                739,
+                980
+            ],
+            "block_id": 3,
+            "block_order": 4,
+            "group_id": 3,
+            "block_polygon_points": [
+                [
+                    311.0,
+                    927.0
+                ],
+                [
+                    739.0,
+                    927.0
+                ],
+                [
+                    739.0,
+                    980.0
+                ],
+                [
+                    311.0,
+                    980.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "An embedded software is the software where the system codes are stored. The software programs are found in embedded software.",
+            "block_bbox": [
+                281,
+                988,
+                1615,
+                1174
+            ],
+            "block_id": 4,
+            "block_order": 5,
+            "group_id": 4,
+            "block_polygon_points": [
+                [
+                    281.0,
+                    988.0
+                ],
+                [
+                    1615.0,
+                    988.0
+                ],
+                [
+                    1615.0,
+                    1174.0
+                ],
+                [
+                    281.0,
+                    1174.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Computer Hardware:\nA computer hardware is which external devices",
+            "block_bbox": [
+                260,
+                1247,
+                1581,
+                1366
+            ],
+            "block_id": 5,
+            "block_order": 6,
+            "group_id": 5,
+            "block_polygon_points": [
+                [
+                    260.0,
+                    1247.0
+                ],
+                [
+                    1581.0,
+                    1247.0
+                ],
+                [
+                    1581.0,
+                    1366.0
+                ],
+                [
+                    260.0,
+                    1366.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "all connected. For example,",
+            "block_bbox": [
+                259,
+                1375,
+                1283,
+                1434
+            ],
+            "block_id": 6,
+            "block_order": 7,
+            "group_id": 6,
+            "block_polygon_points": [
+                [
+                    259.0,
+                    1375.0
+                ],
+                [
+                    1283.0,
+                    1375.0
+                ],
+                [
+                    1283.0,
+                    1434.0
+                ],
+                [
+                    259.0,
+                    1434.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "i) Microprocessor.",
+            "block_bbox": [
+                346,
+                1446,
+                700,
+                1499
+            ],
+            "block_id": 7,
+            "block_order": 8,
+            "group_id": 7,
+            "block_polygon_points": [
+                [
+                    346.0,
+                    1446.0
+                ],
+                [
+                    700.0,
+                    1446.0
+                ],
+                [
+                    700.0,
+                    1499.0
+                ],
+                [
+                    346.0,
+                    1499.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "ii) Micaocontroller",
+            "block_bbox": [
+                342,
+                1516,
+                692,
+                1568
+            ],
+            "block_id": 8,
+            "block_order": 9,
+            "group_id": 8,
+            "block_polygon_points": [
+                [
+                    342.0,
+                    1516.0
+                ],
+                [
+                    692.0,
+                    1516.0
+                ],
+                [
+                    692.0,
+                    1568.0
+                ],
+                [
+                    342.0,
+                    1568.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "iii) I/O devices, etc.",
+            "block_bbox": [
+                333,
+                1585,
+                801,
+                1638
+            ],
+            "block_id": 9,
+            "block_order": 10,
+            "group_id": 9,
+            "block_polygon_points": [
+                [
+                    333.0,
+                    1585.0
+                ],
+                [
+                    801.0,
+                    1585.0
+                ],
+                [
+                    801.0,
+                    1638.0
+                ],
+                [
+                    333.0,
+                    1638.0
+                ]
+            ]
+        },
+        {
+            "block_label": "paragraph_title",
+            "block_content": "CHARACTERISTICS:",
+            "block_bbox": [
+                214,
+                1724,
+                595,
+                1774
+            ],
+            "block_id": 10,
+            "block_order": 11,
+            "group_id": 10,
+            "block_polygon_points": [
+                [
+                    214.0,
+                    1724.0
+                ],
+                [
+                    595.0,
+                    1724.0
+                ],
+                [
+                    595.0,
+                    1774.0
+                ],
+                [
+                    214.0,
+                    1774.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "i) Embedded device: - A device with embedded",
+            "block_bbox": [
+                339,
+                1792,
+                1496,
+                1850
+            ],
+            "block_id": 11,
+            "block_order": 12,
+            "group_id": 11,
+            "block_polygon_points": [
+                [
+                    339.0,
+                    1792.0
+                ],
+                [
+                    1496.0,
+                    1792.0
+                ],
+                [
+                    1496.0,
+                    1850.0
+                ],
+                [
+                    339.0,
+                    1850.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Software must be present.",
+            "block_bbox": [
+                389,
+                1865,
+                1074,
+                1920
+            ],
+            "block_id": 12,
+            "block_order": 13,
+            "group_id": 12,
+            "block_polygon_points": [
+                [
+                    389.0,
+                    1865.0
+                ],
+                [
+                    1074.0,
+                    1865.0
+                ],
+                [
+                    1074.0,
+                    1920.0
+                ],
+                [
+                    389.0,
+                    1920.0
+                ]
+            ]
+        },
+        {
+            "block_label": "text",
+            "block_content": "Page No. 2",
+            "block_bbox": [
+                691,
+                1925,
+                911,
+                1972
+            ],
+            "block_id": 13,
+            "block_order": 14,
+            "group_id": 13,
+            "block_polygon_points": [
+                [
+                    691.0,
+                    1925.0
+                ],
+                [
+                    911.0,
+                    1925.0
+                ],
+                [
+                    911.0,
+                    1972.0
+                ],
+                [
+                    691.0,
+                    1972.0
+                ]
+            ]
+        }
+    ],
+    "layout_det_res": {
+        "input_path": null,
+        "page_index": null,
+        "boxes": [
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.7295068502426147,
+                "coordinate": [
+                    336,
+                    507,
+                    752,
+                    565
+                ],
+                "order": 1,
+                "polygon_points": [
+                    [
+                        336.0,
+                        507.0
+                    ],
+                    [
+                        752.0,
+                        507.0
+                    ],
+                    [
+                        752.0,
+                        565.0
+                    ],
+                    [
+                        336.0,
+                        565.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.36148273944854736,
+                "coordinate": [
+                    316,
+                    625,
+                    549,
+                    674
+                ],
+                "order": 2,
+                "polygon_points": [
+                    [
+                        316.0,
+                        625.0
+                    ],
+                    [
+                        549.0,
+                        625.0
+                    ],
+                    [
+                        549.0,
+                        674.0
+                    ],
+                    [
+                        316.0,
+                        674.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.7940475940704346,
+                "coordinate": [
+                    310,
+                    684,
+                    1622,
+                    904
+                ],
+                "order": 3,
+                "polygon_points": [
+                    [
+                        310.0,
+                        684.0
+                    ],
+                    [
+                        1622.0,
+                        684.0
+                    ],
+                    [
+                        1622.0,
+                        904.0
+                    ],
+                    [
+                        310.0,
+                        904.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.46767160296440125,
+                "coordinate": [
+                    311,
+                    927,
+                    739,
+                    980
+                ],
+                "order": 4,
+                "polygon_points": [
+                    [
+                        311.0,
+                        927.0
+                    ],
+                    [
+                        739.0,
+                        927.0
+                    ],
+                    [
+                        739.0,
+                        980.0
+                    ],
+                    [
+                        311.0,
+                        980.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.7885788083076477,
+                "coordinate": [
+                    281,
+                    988,
+                    1615,
+                    1174
+                ],
+                "order": 5,
+                "polygon_points": [
+                    [
+                        281.0,
+                        988.0
+                    ],
+                    [
+                        1615.0,
+                        988.0
+                    ],
+                    [
+                        1615.0,
+                        1174.0
+                    ],
+                    [
+                        281.0,
+                        1174.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 17,
+                "label": "paragraph_title",
+                "score": 0.33997082710266113,
+                "coordinate": [
+                    257,
+                    1247,
+                    736,
+                    1300
+                ],
+                "order": 6,
+                "polygon_points": [
+                    [
+                        257.0,
+                        1247.0
+                    ],
+                    [
+                        736.0,
+                        1247.0
+                    ],
+                    [
+                        736.0,
+                        1300.0
+                    ],
+                    [
+                        257.0,
+                        1300.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.45478740334510803,
+                "coordinate": [
+                    260,
+                    1247,
+                    1581,
+                    1366
+                ],
+                "order": 7,
+                "polygon_points": [
+                    [
+                        260.0,
+                        1247.0
+                    ],
+                    [
+                        1581.0,
+                        1247.0
+                    ],
+                    [
+                        1581.0,
+                        1366.0
+                    ],
+                    [
+                        260.0,
+                        1366.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.5804047584533691,
+                "coordinate": [
+                    259,
+                    1375,
+                    1283,
+                    1434
+                ],
+                "order": 8,
+                "polygon_points": [
+                    [
+                        259.0,
+                        1375.0
+                    ],
+                    [
+                        1283.0,
+                        1375.0
+                    ],
+                    [
+                        1283.0,
+                        1434.0
+                    ],
+                    [
+                        259.0,
+                        1434.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.4973510801792145,
+                "coordinate": [
+                    346,
+                    1446,
+                    700,
+                    1499
+                ],
+                "order": 9,
+                "polygon_points": [
+                    [
+                        346.0,
+                        1446.0
+                    ],
+                    [
+                        700.0,
+                        1446.0
+                    ],
+                    [
+                        700.0,
+                        1499.0
+                    ],
+                    [
+                        346.0,
+                        1499.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.576885461807251,
+                "coordinate": [
+                    342,
+                    1516,
+                    692,
+                    1568
+                ],
+                "order": 10,
+                "polygon_points": [
+                    [
+                        342.0,
+                        1516.0
+                    ],
+                    [
+                        692.0,
+                        1516.0
+                    ],
+                    [
+                        692.0,
+                        1568.0
+                    ],
+                    [
+                        342.0,
+                        1568.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.7273940443992615,
+                "coordinate": [
+                    333,
+                    1585,
+                    801,
+                    1638
+                ],
+                "order": 11,
+                "polygon_points": [
+                    [
+                        333.0,
+                        1585.0
+                    ],
+                    [
+                        801.0,
+                        1585.0
+                    ],
+                    [
+                        801.0,
+                        1638.0
+                    ],
+                    [
+                        333.0,
+                        1638.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 17,
+                "label": "paragraph_title",
+                "score": 0.5425651669502258,
+                "coordinate": [
+                    214,
+                    1724,
+                    595,
+                    1774
+                ],
+                "order": 12,
+                "polygon_points": [
+                    [
+                        214.0,
+                        1724.0
+                    ],
+                    [
+                        595.0,
+                        1724.0
+                    ],
+                    [
+                        595.0,
+                        1774.0
+                    ],
+                    [
+                        214.0,
+                        1774.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.5055721998214722,
+                "coordinate": [
+                    339,
+                    1792,
+                    1496,
+                    1850
+                ],
+                "order": 13,
+                "polygon_points": [
+                    [
+                        339.0,
+                        1792.0
+                    ],
+                    [
+                        1496.0,
+                        1792.0
+                    ],
+                    [
+                        1496.0,
+                        1850.0
+                    ],
+                    [
+                        339.0,
+                        1850.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.5391462445259094,
+                "coordinate": [
+                    389,
+                    1865,
+                    1074,
+                    1920
+                ],
+                "order": 14,
+                "polygon_points": [
+                    [
+                        389.0,
+                        1865.0
+                    ],
+                    [
+                        1074.0,
+                        1865.0
+                    ],
+                    [
+                        1074.0,
+                        1920.0
+                    ],
+                    [
+                        389.0,
+                        1920.0
+                    ]
+                ]
+            },
+            {
+                "cls_id": 22,
+                "label": "text",
+                "score": 0.4474579095840454,
+                "coordinate": [
+                    691,
+                    1925,
+                    911,
+                    1972
+                ],
+                "order": 15,
+                "polygon_points": [
+                    [
+                        691.0,
+                        1925.0
+                    ],
+                    [
+                        911.0,
+                        1925.0
+                    ],
+                    [
+                        911.0,
+                        1972.0
+                    ],
+                    [
+                        691.0,
+                        1972.0
+                    ]
+                ]
+            }
+        ]
+    }
+}

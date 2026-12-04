@@ -16,6 +16,8 @@ import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/providers.dart';
 import 'package:exam_corrector/app/observable_listenable.dart';
 import 'package:exam_corrector/core/config/app_config.dart';
+import 'package:exam_corrector/core/errors/app_exception.dart';
+import 'package:exam_corrector/scanning/ocr_server_client.dart';
 import 'package:exam_corrector/services/ui_sound.dart';
 import 'package:exam_corrector/state/appearance.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
@@ -60,6 +62,12 @@ class _SettingsDialogState extends State<SettingsDialog> {
       TextEditingController(text: _ai.providers.byId(Providers.server)?.baseUrl ?? '');
   late final TextEditingController _serverKey =
       TextEditingController(text: _ai.providers.byId(Providers.server)?.apiKey ?? '');
+  late final TextEditingController _ocrServer = TextEditingController(text: _ai.ocrServer ?? '');
+
+  /// What the reading server's Test connection last said.
+  ({bool ok, String message})? _ocrCheck;
+  bool _ocrChecking = false;
+
   late final TextEditingController _ollamaUrl =
       TextEditingController(text: _ai.providers.byId(Providers.ollama)?.baseUrl ?? Providers.defaultOllamaUrl);
 
@@ -77,7 +85,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   /// Which part of the settings is showing. Fields keep what was typed as
   /// the teacher moves between parts; Save writes them all.
-  _Section _section = _Section.models;
+  late _Section _section = widget.controller.scanOnly ? _Section.reading : _Section.models;
 
   @override
   void dispose() {
@@ -88,6 +96,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       _serverUrl,
       _serverKey,
       _ollamaUrl,
+      _ocrServer,
     ]) {
       field.dispose();
     }
@@ -105,6 +114,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       serverUrl: _serverUrl.text,
       serverKey: _serverKey.text,
       ollamaUrl: _ollamaUrl.text,
+      ocrServer: _ocrServer.text,
       reviewThreshold: _reviewThreshold,
       backgroundProcessing: _background,
       developerMode: _developerMode,
@@ -145,6 +155,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> section = switch (_section) {
+      _Section.reading => _reading(context),
       _Section.models => _models(context),
       _Section.marking => _marking(context),
       _Section.look => _lookAndSound(context),
@@ -205,6 +216,97 @@ class _SettingsDialogState extends State<SettingsDialog> {
         ModelRole.marker => 'Every student: marks the answers against the key. One model marks a whole '
             'script; marks by a backup are flagged for your review.',
       };
+
+  /// Asks the reading server, as typed, whether it is up.
+  Future<void> _testOcrServer() async {
+    final String address = _ocrServer.text.trim();
+    if (address.isEmpty) {
+      setState(() => _ocrCheck = (ok: false, message: 'Paste the address the Kaggle notebook printed first.'));
+      return;
+    }
+    setState(() {
+      _ocrChecking = true;
+      _ocrCheck = null;
+    });
+    final OcrServerClient client = OcrServerClient(address, retries: 0, requestTimeout: const Duration(seconds: 20));
+    ({bool ok, String message}) result;
+    try {
+      final ScanServerHealth health = await client.health();
+      result = (ok: health.ok, message: health.summary);
+    } on ScanServerException catch (error) {
+      result = (
+        ok: false,
+        message: error.offline
+            ? 'No answer. Is the Kaggle notebook running, and is this the address it printed last?'
+            : error.message,
+      );
+    } finally {
+      client.close();
+    }
+    if (!mounted) return;
+    setState(() {
+      _ocrChecking = false;
+      _ocrCheck = result;
+    });
+  }
+
+  /// The OCR server that reads every page.
+  List<Widget> _reading(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return <Widget>[
+      Text(
+        'The reading server reads every page: Nanonets reads the writing, PaddleOCR-VL finds where it is, '
+        'and a spelling check flags words that may be misspelt. It runs in the Kaggle notebook '
+        '"marklume_ocr_server"; when it starts it prints an address — paste it here. The address changes '
+        'every time the notebook starts.',
+        style: context.text.caption,
+      ),
+      const SizedBox(height: 12),
+      Text('Reading server address', style: theme.textTheme.titleSmall),
+      const SizedBox(height: 6),
+      TextField(
+        key: const Key('settings-ocr-server'),
+        controller: _ocrServer,
+        enabled: !_saving,
+        onSubmitted: (_) => _testOcrServer(),
+        decoration: const InputDecoration(hintText: 'https://….trycloudflare.com/k/…'),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: <Widget>[
+          OutlinedButton.icon(
+            key: const Key('settings-ocr-test'),
+            onPressed: _saving || _ocrChecking ? null : _testOcrServer,
+            icon: _ocrChecking
+                ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.wifi_tethering, size: 16),
+            label: const Text('Test connection'),
+          ),
+        ],
+      ),
+      if (_ocrCheck case final ({bool ok, String message}) check) ...<Widget>[
+        const SizedBox(height: 8),
+        Row(
+          key: const Key('settings-ocr-result'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(
+              check.ok ? Icons.check_circle_outline : Icons.error_outline,
+              size: 15,
+              color: check.ok ? context.colors.success : context.colors.danger,
+            ),
+            const SizedBox(width: 6),
+            Expanded(child: SelectableText(check.message, style: context.text.caption)),
+          ],
+        ),
+      ],
+      const SizedBox(height: 14),
+      Text(
+        'Gemini (Models tab) is only used when the question paper cannot be understood by the rules.',
+        style: context.text.caption,
+      ),
+    ];
+  }
 
   /// The keys, which models do each job, and where our own servers are.
   List<Widget> _models(BuildContext context) {
@@ -445,6 +547,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
 /// The parts of Settings, in the order they are shown.
 enum _Section {
+  reading('Reading server'),
   models('Models'),
   marking('Marking'),
   look('Look & sound');

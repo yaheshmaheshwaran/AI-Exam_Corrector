@@ -1,0 +1,4 @@
+water has to be pumped or pumped out to the ~~conto~~ tank.
+4. Then after making decision the processor will tell it to actuator and it will do the physical action.
+The main mechanism used here is if-else conditional statements.
+WORKFLOW:

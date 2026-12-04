@@ -1,0 +1,320 @@
+{
+ "schema": "scan:v1",
+ "server_version": "1.0.0",
+ "page": {
+  "width": 1653,
+  "height": 2339
+ },
+ "models": {
+  "text": "nanonets/Nanonets-OCR2-3B",
+  "layout": "PaddleOCR-VL-1.6-0.9B",
+  "lines": "PP-OCRv5_server_det",
+  "spelling_check": "microsoft/trocr-large-handwritten"
+ },
+ "blank": false,
+ "markdown": "water has to be pumped or pumped out to the control tank.\n4. Then after making decision the processor will tell it to actuator and it will do the physical action.\n\nThe main mechanism used here is if-else conditional statements.\n\n<mermaid>\ngraph TD\n    subgraph WORKFLOW:\n        A[Water-level sensor<br>Sensor data<br>(Overflow/Not)]\n        B[Processor]\n        C{overflow?}\n        D[Pump the water to outer tank]\n        E[Repeat]\n        F{No water?}\n        G[Pump more water]\n        H[Nothing changed]\n\n        A --> B\n        B --> C\n        C -- Yes --> D\n        D --> E\n        E --> B\n        C -- No --> F\n        F -- Yes --> G\n        G --> H\n        H --> B\n        F -- No --> H\n    end\n</mermaid>\n\nPage No. 10",
+ "lines": [
+  {
+   "id": "l1",
+   "order": 1,
+   "kind": "text",
+   "text": "water has to be pumped or pumped out to the control tank.",
+   "box": [
+    0.3273,
+    0.1509,
+    0.9897,
+    0.2031
+   ],
+   "rows": [
+    [
+     0.3321,
+     0.1509,
+     0.9897,
+     0.1821
+    ],
+    [
+     0.3273,
+     0.1791,
+     0.539,
+     0.2031
+    ]
+   ],
+   "match": 0.904,
+   "region_id": "r4",
+   "indent": 0.1029,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [
+    [
+     0.3993,
+     0.1791,
+     0.4604,
+     0.2031
+    ]
+   ],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l2",
+   "order": 2,
+   "kind": "text",
+   "text": "4. Then after making decision the processor will tell it to actuator and it will do the physical action.",
+   "box": [
+    0.2874,
+    0.2018,
+    0.9123,
+    0.2792
+   ],
+   "rows": [
+    [
+     0.2874,
+     0.2018,
+     0.8869,
+     0.2313
+    ],
+    [
+     0.32,
+     0.2292,
+     0.9123,
+     0.2531
+    ],
+    [
+     0.3061,
+     0.2531,
+     0.5656,
+     0.2792
+    ]
+   ],
+   "match": 1.0,
+   "region_id": "r5",
+   "indent": 0.063,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l3",
+   "order": 3,
+   "kind": "text",
+   "text": "The main mechanism used here is if-else conditional statements.",
+   "box": [
+    0.2244,
+    0.301,
+    0.8857,
+    0.3566
+   ],
+   "rows": [
+    [
+     0.2244,
+     0.301,
+     0.8857,
+     0.3335
+    ],
+    [
+     0.2244,
+     0.3313,
+     0.5269,
+     0.3566
+    ]
+   ],
+   "match": 0.935,
+   "region_id": "r6",
+   "indent": 0.0,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  },
+  {
+   "id": "l4",
+   "order": 4,
+   "kind": "footer",
+   "text": "Page No. 10",
+   "box": [
+    0.4586,
+    0.8345,
+    0.5832,
+    0.8606
+   ],
+   "rows": [
+    [
+     0.4586,
+     0.8345,
+     0.5832,
+     0.8606
+    ]
+   ],
+   "match": 0.8,
+   "region_id": "r2",
+   "indent": null,
+   "struck_by_reader": [],
+   "may_be_crossed_out": [],
+   "possible_misspellings": []
+  }
+ ],
+ "regions": [
+  {
+   "id": "r1",
+   "type": "drawing",
+   "label": "image",
+   "box": [
+    0.2099,
+    0.4241,
+    0.8227,
+    0.8115
+   ],
+   "order": 1
+  },
+  {
+   "id": "r2",
+   "type": "printed",
+   "label": "footer",
+   "box": [
+    0.4616,
+    0.8418,
+    0.539,
+    0.8585
+   ],
+   "order": 2
+  },
+  {
+   "id": "r3",
+   "type": "printed",
+   "label": "number",
+   "box": [
+    0.5493,
+    0.8405,
+    0.5802,
+    0.8581
+   ],
+   "order": 3
+  },
+  {
+   "id": "r4",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.3243,
+    0.1582,
+    0.9982,
+    0.2035
+   ],
+   "order": 4
+  },
+  {
+   "id": "r5",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2849,
+    0.2061,
+    0.9226,
+    0.2805
+   ],
+   "order": 5
+  },
+  {
+   "id": "r6",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2166,
+    0.3057,
+    0.8935,
+    0.3574
+   ],
+   "order": 6
+  },
+  {
+   "id": "r7",
+   "type": "text",
+   "label": "text",
+   "box": [
+    0.2051,
+    0.3899,
+    0.3351,
+    0.41
+   ],
+   "order": 7
+  }
+ ],
+ "diagrams": [
+  {
+   "kind": "mermaid",
+   "text": "graph TD\n    subgraph WORKFLOW:\n        A[Water-level sensor<br>Sensor data<br>(Overflow/Not)]\n        B[Processor]\n        C{overflow?}\n        D[Pump the water to outer tank]\n        E[Repeat]\n        F{No water?}\n        G[Pump more water]\n        H[Nothing changed]\n\n        A --> B\n        B --> C\n        C -- Yes --> D\n        D --> E\n        E --> B\n        C -- No --> F\n        F -- Yes --> G\n        G --> H\n        H --> B\n        F -- No --> H\n    end",
+   "region_id": "r1",
+   "box": [
+    0.2099,
+    0.4241,
+    0.8227,
+    0.8115
+   ],
+   "check_words": [
+    "water-level sensor .",
+    "Senator data .",
+    "constitutional not ) .",
+    "Processor .",
+    "overflow ) # No water ?",
+    "ves !",
+    "Yes . no .",
+    "if Pump the pump more Inothing",
+    "water to",
+    "outestank . warry changed .",
+    "riff .",
+    "Repeat Report ."
+   ]
+  }
+ ],
+ "missed_rows": [
+  {
+   "box": [
+    0.2081,
+    0.3873,
+    0.3291,
+    0.4074
+   ],
+   "check_text": "workflow :"
+  }
+ ],
+ "edge_rows": [
+  [
+   0.0,
+   0.248,
+   0.0327,
+   0.2706
+  ],
+  [
+   0.0,
+   0.2783,
+   0.0327,
+   0.295
+  ],
+  [
+   0.0,
+   0.3053,
+   0.0121,
+   0.3168
+  ],
+  [
+   0.0,
+   0.428,
+   0.0684,
+   0.451
+  ],
+  [
+   0.0,
+   0.4562,
+   0.043,
+   0.478
+  ]
+ ],
+ "watermarks": [],
+ "warnings": [
+  "1 row(s) of writing are not in the reader's text; see missed_rows"
+ ],
+ "timings": {
+  "layout_lines_s": 1.27,
+  "spelling_check_s": 1.96,
+  "reader_s": 49.26,
+  "total_s": 49.39
+ },
+ "red_ink_share": 0.0004
+}

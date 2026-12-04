@@ -48,6 +48,7 @@ const String fakeBackupMarker = 'gemini/gemini-3.7-flash';
 AiSettings fakeAi({Map<String, String> values = const <String, String>{}}) => AiSettings.fromMap(<String, String>{
       Providers.geminiKeyName: 'test-key',
       ModelRole.marker.settingName: '$fakeMarker, $fakeBackupMarker',
+      AiSettings.ocrServerName: 'http://ocr.test/k/key',
       ...values,
     });
 
@@ -562,6 +563,7 @@ CorrectionController fakeController({
   DateTime Function()? clock,
   BackgroundSignals? signals,
   ProviderHealth? health,
+  bool scanOnly = false,
 }) {
   final StageStore artifacts = store ?? MemoryArtifactStore();
   final RecordingSettingsStore saved = settings ?? RecordingSettingsStore();
@@ -591,5 +593,7 @@ CorrectionController fakeController({
     signals: signals ?? const NoBackgroundSignals(),
     health: health,
   );
+  // The marking flow's tests run with marking on; the scanner's turn it off.
+  controller.scanOnly = scanOnly;
   return controller;
 }

@@ -30,6 +30,7 @@ mixin SettingsFeature on Workspace {
     String? serverUrl,
     String? serverKey,
     String? ollamaUrl,
+    String? ocrServer,
     double? reviewThreshold,
     bool? backgroundProcessing,
     bool? developerMode,
@@ -49,6 +50,7 @@ mixin SettingsFeature on Workspace {
           Providers.serverAddressName: ?serverUrl,
           Providers.serverKeyName: ?serverKey,
           Providers.ollamaAddressName: ?ollamaUrl,
+          AiSettings.ocrServerName: ?ocrServer,
         },
       );
       aiSettings = await loadAiSettings(settingsStore);
@@ -67,10 +69,12 @@ mixin SettingsFeature on Workspace {
       developerMode: developerMode,
     );
 
-    if (aiSettings.hasModelAccess) {
+    if (scanOnly && aiSettings.hasOcrServer) {
+      setStatus('Settings saved. Ready to scan.');
+    } else if (!scanOnly && aiSettings.hasModelAccess) {
       setStatus('Settings saved. Ready to mark with ${modelLabel(markersInUse.first)}.');
     } else {
-      statusText = Workspace.notReadyMessage;
+      statusText = scanOnly ? Workspace.notReadyMessage : AiSettings.notReadyMessage;
       statusError = true;
       notifyListeners();
     }

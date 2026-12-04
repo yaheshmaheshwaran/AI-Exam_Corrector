@@ -10,6 +10,7 @@ import 'package:exam_corrector/core/utils/marks_format.dart';
 import 'package:exam_corrector/domain/exam_assessment.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
 import 'package:exam_corrector/domain/processing_job.dart';
+import 'package:exam_corrector/domain/student_answer.dart';
 import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/state/marked_script.dart';
 import 'package:exam_corrector/features/workspace.dart';
@@ -48,6 +49,40 @@ mixin MarkingRunFeature on Workspace {
   /// Marks the open script. When Gemini marks and its quota has run out, the
   /// open model marks it instead — every mark flagged for review.
   Future<void> startCorrection() async {
+    if (!scanOnly) return _markCurrent();
+    if (isBusy) return;
+    final MarkedScript? script = currentScript;
+    if (!readyToMark(script == null ? const <MarkedScript>[] : <MarkedScript>[script])) {
+      return;
+    }
+
+    // Scanning: read the pages, find each question's answer, and stop
+    // before marking (marking is redesigned later). Every finished page is
+    // kept, so starting again continues where a stopped scan left off.
+    final CancellationToken token = CancellationToken();
+    runToken = token;
+    runStart = clockNow();
+    resumable = null;
+    setStatus('Starting…');
+    bool done = false;
+    try {
+      final ExamAssessment? assessment = await runScript(script!, token, prepareOnly: true);
+      if (assessment == null) return;
+      done = true;
+      setStatus('${mappedSummary(assessment)} Took ${formatElapsed(runTime)}.');
+    } on CancelledException {
+      setStatus('Stopped after ${formatElapsed(runTime)}. Pages already read are kept; Scan again continues.');
+    } finally {
+      previousRun = (took: runTime, scripts: done ? 1 : 0);
+      runStart = null;
+      runToken = null;
+      notifyListeners();
+    }
+  }
+
+  /// The marking run of the pipeline before the scanner: kept, switched off
+  /// by [scanOnly], until marking is redesigned.
+  Future<void> _markCurrent() async {
     if (isBusy) return;
     final MarkedScript? script = currentScript;
     if (!readyToMark(script == null ? const <MarkedScript>[] : <MarkedScript>[script])) {
@@ -100,6 +135,25 @@ mixin MarkingRunFeature on Workspace {
       notifyListeners();
     }
   }
+
+  /// "Mapped 18 of 26 questions; 2 unsure; 1 piece of writing not placed."
+  static String mappedSummary(ExamAssessment assessment) {
+    final int questions = assessment.questionPaper.markable.length;
+    final int answered = assessment.alignment.alignments.length;
+    final int unsure = assessment.alignment.alignments.values
+        .where((QuestionAlignment a) => a.confidence < unsureBelow)
+        .length;
+    final int loose = assessment.alignment.unassignedRegionIds.length;
+    final String parts = <String>[
+      'Mapped answers to $answered of $questions questions',
+      if (unsure > 0) '$unsure unsure',
+      if (loose > 0) '$loose piece${loose == 1 ? '' : 's'} of writing not placed',
+    ].join('; ');
+    return '$parts.';
+  }
+
+  /// A mapping less sure than this is shown for the teacher to check.
+  static const double unsureBelow = 0.8;
 
   /// Marks every script in the class that still needs it, one after another.
   ///
@@ -309,7 +363,7 @@ mixin MarkingRunFeature on Workspace {
   bool startInBackground() {
     if (!appConfig.backgroundProcessing || isBusy) return false;
     final SelectedDocument? paper = chosenPaper;
-    if (paper == null || scriptList.isEmpty || !aiSettings.hasModelAccess) return false;
+    if (paper == null || scriptList.isEmpty || !(scanOnly ? aiSettings.hasOcrServer : aiSettings.hasModelAccess)) return false;
     if (!scriptList.any((MarkedScript s) => s.needsWork)) return false;
     if (scriptList.any((MarkedScript s) => s.document.contentHash == paper.contentHash)) return false;
     unawaited(markAll());
@@ -329,6 +383,10 @@ mixin MarkingRunFeature on Workspace {
         'Choose the question paper. It is what establishes the questions and '
         'how many marks each is worth.',
       );
+      return false;
+    }
+    if (scanOnly && !aiSettings.hasOcrServer) {
+      raiseError(Workspace.notReadyMessage);
       return false;
     }
     for (final MarkedScript script in scripts) {
@@ -375,6 +433,7 @@ mixin MarkingRunFeature on Workspace {
     MarkedScript script,
     CancellationToken token, {
     bool backup = false,
+    bool prepareOnly = false,
     void Function()? onMarking,
   }) async {
     script.processing = true;
@@ -395,6 +454,7 @@ mixin MarkingRunFeature on Workspace {
         moderation: appliedModeration,
         cancel: token,
         backup: backup,
+        prepareOnly: prepareOnly,
         onUpdate: (ProcessingJob job) {
           if (job.stage == ProcessingStage.marking) onMarking?.call();
           final ProcessingJob? previous = currentJob;
@@ -416,7 +476,7 @@ mixin MarkingRunFeature on Workspace {
       script.assessment = assessment;
       currentJob = assessment.job;
       script.correctionsPending = false;
-      if (assessment.result == null) script.error = assessment.job.error;
+      if (assessment.result == null && !prepareOnly) script.error = assessment.job.error;
       return assessment;
     } on CancelledException {
       rethrow;

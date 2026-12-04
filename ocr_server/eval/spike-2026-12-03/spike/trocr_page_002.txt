@@ -1,0 +1,23 @@
+0.366	section - Pac .
+0.489	Embedded Systems :
+0.505	21-6 ) .
+0.444	Defenition :
+0.899	An embedded system is a system which has
+0.777	embedded software and computer hardware working
+0.979	together to complete a specific functions , applications ,
+0.256	etc.
+0.498	Embedded Software :
+0.795	An embedded software is the software where
+0.990	the system codes are stored . The software programs
+0.698	are found in embedded software .
+0.398	Computer Hardware :
+0.775	A computer hardware is which external devices
+0.537	are connected for example .
+0.429	is microprocessor .
+0.387	" iii Microcontroller .
+0.468	(000 devices , etc.
+0.399	characteristics :
+0.942	ID Embedded device : A device with embedded
+0.592	software must be present .
+0.388	Page No.
+0.284	2 .
