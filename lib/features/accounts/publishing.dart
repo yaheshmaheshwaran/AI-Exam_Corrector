@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/core/utils/marks_format.dart';
 import 'package:exam_corrector/domain/exam_assessment.dart';
-import 'package:exam_corrector/domain/syllabus.dart';
 import 'package:exam_corrector/domain/teacher_review.dart';
 import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/models/question_result.dart';
@@ -50,7 +49,7 @@ mixin PublishingFeature on Workspace {
 
   /// What the publish dialog starts from for [script]: a roll number from
   /// its file name, and the subject and exam this paper was last published
-  /// under — or the matched syllabus's course code and the paper's title.
+  /// under, or else the paper's title as the exam.
   Future<({String rollNo, String subjectCode, String exam})> publishDefaults(MarkedScript script) async {
     final ExamAssessment? marked = script.assessment;
     final String paperHash = marked?.questionPaper.documentId ?? '';
@@ -60,11 +59,7 @@ mixin PublishingFeature on Workspace {
     } on Exception {
       saved = null;
     }
-    String code = saved?.subjectCode ?? '';
-    if (code.isEmpty) {
-      final String? usedId = marked?.syllabus?.id ?? chosenSyllabus;
-      code = savedSyllabi.where((Syllabus s) => s.id == usedId).firstOrNull?.courseCode ?? '';
-    }
+    final String code = saved?.subjectCode ?? '';
     final String title = marked?.questionPaper.title.trim() ?? '';
     return (
       rollNo: PublishedResult.rollFromFileName(script.document.fileName) ?? '',
@@ -111,54 +106,6 @@ mixin PublishingFeature on Workspace {
     return false;
   }
 
-  /// Publishes every ready script in the class under the same subject and
-  /// exam; [rollNos] gives each script's roll number by its index. Scripts
-  /// without one, or still with questions to review, are held back and named.
-  Future<int> publishClass({
-    required String subjectCode,
-    required String exam,
-    required Map<int, String> rollNos,
-  }) async {
-    final ResultsRepository? results = resultsStore;
-    if (results == null || isBusy) return 0;
-    int published = 0;
-    final List<String> held = <String>[];
-    for (int i = 0; i < scriptList.length; i++) {
-      final MarkedScript script = scriptList[i];
-      if (script.result == null) continue;
-      final String roll = rollNos[i]?.trim() ?? '';
-      final String? blocker = roll.isEmpty ? 'it has no roll number.' : publishBlocker(script);
-      if (blocker != null) {
-        held.add('${script.document.fileName}: $blocker');
-        continue;
-      }
-      try {
-        final PublishedResult saved = await results.publish(PublishedResult.of(
-          script.assessment!,
-          script.reviews,
-          student: '',
-          rollNo: roll,
-          subjectCode: subjectCode,
-          exam: exam,
-        ));
-        await results.savePaperDefaults(saved.paperHash, subjectCode: subjectCode, exam: exam);
-        published++;
-      } on AppException catch (error) {
-        held.add('${script.document.fileName}: ${error.message}');
-      }
-    }
-    if (held.isEmpty) {
-      setStatus('Published $published result${published == 1 ? '' : 's'} in '
-          '${PublishedResult.normaliseRoll(subjectCode)}.');
-    } else {
-      fail(
-        'Published $published; ${held.length} held back.',
-        'These were not published:\n${held.join('\n')}',
-      );
-    }
-    return published;
-  }
-
   // --------------------------------------------------------------------------
   // Students' correction requests
   // --------------------------------------------------------------------------
@@ -201,14 +148,12 @@ mixin PublishingFeature on Workspace {
       ..writeln(<String>[
         'Roll no', 'Name', 'Subject', 'Exam', 'Marks', 'Maximum', 'Percentage', 'Published',
         'First seen', 'Times seen', 'Verified', 'Open requests', 'Answered requests', 'Status',
-        'Syllabus badges',
       ].join(','));
     for (final StudentStatus r in rows) {
       out.writeln(<String>[
         r.rollNo, r.studentName, r.subjectCode, r.exam, formatMarks(r.total), formatMarks(r.maximum),
         formatPercentage(r.percentage), date(r.publishedAt), date(r.firstSeenAt), '${r.seenCount}',
         date(r.verifiedAt), '${r.openRequests}', '${r.answeredRequests}', r.stage.label,
-        '${r.badges}',
       ].map(cell).join(','));
     }
     return out.toString();

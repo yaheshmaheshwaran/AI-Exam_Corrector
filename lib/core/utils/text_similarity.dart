@@ -24,7 +24,7 @@ String normaliseForComparison(String text) => text
     .toLowerCase()
     .replaceAll(RegExp(r'[^\w\s=+\-/*^.]'), '')
     .replaceAll(RegExp(r'\s+'), ' ')
-    .replaceAll(RegExp(r'\s*([=+\-/*^])\s*'), r'$1')
+    .replaceAllMapped(RegExp(r'\s*([=+\-/*^])\s*'), (Match m) => m.group(1)!)
     .trim();
 
 int _levenshtein(String a, String b) {

@@ -6,7 +6,6 @@ import 'package:pdfrx/pdfrx.dart' show pdfrxFlutterInitialize;
 
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/llm_client.dart';
-import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/app/app.dart';
 import 'package:exam_corrector/core/config/app_config.dart';
@@ -27,11 +26,8 @@ import 'package:exam_corrector/services/accounts/session_file.dart';
 import 'package:exam_corrector/services/accounts/supabase_account_repository.dart';
 import 'package:exam_corrector/services/results/results_repository.dart';
 import 'package:exam_corrector/services/results/session_results.dart';
-import 'package:exam_corrector/services/review/marking_standard_store.dart';
 import 'package:exam_corrector/services/settings_store.dart';
 import 'package:exam_corrector/services/ui_sound.dart';
-import 'package:exam_corrector/services/syllabus/model_syllabus_structurer.dart';
-import 'package:exam_corrector/services/syllabus/syllabus_library.dart';
 import 'package:exam_corrector/state/app_session.dart';
 import 'package:exam_corrector/state/appearance.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
@@ -65,10 +61,6 @@ Future<void> main() async {
   final UsageMonitor usage = await UsageMonitor.ofApp(
     dailyAllowance: (String model) => controller.ai.providers.of(model)?.dailyAllowance ?? false,
   );
-  // Which of our own servers are unreachable (a stopped Kaggle notebook), so
-  // a run moves to the next model at once instead of asking a dead server.
-  final ProviderHealth health = ProviderHealth();
-
   // The results database — what students read and raise corrections in —
   // beside the cache. Opening it is quick; bringing in results published as
   // files before it existed waits until the window is up (below).
@@ -106,9 +98,9 @@ Future<void> main() async {
   final Transparency transparency = Transparency();
   await transparency.load();
 
-  // The one client for every model; which server a model goes to is decided
-  // by the start of its name (gemini/…, nvidia/…, server/…, ollama/…).
-  final LlmClient models = LlmClient(() => controller.ai, usage: usage, health: health);
+  // The one client for every model (Groq); which server a model goes to is
+  // decided by the start of its name.
+  final LlmClient models = LlmClient(() => controller.ai, usage: usage);
 
   // The cache of every stage, under the application's per-user folder.
   final StageStore store = StageStore(
@@ -131,6 +123,8 @@ Future<void> main() async {
   final MarkingPipeline pipeline = MarkingPipeline(
     settings: () => controller.markingSettings,
     store: store,
+    // Marked one question at a time against the approved key, text only,
+    // then checked by a second model from another family (the defaults).
     client: models,
     reader: (MarkingSettings _) => OcrPageReader(
       ocr() ??
@@ -141,7 +135,8 @@ Future<void> main() async {
       store,
     ),
     // A paper's own text when it has one; a scanned paper is read on the OCR
-    // server first. Rules first, Gemini only when they fail.
+    // server first. Rules first, the exam-preparation model only when they
+    // fail.
     questionExtractor: ScannedPaperExtractor(
       inner: CompositeQuestionPaperExtractor(
         parser: const HeuristicQuestionPaperParser(),
@@ -156,16 +151,7 @@ Future<void> main() async {
     config: config,
     ai: ai,
     pipeline: () => pipeline,
-    // The teacher's syllabi, saved beside the cache; a layout the parser
-    // cannot read is read by the model, once, when it is added.
-    syllabusLibrary: SyllabusLibrary.standard(
-      structurer: ModelSyllabusStructurer(models, () => controller.markingSettings),
-    ),
     usage: usage,
-    health: health,
-    standards: support == null
-        ? null
-        : MarkingStandardStore(File('${support.path}${Platform.pathSeparator}marking-standards.json')),
     results: sessionResults,
   );
   // Signing in or out changes whose requests the badge counts.

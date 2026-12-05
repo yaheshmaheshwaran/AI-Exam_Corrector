@@ -1,8 +1,7 @@
-import 'dart:async';
 import 'dart:io';
 
-
 import 'package:exam_corrector/ai/ai_settings.dart';
+import 'package:exam_corrector/ai/model_roles.dart';
 import 'package:exam_corrector/ai/providers.dart';
 import 'package:exam_corrector/marking/marking_pipeline.dart';
 import 'package:exam_corrector/features/workspace.dart';
@@ -22,35 +21,21 @@ mixin SettingsFeature on Workspace {
   /// Saves what the teacher typed in Settings and makes it live immediately:
   /// the next run reads the settings afresh. A value left null is unchanged.
   Future<void> saveSettings({
-    String? geminiKey,
-    String? nvidiaKey,
-    String? prepModels,
-    String? readerModels,
-    String? markerModels,
-    String? serverUrl,
-    String? serverKey,
-    String? ollamaUrl,
+    String? groqKey,
     String? ocrServer,
+    Map<ModelRole, String> models = const <ModelRole, String>{},
     double? reviewThreshold,
-    bool? backgroundProcessing,
     bool? developerMode,
   }) async {
     final Providers before = aiSettings.providers;
     try {
       await settingsStore.save(
-        apiKey: geminiKey,
-        nvidiaKey: nvidiaKey,
-        prepModels: prepModels,
-        readerModels: readerModels,
-        markerModels: markerModels,
         reviewThreshold: reviewThreshold,
-        backgroundProcessing: backgroundProcessing,
         developerMode: developerMode,
-        openModels: <String, String>{
-          Providers.serverAddressName: ?serverUrl,
-          Providers.serverKeyName: ?serverKey,
-          Providers.ollamaAddressName: ?ollamaUrl,
+        fields: <String, String>{
+          Providers.groqKeyName: ?groqKey,
           AiSettings.ocrServerName: ?ocrServer,
+          for (final MapEntry<ModelRole, String> job in models.entries) job.key.settingName: job.value,
         },
       );
       aiSettings = await loadAiSettings(settingsStore);
@@ -63,26 +48,18 @@ mixin SettingsFeature on Workspace {
       if (provider.apiKey != before.byId(provider.id)?.apiKey) usage?.keyChanged(provider.id);
     }
 
-    appConfig = appConfig.copyWith(
-      reviewThreshold: reviewThreshold,
-      backgroundProcessing: backgroundProcessing,
-      developerMode: developerMode,
-    );
+    appConfig = appConfig.copyWith(reviewThreshold: reviewThreshold, developerMode: developerMode);
 
-    if (scanOnly && aiSettings.hasOcrServer) {
-      setStatus('Settings saved. Ready to scan.');
-    } else if (!scanOnly && aiSettings.hasModelAccess) {
-      setStatus('Settings saved. Ready to mark with ${modelLabel(markersInUse.first)}.');
-    } else {
-      statusText = scanOnly ? Workspace.notReadyMessage : AiSettings.notReadyMessage;
+    if (!aiSettings.hasOcrServer) {
+      statusText = Workspace.notReadyMessage;
       statusError = true;
       notifyListeners();
-    }
-    // Background processing just switched on: ask once whether it may say
-    // when it is done, and start on a class that is waiting.
-    if (backgroundProcessing ?? false) {
-      unawaited(backgroundSignals.requestNotifications());
-      startInBackground();
+    } else if (!aiSettings.hasModelAccess) {
+      statusText = AiSettings.notReadyMessage;
+      statusError = true;
+      notifyListeners();
+    } else {
+      setStatus('Settings saved. Ready to scan and mark.');
     }
   }
 

@@ -39,10 +39,9 @@ class ModelStatus {
     final ModelCall? call = usage.active;
     if (call != null && call.status == CallStatus.waiting && call.retryAt != null) {
       final int seconds = call.retryAt!.difference(now).inSeconds.clamp(0, 999);
-      final bool ours = ai.providers.of(call.model)?.selfHosted ?? false;
       return ModelStatus(
         ModelState.waiting,
-        ours ? 'Retrying in ${seconds}s' : 'Rate limited · retrying in ${seconds}s',
+        'Rate limited · retrying in ${seconds}s',
         '${call.model} refused the ${call.purpose} for now — ${call.message} '
             'Trying again in ${seconds}s.',
         call: call,
@@ -81,6 +80,16 @@ class ModelStatus {
       );
     }
     final int requests = usage.requestsToday;
+    final DailyLeft? left = chain.isEmpty ? null : usage.dailyLeft(chain.first);
+    if (left != null) {
+      final int percent = (left.share * 100).round();
+      return ModelStatus(
+        ModelState.idle,
+        '${shortName(chain.first)} · $percent% left today',
+        '${chain.first} is idle. $percent% of its daily ${left.by} allowance is left, as Groq last said. '
+            '$requests request${requests == 1 ? ' has' : 's have'} been sent today.',
+      );
+    }
     return ModelStatus(
       ModelState.idle,
       '${chain.isEmpty ? 'No model' : shortName(chain.first)} · $requests request${requests == 1 ? '' : 's'} today',
@@ -92,9 +101,8 @@ class ModelStatus {
   static String _duration(int seconds) => formatElapsed(Duration(seconds: seconds));
 
   /// A model's name as the bar shows it: without the provider before it or
-  /// the build details after it — `hf/Qwen/Qwen3-VL-30B-A3B-Instruct` is
-  /// `Qwen3-VL-30B`, `ollama/qwen3-vl:8b-instruct` is `qwen3-vl:8b`. The full
-  /// name stays in the details.
+  /// the build details after it — `groq/openai/gpt-oss-120b` is
+  /// `gpt-oss-120b`. The full name stays in the details.
   static String shortName(String model) {
     String name = model.substring(model.lastIndexOf('/') + 1);
     final RegExp build = RegExp(r'-(instruct|thinking|chat|awq|gptq|fp8|int4|int8|a\d+b)$', caseSensitive: false);
@@ -289,13 +297,13 @@ class ModelUsageDialog extends StatelessWidget {
       builder: (BuildContext context, _) {
         final ModelStatus status = ModelStatus.of(ai, usage);
         final Map<String, DayUsage> today = usage.today;
+        // The marker first: its allowance decides whether marking runs.
         final List<String> models = <String>{
-          for (final ModelRole role in ModelRole.values) ...ai.roles.chain(role),
+          ...ai.roles.chain(ModelRole.marker),
+          ...ai.roles.chain(ModelRole.checker),
+          ...ai.roles.chain(ModelRole.prep),
           ...today.keys,
         }.toList();
-        final TextStyle? head = theme.textTheme.bodySmall
-            ?.copyWith(color: context.colors.textMuted, fontWeight: FontWeight.w600);
-        final TextStyle? cell = theme.textTheme.bodySmall;
 
         return AlertDialog(
           title: const Text('Model usage'),
@@ -307,59 +315,29 @@ class ModelUsageDialog extends StatelessWidget {
                 Text(status.long, key: const Key('model-usage-status'), style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 6),
                 Text(
-                  "Gemini's free allowances are counted per Google day, which resets at midnight Pacific "
-                  'time — ${ModelStatus.clock(UsageMonitor.nextQuotaReset(usage.now))} your time. NVIDIA\'s free '
-                  'models are shared and may not answer at busy times. Your own servers have no limit.',
+                  "Groq's free tier gives each model its own allowance: requests and tokens a day, and tokens "
+                  'a minute. Groq states what is left with every answer; the daily token allowance once it has '
+                  'been reached. A per-minute limit is waited out by itself; the daily one refills gradually. '
+                  'Your whole Groq account counts, not only this app: console.groq.com → Settings → Limits.',
                   style: context.text.caption,
                 ),
                 const SizedBox(height: 14),
                 Text('Today, by model', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 6),
-                Table(
-                  columnWidths: const <int, TableColumnWidth>{
-                    0: FlexColumnWidth(3),
-                    1: FlexColumnWidth(1.2),
-                    2: FlexColumnWidth(1),
-                    3: FlexColumnWidth(1.4),
-                    4: FlexColumnWidth(3),
-                  },
-                  children: <TableRow>[
-                    TableRow(children: <Widget>[
-                      Text('Model', style: head),
-                      Text('Requests', style: head),
-                      Text('Failed', style: head),
-                      Text('Rate limited', style: head),
-                      Text('Status', style: head),
-                    ]),
-                    for (final String model in models)
-                      TableRow(children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            '$model${_role(model).isEmpty ? '' : '  (${_role(model)})'}',
-                            style: cell,
-                          ),
-                        ),
-                        Text(
-                          '${today[model]?.requests ?? 0}'
-                          '${today[model]?.limit == null ? '' : ' / ${today[model]!.limit}'}',
-                          key: ValueKey<String>('usage-requests-$model'),
-                          style: cell,
-                        ),
-                        Text('${today[model]?.failures ?? 0}', style: cell),
-                        Text('${today[model]?.rateLimited ?? 0}', style: cell),
-                        Text(
-                          switch (usage.exhaustedUntil(model)) {
-                            final DateTime until => 'Out of allowance until ${ModelStatus.clock(until)}',
-                            null => usage.active?.model == model ? 'In use now' : 'Available',
-                          },
-                          style: cell?.copyWith(
-                            color: usage.isExhausted(model) ? context.colors.danger : null,
-                          ),
-                        ),
-                      ]),
-                  ],
-                ),
+                for (final String model in models)
+                  _ModelLimits(
+                    model: model,
+                    role: _role(model),
+                    day: today[model],
+                    limits: usage.limitsOf(model),
+                    tokensPerDay: usage.tokensPerDay(model),
+                    left: usage.dailyLeft(model),
+                    status: switch (usage.exhaustedUntil(model)) {
+                      final DateTime until => 'Out of allowance until ${ModelStatus.clock(until)}',
+                      null => usage.active?.model == model ? 'In use now' : 'Available',
+                    },
+                    out: usage.isExhausted(model),
+                  ),
                 const SizedBox(height: 16),
                 Text('Latest requests', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
@@ -418,6 +396,110 @@ class _CallRow extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One model's day: how much of each limit is left, as its provider last
+/// said, with a bar for the tighter one.
+class _ModelLimits extends StatelessWidget {
+  const _ModelLimits({
+    required this.model,
+    required this.role,
+    required this.day,
+    required this.limits,
+    required this.tokensPerDay,
+    required this.left,
+    required this.status,
+    required this.out,
+  });
+
+  final String model;
+  final String role;
+  final DayUsage? day;
+  final ProviderLimits? limits;
+  final int? tokensPerDay;
+  final DailyLeft? left;
+  final String status;
+  final bool out;
+
+  static String _n(int n) => n >= 10000 ? '${(n / 1000).toStringAsFixed(0)}k' : '$n';
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors c = context.colors;
+    final TextStyle caption = context.text.caption;
+    final ProviderLimits? l = limits;
+    final DailyLeft? share = left;
+    final int requests = day?.requests ?? 0;
+    final int tokens = day?.tokens ?? 0;
+    final List<String> lines = <String>[
+      if (l?.requestsPerDay != null && l?.requestsLeft != null)
+        'Requests today: ${_n(l!.requestsPerDay! - l.requestsLeft!)} of ${_n(l.requestsPerDay!)} used (Groq)'
+      else
+        'Requests today: $requests sent by this app',
+      tokensPerDay == null
+          ? 'Tokens today: ${_n(tokens)} used by this app · daily limit not stated yet'
+          : 'Tokens today: ${_n(tokens)} of ${_n(tokensPerDay!)} used',
+      if (l?.tokensPerMinute != null && l?.tokensLeft != null)
+        'This minute: ${_n(l!.tokensLeft!)} of ${_n(l.tokensPerMinute!)} tokens left',
+      if ((day?.rateLimited ?? 0) > 0 || (day?.failures ?? 0) > 0)
+        'Waited for a limit ${day!.rateLimited}× · failed ${day!.failures}×',
+    ];
+    final Tone tone = c.tone(out
+        ? ToneKind.danger
+        : share == null
+            ? ToneKind.neutral
+            : share.share < 0.15
+                ? ToneKind.danger
+                : share.share < 0.4
+                    ? ToneKind.warning
+                    : ToneKind.success);
+    return Container(
+      key: ValueKey<String>('usage-model-$model'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: c.surfaceMuted,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '$model${role.isEmpty ? '' : '  ($role)'}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Text(
+                share == null ? status : '${(share.share * 100).round()}% left today',
+                key: ValueKey<String>('usage-left-$model'),
+                style: caption.copyWith(color: tone.foreground, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          if (share != null) ...<Widget>[
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: share.share,
+                minHeight: 5,
+                color: tone.foreground,
+                backgroundColor: c.track,
+              ),
+            ),
+          ],
+          const SizedBox(height: 4),
+          for (final String line in lines) Text(line, style: caption),
+          if (share != null) Text(status, style: caption.copyWith(color: out ? c.danger : null)),
         ],
       ),
     );

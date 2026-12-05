@@ -4,10 +4,8 @@ import 'package:exam_corrector/marking/marking_settings.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/core/utils/marks_format.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/marking/exam/answer_key.dart';
-import 'package:exam_corrector/marking/script/checks/marking_rules.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key_parser.dart';
 import 'package:exam_corrector/ai/model_request.dart';
@@ -20,7 +18,6 @@ abstract class TeacherKeyReader {
   Future<TeacherKey> read(
     TeacherKeySource source,
     QuestionPaper paper, {
-    MarkingStandard standard = const MarkingStandard(),
     CancellationToken? cancel,
   });
 }
@@ -41,10 +38,9 @@ class CompositeTeacherKeyReader implements TeacherKeyReader {
   Future<TeacherKey> read(
     TeacherKeySource source,
     QuestionPaper paper, {
-    MarkingStandard standard = const MarkingStandard(),
     CancellationToken? cancel,
   }) async {
-    final TeacherKeyParse parsed = TeacherKeyParser(standard: standard).parse(source.text, paper);
+    final TeacherKeyParse parsed = const TeacherKeyParser().parse(source.text, paper);
     TeacherKey fromParse({String? why}) => source.unmatched.copyWith(
           matched: true,
           entries: parsed.entries,
@@ -63,7 +59,7 @@ class CompositeTeacherKeyReader implements TeacherKeyReader {
     final ModelTeacherKeyReader? model = this.model;
     if (parsed.trustworthy || model == null || !model.isAvailable) return fromParse();
     try {
-      return await model.align(source, paper, standard: standard, cancel: cancel);
+      return await model.align(source, paper, cancel: cancel);
     } on CorrectionException catch (error) {
       return fromParse(why: 'the AI could not help: ${error.message}');
     }
@@ -140,13 +136,13 @@ Rules:
     'additionalProperties': false,
   };
 
-  static String buildRequest(TeacherKeySource source, QuestionPaper paper, MarkingStandard standard) {
+  static String buildRequest(TeacherKeySource source, QuestionPaper paper) {
     final StringBuffer out = StringBuffer()..writeln('THE PAPER\'S QUESTIONS:');
     for (final Question q in paper.markable) {
       out.writeln('- ${q.questionId} (printed as ${q.displayNumber}'
           '${q.sectionId == null ? '' : ', Part ${q.sectionId}'}'
           '${q.maximumMarks == null ? '' : ', ${formatMarks(q.maximumMarks!)} marks'}'
-          '${MarkingRules.isMcqQuestion(q, standard) ? ', multiple choice' : ''}): '
+          '${q.isMultipleChoice ? ', multiple choice' : ''}): '
           '${_clip(q.questionText.replaceAll('\n', ' '), 220)}');
     }
     out
@@ -159,7 +155,6 @@ Rules:
   Future<TeacherKey> align(
     TeacherKeySource source,
     QuestionPaper paper, {
-    MarkingStandard standard = const MarkingStandard(),
     CancellationToken? cancel,
   }) async {
     final MarkingSettings config = _settingsProvider();
@@ -167,7 +162,7 @@ Rules:
       ModelRequest(
         purpose: 'answer key matching',
         systemInstruction: systemPrompt,
-        parts: <ContentPart>[TextPart(buildRequest(source, paper, standard))],
+        parts: <ContentPart>[TextPart(buildRequest(source, paper))],
         schema: schema,
         maxTokens: config.maxTokens,
         effort: 'low',

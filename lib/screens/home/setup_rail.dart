@@ -1,8 +1,8 @@
 part of 'home_screen.dart';
 
-/// Everything a correction needs, in a column beside the rail: the scripts,
-/// the paper, the guidance and the syllabi, each on its own glass card, with
-/// the one command that starts marking pinned at the foot in floating glass.
+/// Everything a run needs, in a column beside the rail: the script, the
+/// paper, the answer key and the guidance, each on its own glass card, with
+/// the one command that starts the run pinned at the foot in floating glass.
 ///
 /// Inputs are chosen once and then only glanced at, so they get a narrow
 /// column; the results beside them get the rest of the window.
@@ -39,9 +39,9 @@ class _SetupRailState extends State<_SetupRail> {
     }
     return Stack(
       children: <Widget>[
-        // Five short sections: built together, so every step — a syllabus
-        // drop target included — is always there. They scroll under the
-        // floating toolbar above and the command below.
+        // Four short sections, built together, so every step is always
+        // there. They scroll under the floating toolbar above and the
+        // command below.
         // It stops at the footer's lower edge, so nothing shows in the gap
         // beneath the floating command.
         Positioned(
@@ -226,74 +226,6 @@ class _RailAction extends StatelessWidget {
   }
 }
 
-/// Which syllabus the chosen paper is marked against, and a way to change it.
-class _SyllabusLine extends StatelessWidget {
-  const _SyllabusLine({required this.controller});
-
-  final CorrectionController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors c = context.colors;
-    final ({String name, String how})? inUse = controller.syllabusInUse;
-    final String text = inUse != null
-        ? 'Syllabus: ${inUse.name} · ${inUse.how}'
-        : controller.syllabusChoice == SyllabusLibrary.none
-            ? 'Marked without a syllabus · chosen by you'
-            : controller.syllabi.isEmpty
-                ? 'No syllabi saved yet — add one below'
-                : 'No saved syllabus matches this paper';
-
-    return Row(
-      children: <Widget>[
-        Icon(Icons.menu_book_outlined, size: 14, color: inUse == null ? c.textFaint : c.primary),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            key: const Key('syllabus-line'),
-            overflow: TextOverflow.ellipsis,
-            style: inUse == null ? context.text.caption : context.text.caption.copyWith(color: c.text),
-          ),
-        ),
-        if (controller.syllabi.isNotEmpty)
-          PopupMenuButton<String>(
-            key: const Key('syllabus-choose'),
-            enabled: !controller.isBusy,
-            tooltip: 'Choose the syllabus for this paper',
-            onSelected: (String value) => controller.chooseSyllabus(value == _auto ? null : value),
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-              CheckedPopupMenuItem<String>(
-                value: _auto,
-                checked: controller.syllabusChoice == null,
-                child: const Text('Match automatically'),
-              ),
-              const PopupMenuDivider(),
-              for (final Syllabus syllabus in controller.syllabi)
-                CheckedPopupMenuItem<String>(
-                  value: syllabus.id,
-                  checked: controller.syllabusChoice == syllabus.id,
-                  child: Text(syllabus.name),
-                ),
-              const PopupMenuDivider(),
-              CheckedPopupMenuItem<String>(
-                value: SyllabusLibrary.none,
-                checked: controller.syllabusChoice == SyllabusLibrary.none,
-                child: const Text('No syllabus'),
-              ),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text('Change…', style: context.text.caption.copyWith(color: c.primary)),
-            ),
-          ),
-      ],
-    );
-  }
-
-  static const String _auto = '__auto__';
-}
-
 /// The status bar along the foot of the window: a floating pane of glass,
 /// like the toolbars, with what is happening now on the left — and, while a
 /// run goes, its progress and how long it has taken — and what the AI is
@@ -313,7 +245,7 @@ class _StatusFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = context.colors;
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[controller, controller.progress, ?controller.health?.listenable]),
+      listenable: Listenable.merge(<Listenable>[controller, controller.progress]),
       builder: (BuildContext context, _) {
         final bool error = controller.statusIsError;
         final bool running = controller.isProcessing;
@@ -373,20 +305,6 @@ class _StatusFooter extends StatelessWidget {
                               ),
                               if (controller.runStartedAt != null)
                                 _RunClock(controller: controller, style: figures.copyWith(color: c.textFaint)),
-                              if (controller.isBackgroundRun) ...<Widget>[
-                                const SizedBox(width: 10),
-                                Flexible(
-                                  child: StatusPill(
-                                    key: const Key('background-pill'),
-                                    label: 'In the background · ${controller.markedCount} of '
-                                        '${controller.scripts.length} · ${controller.engineLabel}',
-                                    icon: Icons.nights_stay_outlined,
-                                    tone: ToneKind.primary,
-                                    tooltip: 'Marking carries on while you work. This Mac stays awake '
-                                        'until the class is done, and you are told when it finishes.',
-                                  ),
-                                ),
-                              ],
                             ],
                           ],
                         ),

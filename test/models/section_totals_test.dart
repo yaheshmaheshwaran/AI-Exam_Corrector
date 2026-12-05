@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:exam_corrector/domain/evidence.dart';
@@ -14,9 +13,6 @@ import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/models/question_result.dart';
 import 'package:exam_corrector/models/section_totals.dart';
 import 'package:exam_corrector/services/export/report_exporter.dart';
-import 'package:exam_corrector/state/marked_script.dart';
-import 'package:exam_corrector/features/results/ui/class_results_view.dart';
-import 'package:exam_corrector/features/results/ui/results_view.dart';
 
 import '../marking/marking_fakes.dart';
 
@@ -162,112 +158,6 @@ void main() {
       expect(html, contains('Section B · Long answers: 7 / 10'));
     });
 
-    test('the class CSV has a column per section', () {
-      final List<String> lines = exporter.exportClass(<ClassReportRow>[
-        ClassReportRow(fileName: 'amy.pdf', result: result, reviews: const TeacherReviewBook(), paper: paper),
-        const ClassReportRow(fileName: 'ben.pdf', result: null, reviews: TeacherReviewBook()),
-      ]).trim().split('\n');
-      expect(lines.first, contains('Section A (/4),Section B (/10),Total'));
-      expect(lines[1], contains(',3,7,10,'));
-    });
-
-    test('the class CSV says how long each script took', () {
-      final List<String> lines = exporter.exportClass(<ClassReportRow>[
-        ClassReportRow(
-          fileName: 'amy.pdf',
-          result: result,
-          reviews: const TeacherReviewBook(),
-          paper: paper,
-          elapsed: const Duration(seconds: 47),
-        ),
-        const ClassReportRow(fileName: 'ben.pdf', result: null, reviews: TeacherReviewBook()),
-      ]).trim().split('\n');
-      expect(lines.first, endsWith('Changed by teacher,Marking time (s),Status'));
-      expect(lines[1], endsWith(',47,marked'));
-      expect(lines[2], endsWith(',,not marked'));
-    });
   });
 
-  group('the correction result', () {
-    Future<void> pump(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1000, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: ResultsView(
-            assessment: assessment(),
-            reviews: const TeacherReviewBook(),
-            onOpenQuestion: (_) {},
-          ),
-        ),
-      ));
-    }
-
-    testWidgets('groups questions under their sections, each with its total', (WidgetTester tester) async {
-      await pump(tester);
-
-      expect(find.text('Section A  ·  2 questions'), findsOneWidget);
-      expect(find.text('Section B · Long answers  ·  2 questions'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('section-total-A')), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey<String>('section-total-A'))).data,
-        '3 / 4',
-      );
-      expect(tester.widget<Text>(find.byKey(const ValueKey<String>('section-total-B'))).data, '7 / 10');
-      expect(find.text('1 to review'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('section-breakdown'))).data, 'A 3/4   ·   B 7/10');
-    });
-
-    testWidgets('a section folds away and back', (WidgetTester tester) async {
-      await pump(tester);
-      expect(find.byKey(const ValueKey<String>('question-row-Q1')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey<String>('section-A')));
-      await tester.pump();
-      expect(find.byKey(const ValueKey<String>('question-row-Q1')), findsNothing);
-      expect(find.byKey(const ValueKey<String>('question-row-Q3')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey<String>('section-A')));
-      await tester.pump();
-      expect(find.byKey(const ValueKey<String>('question-row-Q1')), findsOneWidget);
-    });
-  });
-
-  group('the class table', () {
-    Future<void> pump(WidgetTester tester, double width) async {
-      tester.view.physicalSize = Size(width, 600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final MarkedScript script = MarkedScript(const SelectedDocument(
-        role: DocumentRole.answerSheet,
-        filePath: '/amy.pdf',
-        fileName: 'amy.pdf',
-        contentHash: 'amy',
-        byteCount: 1,
-        pageCount: 1,
-        source: DocumentSource.scanned,
-      ))
-        ..assessment = assessment();
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: ClassResultsView(scripts: <MarkedScript>[script], onOpen: (_) {}),
-        ),
-      ));
-    }
-
-    testWidgets('has a column for each section when there is room', (WidgetTester tester) async {
-      await pump(tester, 1000);
-      expect(find.text('Section A'), findsOneWidget);
-      expect(find.text('Section B'), findsOneWidget);
-      expect(find.text('3/4'), findsOneWidget);
-      expect(find.text('7/10'), findsOneWidget);
-    });
-
-    testWidgets('fits the sections under the name when there is not', (WidgetTester tester) async {
-      await pump(tester, 560);
-      expect(find.text('Section A'), findsNothing);
-      expect(find.text('A 3  ·  B 7'), findsOneWidget);
-    });
-  });
 }

@@ -12,9 +12,7 @@ import 'package:exam_corrector/app/app_text.dart';
 import 'package:exam_corrector/app/app_theme.dart';
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/model_roles.dart';
-import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/providers.dart';
-import 'package:exam_corrector/app/observable_listenable.dart';
 import 'package:exam_corrector/core/config/app_config.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/scanning/ocr_server_client.dart';
@@ -22,8 +20,8 @@ import 'package:exam_corrector/services/ui_sound.dart';
 import 'package:exam_corrector/state/appearance.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
 
-/// Where the teacher sets up the AI: their keys, which models do each job,
-/// and where their own servers are — and how marking behaves.
+/// Where the teacher sets up the reading server, the Groq key, which models
+/// do each job — and how marking behaves.
 ///
 /// A packaged application cannot expect its user to set an environment
 /// variable, so keys are typed here and saved to the user's profile. An
@@ -51,27 +49,17 @@ class _SettingsDialogState extends State<SettingsDialog> {
   AiSettings get _ai => widget.controller.ai;
   AppConfig get _config => widget.controller.config;
 
-  late final TextEditingController _geminiKey =
-      TextEditingController(text: _ai.providers.byId(Providers.gemini)?.apiKey ?? '');
-  late final TextEditingController _nvidiaKey =
-      TextEditingController(text: _ai.providers.byId(Providers.nvidia)?.apiKey ?? '');
+  late final TextEditingController _groqKey =
+      TextEditingController(text: _ai.providers.byId(Providers.groq)?.apiKey ?? '');
   late final Map<ModelRole, TextEditingController> _jobs = <ModelRole, TextEditingController>{
     for (final ModelRole role in ModelRole.values) role: TextEditingController(text: _ai.roles.chain(role).join(', ')),
   };
-  late final TextEditingController _serverUrl =
-      TextEditingController(text: _ai.providers.byId(Providers.server)?.baseUrl ?? '');
-  late final TextEditingController _serverKey =
-      TextEditingController(text: _ai.providers.byId(Providers.server)?.apiKey ?? '');
   late final TextEditingController _ocrServer = TextEditingController(text: _ai.ocrServer ?? '');
 
   /// What the reading server's Test connection last said.
   ({bool ok, String message})? _ocrCheck;
   bool _ocrChecking = false;
 
-  late final TextEditingController _ollamaUrl =
-      TextEditingController(text: _ai.providers.byId(Providers.ollama)?.baseUrl ?? Providers.defaultOllamaUrl);
-
-  late bool _background = _config.backgroundProcessing;
   late double _reviewThreshold = _config.reviewThreshold;
   late bool _developerMode = _config.developerMode;
 
@@ -85,17 +73,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   /// Which part of the settings is showing. Fields keep what was typed as
   /// the teacher moves between parts; Save writes them all.
-  late _Section _section = widget.controller.scanOnly ? _Section.reading : _Section.models;
+  _Section _section = _Section.reading;
 
   @override
   void dispose() {
     for (final TextEditingController field in <TextEditingController>[
-      _geminiKey,
-      _nvidiaKey,
+      _groqKey,
       ..._jobs.values,
-      _serverUrl,
-      _serverKey,
-      _ollamaUrl,
       _ocrServer,
     ]) {
       field.dispose();
@@ -106,17 +90,12 @@ class _SettingsDialogState extends State<SettingsDialog> {
   Future<void> _save() async {
     setState(() => _saving = true);
     await widget.controller.saveSettings(
-      geminiKey: _geminiKey.text,
-      nvidiaKey: _nvidiaKey.text,
-      prepModels: _jobs[ModelRole.prep]!.text,
-      readerModels: _jobs[ModelRole.reader]!.text,
-      markerModels: _jobs[ModelRole.marker]!.text,
-      serverUrl: _serverUrl.text,
-      serverKey: _serverKey.text,
-      ollamaUrl: _ollamaUrl.text,
+      groqKey: _groqKey.text,
       ocrServer: _ocrServer.text,
+      models: <ModelRole, String>{
+        for (final MapEntry<ModelRole, TextEditingController> job in _jobs.entries) job.key: job.value.text,
+      },
       reviewThreshold: _reviewThreshold,
-      backgroundProcessing: _background,
       developerMode: _developerMode,
     );
     if (mounted) Navigator.of(context).pop();
@@ -124,11 +103,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   /// The settings as typed, before they are saved.
   AiSettings get _preview => AiSettings.fromMap(<String, String>{
-        Providers.geminiKeyName: _geminiKey.text,
-        Providers.nvidiaKeyName: _nvidiaKey.text,
-        Providers.serverAddressName: _serverUrl.text,
-        Providers.serverKeyName: _serverKey.text,
-        Providers.ollamaAddressName: _ollamaUrl.text,
+        Providers.groqKeyName: _groqKey.text,
         for (final ModelRole role in ModelRole.values) role.settingName: _jobs[role]!.text,
       });
 
@@ -210,11 +185,12 @@ class _SettingsDialogState extends State<SettingsDialog> {
   }
 
   static String _jobCaption(ModelRole role) => switch (role) {
-        ModelRole.prep => 'Once per exam: reads the question paper and writes the answer key every script '
-            'is marked against.',
-        ModelRole.reader => 'Every student: reads each page — handwriting, diagrams and equations.',
-        ModelRole.marker => 'Every student: marks the answers against the key. One model marks a whole '
-            'script; marks by a backup are flagged for your review.',
+        ModelRole.prep => 'Once per exam: writes the answer key every script is marked against, and reads a '
+            'question paper the rules cannot.',
+        ModelRole.marker => 'Every student: marks each answer against the key, one question at a time. One '
+            'model marks a whole script.',
+        ModelRole.checker => 'Every student: a second model checks the marks. A disagreement goes back to '
+            'the marker once; if they still disagree, the question is flagged for you.',
       };
 
   /// Asks the reading server, as typed, whether it is up.
@@ -300,27 +276,20 @@ class _SettingsDialogState extends State<SettingsDialog> {
           ],
         ),
       ],
-      const SizedBox(height: 14),
-      Text(
-        'Gemini (Models tab) is only used when the question paper cannot be understood by the rules.',
-        style: context.text.caption,
-      ),
     ];
   }
 
-  /// The keys, which models do each job, and where our own servers are.
+  /// The Groq key and which models do each job.
   List<Widget> _models(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return <Widget>[
       Text(
-        'Each job uses its first model; the others are backups, used in order when one is out of '
-        'its allowance or not answering. A name starts with where the model runs: gemini/, '
-        'nvidia/, server/ (your GPU server) or ollama/ (this computer).',
+        'Every job runs on Groq\'s free tier. Each job uses its first model; any others are backups, used '
+        'in order when one is out of its allowance. A name starts with groq/.',
         style: context.text.caption,
       ),
       const SizedBox(height: 12),
-      _secret(const Key('settings-api-key'), _geminiKey, 'Gemini API key', 'Paste the key from AI Studio'),
-      _secret(const Key('settings-nvidia-key'), _nvidiaKey, 'NVIDIA API key', 'nvapi-…'),
+      _secret(const Key('settings-groq-key'), _groqKey, 'Groq API key', 'gsk_… (free, from console.groq.com)'),
       const SizedBox(height: 6),
       for (final ModelRole role in ModelRole.values) ...<Widget>[
         Text(role.label[0].toUpperCase() + role.label.substring(1), style: theme.textTheme.titleSmall),
@@ -364,18 +333,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
           ),
         ],
       ),
-      const SizedBox(height: 14),
-      Text('Your own servers', style: theme.textTheme.titleSmall),
-      const SizedBox(height: 6),
-      _field(const Key('settings-server-url'), _serverUrl, 'GPU server address',
-          'https://….trycloudflare.com/v1 (Kaggle) or http://192.168.1.20:8000/v1'),
-      _secret(const Key('settings-server-key'), _serverKey, 'GPU server key', 'Only if the server asks for one'),
-      if (widget.controller.health case final ProviderHealth health)
-        ListenableBuilder(
-          listenable: health.listenable,
-          builder: (BuildContext context, _) => _ServerStatusLine(status: health.statusOf(Providers.server)),
-        ),
-      _field(const Key('settings-ollama-url'), _ollamaUrl, 'Ollama address on this computer', Providers.defaultOllamaUrl),
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.all(10),
@@ -394,7 +351,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Keys and addresses are saved to your user profile. Environment variables, if set, '
+                    'The key and the address are saved to your user profile. Environment variables, if set, '
                     'take precedence.',
                     style: context.text.caption,
                   ),
@@ -419,27 +376,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
     ];
   }
 
-  /// When marking runs, when a mark goes to the teacher, and developer tools.
+  /// When a mark goes to the teacher, and developer tools.
   List<Widget> _marking(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return <Widget>[
-      ToggleRow(
-        child: SwitchListTile(
-          key: const Key('settings-background'),
-          value: _background,
-          onChanged: toggled(_saving ? null : (bool value) => setState(() => _background = value)),
-          title: const Text('Mark in the background'),
-          subtitle: Text(
-            'Marking starts by itself once the scripts and the question paper are in, and you can '
-            'keep working meanwhile. This computer stays awake until it is done, and you are told '
-            'when it finishes.',
-            style: context.text.caption,
-          ),
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-        ),
-      ),
-      const SizedBox(height: 10),
       Text(
         'Flag questions marked below ${(_reviewThreshold * 100).round()}% confidence',
         style: theme.textTheme.titleSmall,
@@ -513,17 +453,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
     ];
   }
 
-  Widget _field(Key key, TextEditingController controller, String label, String hint) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: TextField(
-          key: key,
-          controller: controller,
-          enabled: !_saving,
-          onSubmitted: (_) => _save(),
-          decoration: InputDecoration(labelText: label, hintText: hint),
-        ),
-      );
-
   Widget _secret(Key key, TextEditingController controller, String label, String hint) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: TextField(
@@ -582,39 +511,6 @@ class _GlassBlurSetting extends StatelessWidget {
         ),
         contentPadding: EdgeInsets.zero,
         dense: true,
-      ),
-    );
-  }
-}
-
-/// Whether the GPU server answered during this session, and why not.
-class _ServerStatusLine extends StatelessWidget {
-  const _ServerStatusLine({required this.status});
-
-  final ServerStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors c = context.colors;
-    final (Color colour, String text) = switch (status.state) {
-      ServerState.up => (c.success, 'The GPU server is answering.'),
-      ServerState.down => (c.textFaint, 'The GPU server is not answering (${status.reason}). The next model in each '
-          'job carries on; the server is checked again before each script.'),
-      ServerState.unknown => (c.textFaint, 'The GPU server has not been used yet this session.'),
-    };
-    return Padding(
-      key: const Key('settings-server-status'),
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(top: 5),
-            child: Container(width: 8, height: 8, decoration: BoxDecoration(color: colour, shape: BoxShape.circle)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: context.text.caption)),
-        ],
       ),
     );
   }

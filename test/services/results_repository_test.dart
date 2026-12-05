@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:exam_corrector/core/errors/app_exception.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/models/correction_request.dart';
 import 'package:exam_corrector/models/published_result.dart';
 import 'package:exam_corrector/models/student_status.dart';
@@ -16,7 +15,6 @@ PublishedResult result({
   String subject = 'CCS356',
   String exam = 'CAT 1',
   double q3 = 2,
-  TotalRounding rounding = TotalRounding.none,
 }) =>
     PublishedResult(
       id: '',
@@ -30,7 +28,6 @@ PublishedResult result({
       total: 5 + q3,
       maximum: 14,
       percentage: (5 + q3) / 14 * 100,
-      totalRounding: rounding,
       sections: const <PublishedSection>[
         PublishedSection(sectionId: 'A', title: 'Section A', marks: 0, maximum: 4),
         PublishedSection(sectionId: 'B', title: 'Section B', marks: 0, maximum: 10),
@@ -77,7 +74,7 @@ void main() {
   });
 
   test('a request is raised once, then accepted: the mark and every total change', () async {
-    final PublishedResult saved = await db.publish(result(rounding: TotalRounding.up));
+    final PublishedResult saved = await db.publish(result());
     final CorrectionRequest request =
         await db.requestCorrection(resultId: saved.id, questionId: 'Q3', message: 'The unit is on page 2.');
     expect(request.status, RequestStatus.open);
@@ -96,8 +93,8 @@ void main() {
     );
 
     final PublishedResult changed = await db.acceptRequest(request.id, marks: 3.5, reply: 'Agreed — the unit is there.');
-    // 2 + 1.5 + 3.5 + 1.5 = 8.5, rounded up by the college rule.
-    expect(changed.total, 9);
+    // 2 + 1.5 + 3.5 + 1.5.
+    expect(changed.total, 8.5);
     expect(changed.questions[2].marks, 3.5);
     expect(changed.sections.last.marks, 5);
 
@@ -273,42 +270,8 @@ void main() {
       final PublishedResult kept = (await repo.resultsFor(rollNo: '21CS045')).single;
       expect(kept.total, 3);
       expect(kept.questions.single.answerText, isEmpty);
-      expect(kept.questions.single.badge, SyllabusBadge.none);
       expect(kept.pages, isEmpty);
     });
-  });
-
-  test('syllabus badges are kept, and counted in the overview', () async {
-    final PublishedResult base = result();
-    final PublishedResult withBadges = PublishedResult(
-      id: '',
-      rollNo: base.rollNo,
-      subjectCode: base.subjectCode,
-      exam: base.exam,
-      student: base.student,
-      paperTitle: base.paperTitle,
-      fileName: base.fileName,
-      publishedAt: base.publishedAt,
-      total: base.total,
-      maximum: base.maximum,
-      percentage: base.percentage,
-      sections: base.sections,
-      questions: <PublishedQuestion>[
-        const PublishedQuestion(questionId: 'Q1', number: '1', section: 'A', marks: 2, maximum: 2,
-            badge: SyllabusBadge.exact, bonus: 0.5),
-        const PublishedQuestion(questionId: 'Q2', number: '2', section: 'A', marks: 1.5, maximum: 2,
-            badge: SyllabusBadge.almost),
-        // The alternative that does not count earns no badge in the count.
-        const PublishedQuestion(questionId: 'Q5', number: '5', section: 'B', marks: 4, maximum: 5,
-            counted: false, badge: SyllabusBadge.exact),
-      ],
-    );
-    final PublishedResult saved = await db.publish(withBadges);
-    expect(saved.questions.first.badge, SyllabusBadge.exact);
-    expect(saved.questions.first.bonus, 0.5);
-    expect(saved.questions[1].badge, SyllabusBadge.almost);
-    expect((await db.overview()).single.badges, 2);
-    expect(PublishedQuestion.fromJson(saved.questions.first.toJson())!.badge, SyllabusBadge.exact);
   });
 
   group('seen and verified', () {

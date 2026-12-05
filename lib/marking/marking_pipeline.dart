@@ -1,41 +1,39 @@
 import 'dart:io';
 
 import 'package:exam_corrector/ai/model_request.dart';
-import 'package:exam_corrector/ai/model_roles.dart';
 import 'package:exam_corrector/core/async/cancellation.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/domain/evidence.dart';
 import 'package:exam_corrector/domain/exam_assessment.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
-import 'package:exam_corrector/domain/moderation.dart';
 import 'package:exam_corrector/domain/page_region.dart';
 import 'package:exam_corrector/domain/processing_job.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/domain/student_answer.dart';
-import 'package:exam_corrector/domain/syllabus.dart';
 import 'package:exam_corrector/marking/contracts.dart';
 import 'package:exam_corrector/marking/document_reader.dart';
 import 'package:exam_corrector/marking/exam/answer_key.dart';
 import 'package:exam_corrector/marking/exam/question_paper/model_question_paper_extractor.dart';
 import 'package:exam_corrector/marking/exam/question_paper/question_paper_parser.dart';
-import 'package:exam_corrector/marking/exam/syllabus/syllabus_index.dart';
-import 'package:exam_corrector/marking/exam/syllabus/syllabus_matcher.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key_reader.dart';
-import 'package:exam_corrector/marking/hooks.dart';
 import 'package:exam_corrector/marking/marking_settings.dart';
 import 'package:exam_corrector/marking/script/answer_cleaner.dart';
 import 'package:exam_corrector/marking/script/checks/choice_resolver.dart';
-import 'package:exam_corrector/marking/script/checks/marking_rules.dart';
+import 'package:exam_corrector/marking/script/checks/mark_checker.dart';
+import 'package:exam_corrector/marking/rubric/evidence_check.dart';
+import 'package:exam_corrector/marking/rubric/rubric.dart';
+import 'package:exam_corrector/marking/rubric/rubric_scorer.dart';
+import 'package:exam_corrector/marking/rubric/strictness.dart';
+import 'package:exam_corrector/marking/rubric/verdict.dart';
+import 'package:exam_corrector/marking/script/marker/key_point_marker.dart';
 import 'package:exam_corrector/marking/script/marker/keyed_mcq_marker.dart';
-import 'package:exam_corrector/marking/script/marker/model_marking_engine.dart';
 import 'package:exam_corrector/marking/script/matching/label_boundary_detector.dart';
 import 'package:exam_corrector/marking/script/matching/paper_question_aligner.dart';
 import 'package:exam_corrector/marking/script/matching/teacher_assignments.dart';
-import 'package:exam_corrector/marking/script/page_reader.dart';
 import 'package:exam_corrector/marking/script/pages.dart';
+import 'package:exam_corrector/marking/script/script_reader.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
 import 'package:exam_corrector/domain/paper_snaps.dart';
 import 'package:exam_corrector/scanning/paper_locator.dart';
@@ -62,26 +60,20 @@ class MarkingPipeline {
     required ModelClient client,
     PageRenderer? renderer,
     DocumentReader documents = const DocumentReader(),
-    ScriptReader Function(MarkingSettings settings)? reader,
+    required ScriptReader Function(MarkingSettings settings) reader,
     QuestionPaperExtractor? questionExtractor,
     AnswerKeyEngine? answerKeys,
     bool writeAnswerKeys = true,
     TeacherKeyReader? teacherKeys,
     MarkingEngine? marker,
+    MarkChecker? checker,
     AnswerBoundaryDetector boundaries = const LabelBoundaryDetector(),
     QuestionAligner aligner = const PaperQuestionAligner(),
-    this.hooks = const <MarkingHook>[],
   })  : _settings = settings,
         _store = store,
         _renderer = renderer ?? PageRenderer(),
         _documents = documents,
-        _reader = reader ??
-            ((MarkingSettings s) => PageReader(
-                  client,
-                  models: s.chain(ModelRole.reader),
-                  uncertainBelow: s.uncertainBelow,
-                  selfHostedModel: selfHostedIn(s.ai.providers),
-                )),
+        _reader = reader,
         _questionExtractor = questionExtractor ??
             CompositeQuestionPaperExtractor(
               parser: const HeuristicQuestionPaperParser(),
@@ -89,7 +81,8 @@ class MarkingPipeline {
             ),
         _answerKeys = writeAnswerKeys ? answerKeys ?? ModelAnswerKeyEngine(client, settings) : null,
         _teacherKeys = teacherKeys ?? CompositeTeacherKeyReader(model: ModelTeacherKeyReader(client, settings)),
-        _marker = marker ?? ModelMarkingEngine(client, settings),
+        _marker = marker ?? KeyPointMarker(client, settings),
+        _checker = checker ?? MarkChecker(client, settings),
         _boundaries = boundaries,
         _aligner = aligner;
 
@@ -100,22 +93,17 @@ class MarkingPipeline {
   final ScriptReader Function(MarkingSettings settings) _reader;
   final QuestionPaperExtractor _questionExtractor;
   final AnswerKeyEngine? _answerKeys;
+
   final TeacherKeyReader _teacherKeys;
   final MarkingEngine _marker;
+
+  /// The second model that checks the marker's marks.
+  final MarkChecker _checker;
   final AnswerBoundaryDetector _boundaries;
   final QuestionAligner _aligner;
   final PaperLocator _locator = const PaperLocator();
 
-  /// Run in order just before marking; see [MarkingHook].
-  final List<MarkingHook> hooks;
-
   StageStore get store => _store;
-
-  /// Images attached per question for the marker, at most.
-  static const int imagesPerQuestion = 6;
-
-  /// The syllabus choice that means "mark without one".
-  static const String noSyllabus = 'none';
 
   /// The version of the matching stage's logic: it is deterministic, so a
   /// saved result is only stale when the code that made it has changed.
@@ -132,54 +120,73 @@ class MarkingPipeline {
     return (await _questions(paper, job, cancel)).paper;
   }
 
+  /// Writes the paper's AI answer key now — once per exam, before any script
+  /// is marked — so the teacher can check it first. The same stage and cache
+  /// marking uses: a key written here is the key every script is marked
+  /// against. Returns the key with the teacher's own key and edits over it.
+  Future<({AnswerKey key, QuestionPaper paper, List<String> warnings})> writeAnswerKey(
+    SelectedDocument questionPaper, {
+    String guidance = '',
+    void Function(String message)? onProgress,
+    CancellationToken? cancel,
+  }) async {
+    final _Reporter job = _Reporter(
+      ProcessingJob(jobId: 'key-${questionPaper.contentHash}', stage: ProcessingStage.extractingQuestions),
+      onProgress == null ? null : (ProcessingJob j) => onProgress(j.message),
+    );
+    final QuestionPaper paper = (await _questions(questionPaper, job, cancel)).paper;
+    final AnswerKey key = await _answerKey(
+      paper,
+      questionPaper.contentHash,
+      guidance: guidance,
+      job: job,
+      cancel: cancel,
+    );
+    return (key: key, paper: paper, warnings: job.current.warnings);
+  }
+
   /// The teacher's answer key matched to [paper]'s questions, saved under
   /// the paper: the same key against the same questions is matched once.
   Future<TeacherKey> alignTeacherKey(
     QuestionPaper paper,
     String paperHash,
     TeacherKeySource source, {
-    MarkingStandard standard = const MarkingStandard(),
     CancellationToken? cancel,
   }) async {
     final String key = 'teacher-key-${StageStore.fingerprint(<Object?>[
           _teacherKeys.fingerprint,
           source.hash,
           paper.toJson(),
-          standard.mcqSections,
+          // Was the college's MCQ sections, always empty: kept so keys
+          // matched before stay matched.
+          const <String>[],
         ])}';
     final TeacherKey? cached = TeacherKey.fromJson(await _store.read(paperHash, key));
     if (cached != null && cached.sourceHash == source.hash) return cached;
-    final TeacherKey matched = await _teacherKeys.read(source, paper, standard: standard, cancel: cancel);
+    final TeacherKey matched = await _teacherKeys.read(source, paper, cancel: cancel);
     await _store.write(paperHash, key, matched.toJson());
     return matched;
   }
 
-  /// Runs every stage for one answer script against one question paper.
+  /// Runs every stage for one answer script against one question paper:
+  /// read, map, mark, check.
   ///
   /// Throws a [PipelineException] when a stage before marking fails, a
   /// [CancelledException] when cancelled. A marking failure does not throw:
   /// the assessment comes back with every answer read, no result, and a
   /// failed job saying why — marking again resumes where it stopped.
   ///
-  /// [prepareOnly] stops before marking, so a class can read the next script
-  /// while the current one is being marked.
-  ///
-  /// [backup] marks with the backup marking models only — while the first
-  /// choice is out of allowance — every mark flagged for the teacher.
+  /// [prepareOnly] stops before marking.
   Future<ExamAssessment> run({
     required SelectedDocument answerSheet,
     required SelectedDocument questionPaper,
     String guidance = '',
     Map<String, String> teacherTranscriptions = const <String, String>{},
     Map<String, String> teacherAssignments = const <String, String>{},
-    List<Syllabus> syllabi = const <Syllabus>[],
-    String? syllabusChoice,
-    MarkingStandard standard = const MarkingStandard(),
-    Moderation moderation = Moderation.none,
+    MarkingStrictness strictness = MarkingStrictness.medium,
     void Function(ProcessingJob job)? onUpdate,
     CancellationToken? cancel,
     bool prepareOnly = false,
-    bool backup = false,
   }) async {
     final MarkingSettings settings = _settings();
     final _Reporter job =
@@ -192,7 +199,6 @@ class MarkingPipeline {
           await _stage(job, ProcessingStage.extractingQuestions, () => _questions(questionPaper, job, cancel));
       job.update(counts: job.counts.copyWith(questions: questions.paper.markable.length));
       job.warn(questions.paper.warnings);
-      final ({Syllabus syllabus, String how})? syllabus = _syllabusFor(questions.paper, syllabi, syllabusChoice, job);
       // Where each question is on the paper, for the snaps the teacher checks
       // answers against. Never stops a run.
       final PaperSnaps? paperSnaps = await _paperSnaps(questionPaper, questions.paper, questions.key, job, cancel);
@@ -201,7 +207,7 @@ class MarkingPipeline {
       final List<ExamPage> pages = await _stage(job, ProcessingStage.rendering, () => _render(answerSheet, job, cancel));
       job.update(counts: job.counts.copyWith(pagesTotal: pages.length, pagesDone: pages.length));
 
-      // 3. Reading, whole pages at a time.
+      // 3. Reading, on the OCR server.
       final ({PageReadout readout, String key}) read =
           await _stage(job, ProcessingStage.readingPages, () => _read(answerSheet, pages, settings, job, cancel));
       job.warn(read.readout.warnings);
@@ -217,7 +223,7 @@ class MarkingPipeline {
       final Map<String, HandwritingEvidence> handwriting =
           _withTeacherReadings(read.readout.handwriting, teacherTranscriptions);
 
-      // 4. Answers matched to questions.
+      // 4. Answers mapped to questions.
       final _Matched matched = await _stage(
         job,
         ProcessingStage.aligningQuestions,
@@ -229,7 +235,6 @@ class MarkingPipeline {
           teacherAssignments,
           '${read.key}:${questions.key}:${StageStore.fingerprint(teacherTranscriptions)}'
               ':${StageStore.fingerprint(teacherAssignments)}',
-          settings,
         ),
       );
       job.warn(matched.alignment.warnings);
@@ -255,19 +260,16 @@ class MarkingPipeline {
         alignment: matched.alignment,
         answers: answers,
         warnings: job.current.warnings,
-        syllabus: syllabus == null ? null : (id: syllabus.syllabus.id, name: syllabus.syllabus.name, how: syllabus.how),
         paperSnaps: paperSnaps,
       );
       if (prepareOnly) return assessment;
 
-      // 6–7. Marked by one model, then checked against the rules.
+      // 6. Marked against the key, then checked by a second model.
       try {
         final CorrectionResult result = await _stage(
           job,
           ProcessingStage.marking,
-          () => _mark(assessment, questionPaper.contentHash, guidance, syllabus?.syllabus, standard, moderation,
-              settings, job, cancel,
-              backup: backup),
+          () => _mark(assessment, questionPaper.contentHash, guidance, strictness, settings, job, cancel),
         );
         job.finish(
           result.needsReviewCount > 0 ? ProcessingStage.reviewRequired : ProcessingStage.completed,
@@ -484,7 +486,6 @@ class MarkingPipeline {
     Map<String, String> teacherTranscriptions,
     Map<String, String> teacherAssignments,
     String upstream,
-    MarkingSettings settings,
   ) async {
     final String key = 'alignment-${StageStore.fingerprint(<Object?>[matchingVersion, upstream])}';
     final JsonMap? cached = await _store.read(document.documentId, key);
@@ -520,7 +521,7 @@ class MarkingPipeline {
       boundaries.document,
       paper,
     );
-    final ExamDocument cropped = await _cropSplits(boundaries.document, boundaries.evidence.handwriting, key, settings);
+    final ExamDocument cropped = boundaries.document;
 
     final Map<String, HandwritingEvidence> split = <String, HandwritingEvidence>{
       for (final MapEntry<String, HandwritingEvidence> e in boundaries.evidence.handwriting.entries)
@@ -534,213 +535,129 @@ class MarkingPipeline {
     return _Matched(document: cropped, handwriting: boundaries.evidence.handwriting, alignment: alignment);
   }
 
-  /// A block split at a question label becomes new regions without crops of
-  /// their own; the ones the marker should see as ink get them here.
-  Future<ExamDocument> _cropSplits(
-    ExamDocument document,
-    Map<String, HandwritingEvidence> handwriting,
-    String key,
-    MarkingSettings settings,
-  ) async {
-    final Directory folder = await _store.folder(document.documentId, 'crops-${StageStore.fingerprint(key)}');
-    final List<ExamPage> pages = <ExamPage>[];
-    for (final ExamPage page in document.pages) {
-      final String? image = page.imagePath;
-      if (image == null || !page.regions.any((PageRegion r) => r.parentRegionId != null && r.cropPath == null)) {
-        pages.add(page);
-        continue;
-      }
-      final PageCropper cropper = PageCropper(image);
-      final List<PageRegion> regions = <PageRegion>[];
-      for (final PageRegion region in page.regions) {
-        final bool wanted = region.parentRegionId != null &&
-            region.cropPath == null &&
-            (region.type.isVisual || (handwriting[region.regionId]?.confidence ?? 1) < settings.uncertainBelow);
-        if (!wanted) {
-          regions.add(region);
-          continue;
-        }
-        final String file =
-            '${folder.path}${Platform.pathSeparator}${region.regionId.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_')}.jpg';
-        final String? crop = await cropper.crop(region.box, file);
-        regions.add(region.copyWith(cropPath: () => crop));
-      }
-      pages.add(page.copyWith(regions: regions));
-    }
-    return document.withPages(pages);
-  }
-
-  /// The syllabus to mark against: the teacher's choice, or else the saved
-  /// one that matches the paper.
-  ({Syllabus syllabus, String how})? _syllabusFor(
-    QuestionPaper paper,
-    List<Syllabus> syllabi,
-    String? choice,
-    _Reporter job,
-  ) {
-    if (syllabi.isEmpty || choice == noSyllabus) return null;
-    if (choice != null) {
-      for (final Syllabus syllabus in syllabi) {
-        if (syllabus.id == choice) return (syllabus: syllabus, how: 'chosen by you');
-      }
-    }
-    final SyllabusMatch? match = const SyllabusMatcher().best(
-      syllabi,
-      title: paper.title,
-      text: <String>[for (final Question question in paper.markable) question.questionText].join('\n'),
-    );
-    if (match == null) {
-      job.warn(<String>[
-        'No saved syllabus matches this question paper, so it was marked without one. '
-            'Choose one on the question paper if it should be used.',
-      ]);
-      return null;
-    }
-    return (syllabus: match.syllabus, how: 'matched by ${match.reason}');
-  }
-
   Future<CorrectionResult> _mark(
     ExamAssessment assessment,
     String paperHash,
     String guidance,
-    Syllabus? syllabus,
-    MarkingStandard standard,
-    Moderation moderation,
+    MarkingStrictness strictness,
     MarkingSettings settings,
     _Reporter job,
-    CancellationToken? cancel, {
-    bool backup = false,
-  }) async {
+    CancellationToken? cancel,
+  ) async {
     final QuestionPaper paper = assessment.questionPaper;
-    final SyllabusIndex? index = syllabus == null ? null : SyllabusIndex(syllabus);
-    SyllabusContext contextOf(Question question) =>
-        index?.contextFor(question.questionText, markScheme: paper.markSchemeFor(question)) ?? SyllabusContext.none;
-    final AnswerKey key = await _answerKey(
-      paper,
-      paperHash,
-      contextOf,
-      guidance: guidance,
-      course: index?.courseHeader ?? '',
-      standard: standard,
-      job: job,
-      cancel: cancel,
-      prepare: !backup,
-    );
-    final bool typed = assessment.answerSheet.source == DocumentSource.textLayer;
+    final AnswerKey key = await _answerKey(paper, paperHash, guidance: guidance, job: job, cancel: cancel);
     final String hash = assessment.answerSheet.documentId;
-    List<MarkingTask> tasks = <MarkingTask>[
+    final List<MarkingTask> tasks = <MarkingTask>[
       for (final Question question in paper.markable)
         MarkingTask(
           question: question,
           section: paper.section(question.sectionId),
           answer: assessment.answers[question.questionId] ?? StudentAnswer.none(question.questionId),
-          images: _imagesFor(assessment, question.questionId, settings),
           markScheme: paper.markSchemeFor(question),
-          paperGuidance: paper.markingGuidance,
           choice: switch (paper.choicesOf(question.questionId)) {
             [final first, ...] => paper.describeChoice(first.choice),
             _ => '',
           },
-          syllabus: contextOf(question).text,
-          syllabusLabel: contextOf(question).label,
-          syllabusFocus: contextOf(question).focus,
-          syllabusCourse: index?.courseHeader ?? '',
-          standard: standard,
           answerKey: paper.markSchemeFor(question).trim().isEmpty ? key.textFor(question.questionId) : '',
           answerKeySource: key.sourceFor(question.questionId) ?? AnswerKeySource.ai,
           keyOption: paper.markSchemeFor(question).trim().isEmpty ? key.optionFor(question.questionId) : null,
-          expectedWords:
-              paper.markSchemeFor(question).trim().isEmpty ? key.expectedWordsFor(question.questionId) : null,
+          strictness: strictness,
         ),
     ];
-    for (final MarkingHook hook in hooks) {
-      tasks = await hook.beforeMarking(tasks, assessment);
-    }
-    final List<String> hookPrints = <String>[for (final MarkingHook hook in hooks) hook.fingerprint];
 
     String keyFor(MarkingTask task) => 'mark-${StageStore.fingerprint(<Object?>[
           _marker.fingerprint,
+          // Medium, the mode before modes, keeps marks made before them.
+          if (task.strictness != MarkingStrictness.medium) task.strictness.name,
           guidance.trim(),
-          typed,
           task.question.toJson(),
           task.markScheme,
-          task.paperGuidance,
           task.choice,
-          task.syllabus,
-          task.syllabusCourse,
           task.answerKey,
           task.answerKeySource.name,
-          // Only what changes the AI's judgement: rounding and penalties are
-          // applied afterwards, to saved marks as well.
-          if (standard.changesJudgement) standard.judgementKey,
           task.section?.toJson(),
           task.answer.toJson(),
-          <String>[for (final MarkingImage image in task.images) image.regionId],
-          hookPrints,
         ])}';
 
-    final List<String> markers = settings.chain(ModelRole.marker);
-    final List<String>? backupModels = backup ? markers.skip(1).toList() : null;
-    if (backup && backupModels!.isEmpty) {
-      throw const CorrectionException('No backup marking model is set, so marking waits for the first choice.');
-    }
+    // An answer identical to one already marked for this paper — in this
+    // script or another — gets the same verdict: the same marks, whoever's
+    // script it is and whenever it is marked.
+    String sameKey(MarkingTask task) => 'same-${StageStore.fingerprint(<Object?>[
+          _marker.fingerprint,
+          MarkChecker.version,
+          task.strictness.name,
+          guidance.trim(),
+          task.question.questionId,
+          KeyPointMarker.rubricFor(task).version,
+          EvidenceCheck.fingerprintText(task.answer.text),
+        ])}';
 
     final Map<String, QuestionResult> results = <String, QuestionResult>{};
     final List<MarkingTask> pending = <MarkingTask>[];
-    // A multiple-choice answer the teacher's key settles without doubt is
-    // marked here: no request, no wait.
-    final KeyedMcqMarker keyed = KeyedMcqMarker(reviewThreshold: settings.reviewThreshold, standard: standard);
+    // A multiple-choice answer the key settles without doubt is marked here:
+    // no request, no wait.
+    final KeyedMcqMarker keyed = KeyedMcqMarker(reviewThreshold: settings.reviewThreshold);
     for (final MarkingTask task in tasks) {
       if (keyed.mark(task) case final QuestionResult direct) {
         results[task.question.questionId] = direct;
         continue;
       }
       final JsonMap? cached = await _store.read(hash, keyFor(task));
-      final QuestionResult? restored = cached == null ? null : QuestionResult.fromJson(cached);
-      // A backup run keeps only backup marks, and a normal run only the first
-      // choice's, so marking again once it is back replaces the backup's.
-      if (restored != null && (restored.model.isEmpty || _isBackup(restored.model, markers) == backup)) {
-        results[task.question.questionId] = restored;
-      } else {
-        pending.add(task);
+      if (cached != null) {
+        if (QuestionResult.fromJson(cached) case final QuestionResult restored) {
+          results[task.question.questionId] = restored;
+          continue;
+        }
       }
+      if (!task.answer.isEmpty) {
+        if (_fromSame(task, await _store.read(paperHash, sameKey(task)), settings) case final QuestionResult same) {
+          results[task.question.questionId] = same;
+          await _store.write(hash, keyFor(task), same.toJson());
+          continue;
+        }
+      }
+      pending.add(task);
     }
     if (pending.isEmpty) job.reused(ProcessingStage.marking);
 
     // One script, one marker: a script resumed after an interruption is
     // finished by the model that began it.
     String? judge = judgeOf(results.values);
-    final int chunk = settings.limitsForChain(backupModels ?? markers).questionsPerRequest;
-    for (int start = 0; start < pending.length; start += chunk) {
+    for (int index = 0; index < pending.length; index++) {
       cancel?.throwIfCancelled();
-      final List<MarkingTask> slice = pending.sublist(start, (start + chunk).clamp(0, pending.length));
-      final List<QuestionResult> marked = (await _marker.mark(
-        slice,
+      final MarkingTask task = pending[index];
+      final QuestionResult marked = (await _marker.mark(
+        <MarkingTask>[task],
         guidance: guidance,
-        typedAnswerSheet: typed,
         judge: judge,
-        models: backupModels,
-        onProgress: (String message, double fraction) =>
-            job.progress(message, (results.length + fraction * slice.length) / tasks.length),
+        onProgress: (String message, double _) => job.progress(message, (results.length + 0.5) / tasks.length),
         cancel: cancel,
       ))
-          .map((QuestionResult r) => flagBackup(r, markers))
-          .toList();
-      for (int i = 0; i < slice.length; i++) {
-        results[slice[i].question.questionId] = marked[i];
-        // An unmarked question is not saved, so the next attempt retries it.
-        if (marked[i].model.isNotEmpty || slice[i].answer.isEmpty) {
-          await _store.write(hash, keyFor(slice[i]), marked[i].toJson());
-        }
+          .single;
+      results[task.question.questionId] = marked;
+      // An unmarked question is not saved, so the next attempt retries it.
+      if (marked.model.isNotEmpty || task.answer.isEmpty) {
+        await _store.write(hash, keyFor(task), marked.toJson());
       }
-      judge ??= judgeOf(marked);
+      if (marked.model.isNotEmpty) judge ??= marked.model;
       job.update(counts: job.counts.copyWith(questionsMarked: results.length));
     }
 
-    // The standard's arithmetic — rounding, the mark step, penalties — on
-    // every mark, fresh or saved.
-    final MarkingRules rules =
-        MarkingRules(standard, defaultReviewThreshold: settings.reviewThreshold, moderation: moderation);
+    await _check(
+      tasks,
+      results,
+      guidance: guidance,
+      judge: judge,
+      settings: settings,
+      save: (MarkingTask task, QuestionResult r) async {
+        await _store.write(hash, keyFor(task), r.toJson());
+        // Checked, so final: what an identical answer elsewhere gets.
+        if (r.verdict != null) await _store.write(paperHash, sameKey(task), r.toJson());
+      },
+      job: job,
+      cancel: cancel,
+    );
+
     // Which options of an OR count is decided from the script: the first
     // answered.
     final Map<String, int> firstSeen = <String, int>{
@@ -752,33 +669,179 @@ class MarkingPipeline {
       paper,
       <QuestionResult>[
         for (final MarkingTask task in tasks)
-          rules.apply(results[task.question.questionId]!.copyWith(syllabusReference: task.syllabusLabel), task),
+          results[task.question.questionId]!.copyWith(
+            spelling: () => _spellingFor(task, results[task.question.questionId]!),
+          ),
       ],
       firstSeen,
     );
     final Set<String> models = <String>{
       for (final QuestionResult q in ordered)
-        if (q.model.isNotEmpty) q.model,
+        if (q.model.isNotEmpty && q.model != KeyedMcqMarker.markedBy) q.model,
     };
-    return CorrectionResult.fromQuestions(
-      ordered,
-      model: models.join(', '),
-      totalRounding: standard.totalRounding,
-      standard: standard.summary,
+    return CorrectionResult.fromQuestions(ordered, model: models.join(', '), strictness: strictness.name);
+  }
+
+  /// The checker: a second model, from another family, judges the same key
+  /// points without seeing the marker's levels, and confirms or rejects the
+  /// marker's points outside the key. Where they differ, the marker looks
+  /// again once with the checker's reasons; if they still differ, the
+  /// marker's levels stand and the teacher is asked to check. The rules then
+  /// work out the marks. A checker that cannot be reached leaves the marks as
+  /// they are, unchecked, and says so.
+  Future<void> _check(
+    List<MarkingTask> tasks,
+    Map<String, QuestionResult> results, {
+    required String guidance,
+    required String? judge,
+    required MarkingSettings settings,
+    required Future<void> Function(MarkingTask task, QuestionResult result) save,
+    required _Reporter job,
+    CancellationToken? cancel,
+  }) async {
+    if (!_checker.isSet) return;
+    final List<CheckItem> unchecked = <CheckItem>[
+      for (final MarkingTask task in tasks)
+        if (results[task.question.questionId] case final QuestionResult result
+            when result.check == null && !task.answer.isEmpty && result.verdict != null)
+          (task: task, result: result),
+    ];
+    if (unchecked.isEmpty) return;
+    Map<String, CheckerView> views = const <String, CheckerView>{};
+    try {
+      views = await _checker.check(
+        unchecked,
+        onProgress: (String message, double fraction) => job.progress(message, fraction),
+        cancel: cancel,
+      );
+    } on CorrectionException catch (error) {
+      job.warn(<String>['The marks were not checked by a second model this time (${error.message}).']);
+      return;
+    }
+    QuestionResult scored(MarkingTask task, Rubric rubric, QuestionVerdict verdict, String model) =>
+        RubricScorer.score(
+          task: task,
+          rubric: rubric,
+          verdict: verdict,
+          model: model,
+          reviewThreshold: settings.reviewThreshold,
+          strictness: task.strictness,
+        );
+    for (final CheckItem item in unchecked) {
+      cancel?.throwIfCancelled();
+      final CheckerView? view = views[item.task.question.questionId];
+      final QuestionVerdict? first = QuestionVerdict.fromJson(item.result.verdict);
+      if (view == null || first == null) continue;
+      final Rubric rubric = KeyPointMarker.rubricFor(item.task);
+      final QuestionVerdict confirmed = MarkChecker.confirmExtras(first, view);
+      final double checkerMarks =
+          scored(item.task, rubric, MarkChecker.asChecker(confirmed, view), view.model).awardedMarks;
+      final Map<String, String> checkerLevels = <String, String>{
+        for (final MapEntry<String, ({PointLevel level, String reason})> e in view.points.entries)
+          e.key: e.value.level.name,
+      };
+      final List<String> disputed = MarkChecker.disputes(rubric, confirmed, view);
+      QuestionResult checked;
+      if (disputed.isEmpty) {
+        checked = scored(item.task, rubric, confirmed, item.result.model).copyWith(
+          check: () => MarkCheck(
+            outcome: CheckOutcome.agreed,
+            checkerMarks: checkerMarks,
+            model: view.model,
+            checkerLevels: checkerLevels,
+          ),
+        );
+      } else {
+        job.progress('Question ${item.task.question.displayNumber}: the checker judged '
+            '${disputed.join(', ')} differently — looking again…', 1);
+        QuestionVerdict again = confirmed;
+        try {
+          final QuestionResult remarked = (await _marker.mark(
+            <MarkingTask>[item.task.recheck(MarkChecker.recheckNote(rubric, disputed, view))],
+            guidance: guidance,
+            judge: judge ?? item.result.model,
+            cancel: cancel,
+          ))
+              .single;
+          // The levels are looked at again; the points outside the key stay
+          // as the checker confirmed them.
+          if (QuestionVerdict.fromJson(remarked.verdict) case final QuestionVerdict looked) {
+            again = looked.copyWith(extras: confirmed.extras);
+          }
+        } on CorrectionException catch (error) {
+          job.warn(<String>['Question ${item.task.question.displayNumber} could not be looked at again (${error.message}).']);
+        }
+        final List<String> still = MarkChecker.disputes(rubric, again, view);
+        final QuestionResult result = scored(item.task, rubric, again, item.result.model);
+        final String why = <String>[
+          for (final String id in still)
+            if ((again.points[id], view.points[id]) case (final PointVerdict m, final ({PointLevel level, String reason}) c))
+              '$id: marker ${m.level.label}, checker ${c.level.label} — ${c.reason}',
+        ].join(' · ');
+        checked = result.copyWith(
+          needsReview: still.isEmpty ? null : true,
+          reviewReasons: still.isEmpty
+              ? null
+              : <String>[
+                  ...result.reviewReasons,
+                  'Check — the marker and the checker still judge ${still.join(', ')} differently. $why',
+                ],
+          check: () => MarkCheck(
+            outcome: still.isEmpty ? CheckOutcome.remarked : CheckOutcome.disagree,
+            checkerMarks: checkerMarks,
+            reason: why,
+            model: view.model,
+            markerFirst: item.result.awardedMarks,
+            disputed: disputed,
+            checkerLevels: checkerLevels,
+          ),
+        );
+      }
+      results[item.task.question.questionId] = checked;
+      await save(item.task, checked);
+    }
+  }
+
+  /// The result an identical answer got, worked out again for [task] — the
+  /// same verdict and check, this script's own place on the page. Null when
+  /// there is none.
+  QuestionResult? _fromSame(MarkingTask task, JsonMap? cached, MarkingSettings settings) {
+    final QuestionResult? same = cached == null ? null : QuestionResult.fromJson(cached);
+    final QuestionVerdict? verdict = QuestionVerdict.fromJson(same?.verdict);
+    if (same == null || verdict == null || same.check == null) return null;
+    final QuestionResult result = RubricScorer.score(
+      task: task,
+      rubric: KeyPointMarker.rubricFor(task),
+      verdict: verdict,
+      model: same.model,
+      reviewThreshold: settings.reviewThreshold,
+      strictness: task.strictness,
+    );
+    final List<String> disputed = <String>[
+      for (final String reason in same.reviewReasons)
+        if (reason.startsWith('Check —')) reason,
+    ];
+    return result.copyWith(
+      needsReview: disputed.isEmpty ? null : true,
+      reviewReasons: <String>[...result.reviewReasons, ...disputed],
+      check: () => same.check,
     );
   }
 
-  static bool _isBackup(String model, List<String> markers) =>
-      model.isNotEmpty && model != KeyedMcqMarker.markedBy && markers.isNotEmpty && model != markers.first;
-
-  /// A mark given by a backup marking model, flagged so the teacher checks
-  /// it.
-  static QuestionResult flagBackup(QuestionResult result, List<String> markers) {
-    if (!_isBackup(result.model, markers)) return result;
-    final String reason = 'Marked by the backup model ${result.model} because ${markers.first} was not '
-        'available — check this mark.';
-    if (result.reviewReasons.contains(reason)) return result;
-    return result.copyWith(needsReview: true, reviewReasons: <String>[...result.reviewReasons, reason]);
+  /// The spelling deduction to suggest for [task]'s answer: from the words
+  /// the reader flagged as possibly misspelt. Suggested only — the teacher
+  /// confirms it.
+  static SpellingSuggestion? _spellingFor(MarkingTask task, QuestionResult result) {
+    if (task.answer.isEmpty || result.model == KeyedMcqMarker.markedBy) return null;
+    final List<String> words = <String>[
+      for (final TextEvidenceItem item in task.answer.textEvidence)
+        if (item.source == ReadingSource.ocrServer && !item.possiblyStruck)
+          for (final UncertainSpan span in item.uncertainSpans)
+            if (span.text.trim().isNotEmpty) span.text.trim(),
+    ];
+    final ({int some, int half, int all})? steps = task.strictness.spellingSteps;
+    if (steps == null) return null;
+    return SpellingSuggestion.suggest(words, result.maximumMarks, half: steps.half, all: steps.all);
   }
 
   /// The model that marked [results]: the most frequent one, should an older
@@ -800,60 +863,34 @@ class MarkingPipeline {
   /// fatal: the paper is marked without one, and the teacher told.
   Future<AnswerKey> _answerKey(
     QuestionPaper paper,
-    String paperHash,
-    SyllabusContext Function(Question question) contextOf, {
+    String paperHash, {
     required String guidance,
-    required String course,
-    required MarkingStandard standard,
     required _Reporter job,
     CancellationToken? cancel,
-    bool prepare = true,
   }) async {
     final TeacherWorkStore work = TeacherWorkStore(_store);
     final Map<String, String> edits = await work.answerKeyEdits(paperHash);
-    final Map<String, TeacherKeyEntry> own = await _teacherKeyFor(paper, paperHash, work, standard, job, cancel);
+    final Map<String, TeacherKeyEntry> own = await _teacherKeyFor(paper, paperHash, work, job, cancel);
     final AnswerKeyEngine? engine = _answerKeys;
-    // The AI prepares a key only for questions nothing else covers: not the
-    // printed scheme, and not the teacher's own key.
-    final List<AnswerKeyTask> tasks = <AnswerKeyTask>[
-      for (final Question question in paper.markable)
-        if (paper.markSchemeFor(question).trim().isEmpty &&
-            (question.maximumMarks ?? 0) > 0 &&
-            !own.containsKey(question.questionId))
-          AnswerKeyTask(
-            question: question,
-            section: paper.section(question.sectionId),
-            syllabus: contextOf(question).text,
-            choice: switch (paper.choicesOf(question.questionId)) {
-              [final first, ...] => paper.describeChoice(first.choice),
-              _ => '',
-            },
-          ),
-    ];
+    final List<AnswerKeyTask> tasks = _keyTasks(paper, own);
     if (engine == null || tasks.isEmpty) return AnswerKey(teacher: own, edits: edits);
 
     final String cacheKey = 'answer-key-${StageStore.fingerprint(<Object?>[
           engine.fingerprint,
           guidance.trim(),
-          course,
-          standard.judgementKey,
-          for (final AnswerKeyTask task in tasks) <Object?>[task.question.toJson(), task.syllabus, task.choice],
+          // Were the syllabus course and the marking standard, both always
+          // empty here: kept so a key written before stays the key.
+          '',
+          '',
+          for (final AnswerKeyTask task in tasks) <Object?>[task.question.toJson(), '', task.choice],
         ])}';
     final JsonMap? cached = await _store.read(paperHash, cacheKey);
     Map<String, AnswerKeyEntry> entries = AnswerKey.entriesFromJson(cached);
-    if (cached == null && !prepare) {
-      job.warn(<String>[
-        'No answer key had been prepared for this paper yet, so the backup model marked without one.',
-      ]);
-      return AnswerKey(teacher: own, edits: edits);
-    }
     if (cached == null) {
       try {
         entries = await engine.prepare(
           tasks,
           guidance: guidance,
-          course: course,
-          standard: standard,
           onProgress: (String message, double fraction) => job.progress(message, 0),
           cancel: cancel,
         );
@@ -875,6 +912,27 @@ class MarkingPipeline {
     return key;
   }
 
+  /// The questions the AI writes a key for: those nothing else covers — not
+  /// the printed scheme, and not the teacher's own key.
+  static List<AnswerKeyTask> _keyTasks(
+    QuestionPaper paper,
+    Map<String, TeacherKeyEntry> own,
+  ) =>
+      <AnswerKeyTask>[
+        for (final Question question in paper.markable)
+          if (paper.markSchemeFor(question).trim().isEmpty &&
+              (question.maximumMarks ?? 0) > 0 &&
+              !own.containsKey(question.questionId))
+            AnswerKeyTask(
+              question: question,
+              section: paper.section(question.sectionId),
+              choice: switch (paper.choicesOf(question.questionId)) {
+                [final first, ...] => paper.describeChoice(first.choice),
+                _ => '',
+              },
+            ),
+      ];
+
   /// The teacher's own key, for the questions it may cover: those the paper
   /// prints no scheme for. A key saved before the paper could be read is
   /// matched now, and saved matched.
@@ -882,7 +940,6 @@ class MarkingPipeline {
     QuestionPaper paper,
     String paperHash,
     TeacherWorkStore work,
-    MarkingStandard standard,
     _Reporter job,
     CancellationToken? cancel,
   ) async {
@@ -900,7 +957,6 @@ class MarkingPipeline {
           paper,
           paperHash,
           TeacherKeySource(fileName: key.fileName, hash: key.sourceHash, text: key.text),
-          standard: standard,
           cancel: cancel,
         );
         await work.saveTeacherKey(paperHash, key.toJson());
@@ -929,33 +985,6 @@ class MarkingPipeline {
       if (first == null || at < first) first = at;
     }
     return first;
-  }
-
-  /// What the marker sees besides text: every drawing, and the writing that
-  /// could not be read with confidence.
-  List<MarkingImage> _imagesFor(ExamAssessment assessment, String questionId, MarkingSettings settings) {
-    final StudentAnswer? answer = assessment.answers[questionId];
-    if (answer == null || answer.isEmpty) return const <MarkingImage>[];
-    final List<MarkingImage> images = <MarkingImage>[];
-
-    void add(String regionId, String reason) {
-      if (images.length >= imagesPerQuestion) return;
-      final String? crop = assessment.region(regionId)?.cropPath;
-      if (crop == null || images.any((MarkingImage i) => i.regionId == regionId)) return;
-      images.add(MarkingImage(regionId: regionId, path: crop, reason: reason));
-    }
-
-    for (final String id in answer.visualRegionIds) {
-      add(id, assessment.region(id)?.type.displayName.toLowerCase() ?? 'visual');
-    }
-    for (final TextEvidenceItem item in answer.textEvidence) {
-      if (item.source == ReadingSource.textLayer || item.source == ReadingSource.teacher) continue;
-      if (item.type == RegionType.printedText) continue;
-      if (item.illegible || item.confidence < settings.uncertainBelow || item.possiblyStruck) {
-        add(item.regionId, item.possiblyStruck ? 'may be crossed out' : 'uncertain reading');
-      }
-    }
-    return images;
   }
 
   ProcessingCounts _countRegions(ProcessingCounts counts, ExamDocument document) {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 
+import 'package:exam_corrector/ai/model_roles.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
@@ -25,6 +26,19 @@ mixin AnswerKeyFeature on Workspace {
 
   TeacherKey? get teacherKey => ownKey;
   bool get isReadingKey => _readingKey;
+
+  /// The AI is writing the paper's answer key in the background.
+  bool get isWritingAiKey => _writingAiKey;
+  bool _writingAiKey = false;
+
+  /// Why the last attempt to write the AI key failed; null when it did not.
+  String? aiKeyProblem;
+
+  /// The model that writes the key, for the teacher to see.
+  String get keyWriter {
+    final List<String> chain = aiSettings.roles.chain(ModelRole.prep);
+    return chain.isEmpty ? 'the AI' : modelLabel(chain.first);
+  }
 
   /// The paper's questions as read: from a marked script, or read ahead.
   QuestionPaper? get keyPaper => markedPaper ?? preparedPaper;
@@ -111,29 +125,20 @@ mixin AnswerKeyFeature on Workspace {
     notifyListeners();
   }
 
-  /// Marked scripts are now marked against an out-of-date key: flag them.
-  /// During a run they are queued again, so it re-marks them before it ends.
+  /// A marked script is now marked against an out-of-date key: flag it.
   int flagRemark() {
     int scripts = 0;
     for (final MarkedScript script in scriptList) {
       if (script.result == null) continue;
       script.correctionsPending = true;
-      runAttempted?.remove(script);
       scripts++;
     }
     return scripts;
   }
 
-  /// What happens to [scripts] marked against a key that just changed: in
-  /// the background they are re-marked by themselves; otherwise the teacher
-  /// re-marks them.
-  String afterKeyChange(int scripts) {
-    if (scripts == 0) return '';
-    final String n = '$scripts script${scripts == 1 ? '' : 's'}';
-    if (!appConfig.backgroundProcessing) return 'Re-mark to apply it to $n.';
-    if (isProcessing) return 'This run re-marks $n against it.';
-    return startInBackground() ? 'Re-marking $n in the background.' : 'Re-mark to apply it to $n.';
-  }
+  /// What the teacher does about a script marked against a key that just
+  /// changed.
+  String afterKeyChange(int scripts) => scripts == 0 ? '' : 'Press Scan & mark to mark it again against the new key.';
 
 
   /// Who wrote the AI's part of the key and whether the teacher has checked
@@ -172,6 +177,41 @@ mixin AnswerKeyFeature on Workspace {
       ownKey = null;
     }
     if (ownKey != null) await _readPaperAhead(paper);
+    // The AI key is written now, once per exam, in the background — the
+    // teacher checks it while the script is scanned.
+    unawaited(writeAiKey());
+  }
+
+  /// Writes the AI's answer key for the chosen paper — or takes the one
+  /// already written — so the teacher can check it before marking. Never
+  /// raises: a failure is shown on the key's section, with a retry.
+  Future<void> writeAiKey() async {
+    final SelectedDocument? paper = chosenPaper;
+    if (paper == null || _writingAiKey) return;
+    _writingAiKey = true;
+    aiKeyProblem = null;
+    notifyListeners();
+    try {
+      final ({AnswerKey key, QuestionPaper paper, List<String> warnings}) written = await pipelineOf().writeAnswerKey(
+        paper,
+        guidance: chosenGuidance.trimmed,
+      );
+      if (!identical(paper, chosenPaper)) return;
+      preparedPaper ??= written.paper;
+      final List<String> failed = <String>[
+        for (final String w in written.warnings)
+          if (w.contains('answer key could not be prepared')) w,
+      ];
+      if (failed.isNotEmpty) aiKeyProblem = failed.first;
+    } on AppException catch (error) {
+      aiKeyProblem = error.message;
+    } on Object catch (error) {
+      aiKeyProblem = 'The answer key could not be written: $error';
+    } finally {
+      _writingAiKey = false;
+      notifyListeners();
+    }
+    await refreshAiKey();
   }
 
   /// Reads the paper's questions now, for the key; a paper that cannot be
@@ -202,7 +242,7 @@ mixin AnswerKeyFeature on Workspace {
       final QuestionPaper? questions = await _readPaperAhead(paper);
       final TeacherKey key = questions == null
           ? source.unmatched
-          : await pipelineOf().alignTeacherKey(questions, paper.contentHash, source, standard: paperStandard);
+          : await pipelineOf().alignTeacherKey(questions, paper.contentHash, source);
       await TeacherWorkStore(pipelineOf().store).saveTeacherKey(paper.contentHash, key.toJson());
       final bool changed = ownKey?.sourceHash != key.sourceHash;
       ownKey = key;

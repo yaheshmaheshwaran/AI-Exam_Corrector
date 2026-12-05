@@ -18,7 +18,7 @@ enum ScriptStatus {
   final String label;
 }
 
-/// One student's script within a class set, and everything decided about it.
+/// The student's script, and everything decided about it.
 ///
 /// Each script keeps its own understanding, its own teacher reviews and its
 /// own transcription corrections; the question paper and the guidance are

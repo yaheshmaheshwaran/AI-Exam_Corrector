@@ -85,6 +85,16 @@ class Question {
 
   bool get isLeaf => subQuestions.isEmpty;
 
+  /// A multiple-choice question: printed with at least three lettered
+  /// options.
+  bool get isMultipleChoice =>
+      RegExp(r'(?:^|\s|\()([a-dA-D])[).]\s')
+          .allMatches(questionText)
+          .map((RegExpMatch m) => m.group(1)!.toLowerCase())
+          .toSet()
+          .length >=
+      3;
+
   /// The markable units under this question: itself if it has no parts,
   /// otherwise its deepest parts.
   List<Question> get leaves => isLeaf

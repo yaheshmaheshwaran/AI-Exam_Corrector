@@ -14,7 +14,6 @@ import 'package:exam_corrector/services/settings_store.dart';
 class AppConfig {
   const AppConfig({
     this.reviewThreshold = AppConstants.defaultReviewThreshold,
-    this.backgroundProcessing = false,
     this.developerMode = false,
     this.cacheEnabled = true,
     this.warnings = const <String>[],
@@ -22,10 +21,6 @@ class AppConfig {
 
   /// A mark the AI is less sure of than this goes to the teacher for review.
   final double reviewThreshold;
-
-  /// Marking starts by itself once the scripts and the question paper are
-  /// in, and the class table stays usable while it runs.
-  final bool backgroundProcessing;
 
   /// Adds the page inspector, for looking at what the reader found.
   final bool developerMode;
@@ -38,19 +33,16 @@ class AppConfig {
   final List<String> warnings;
 
   static const String reviewThresholdName = 'EXAM_CORRECTOR_REVIEW_THRESHOLD';
-  static const String backgroundName = 'EXAM_CORRECTOR_BACKGROUND';
   static const String developerModeName = 'EXAM_CORRECTOR_DEBUG';
   static const String cacheName = 'EXAM_CORRECTOR_CACHE';
 
   AppConfig copyWith({
     double? reviewThreshold,
-    bool? backgroundProcessing,
     bool? developerMode,
     bool? cacheEnabled,
   }) =>
       AppConfig(
         reviewThreshold: reviewThreshold ?? this.reviewThreshold,
-        backgroundProcessing: backgroundProcessing ?? this.backgroundProcessing,
         developerMode: developerMode ?? this.developerMode,
         cacheEnabled: cacheEnabled ?? this.cacheEnabled,
         warnings: warnings,
@@ -97,7 +89,6 @@ class AppConfig {
 
     return AppConfig(
       reviewThreshold: threshold,
-      backgroundProcessing: flag(backgroundName, orElse: false),
       developerMode: flag(developerModeName, orElse: false),
       cacheEnabled: flag(cacheName, orElse: true),
       warnings: warnings,

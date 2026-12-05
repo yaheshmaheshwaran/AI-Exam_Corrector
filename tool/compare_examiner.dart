@@ -1,27 +1,26 @@
-// Compares the marks a model gave (from tool/mark_one_script.dart) with an
-// examiner's, question by question.
+// Compares Marklume's marks with an examiner's, question by question.
 //
-//   dart run tool/compare_examiner.dart --examiner <csv> <marks folder> [<marks folder> …]
+//   dart run tool/compare_examiner.dart [--examiner <csv>] <marks.json> [<marks.json> …]
 //
-//   --examiner <csv>   the examiner's marks, columns script,question,marks
-//                      (default ~/Documents/marklume-private/scriptA-examiner-marks.csv)
+//   <marks.json>      written by `tool/mark_check.dart` (OUT=…); give two runs to
+//                     see whether marking repeats itself exactly
+//   --examiner <csv>  the examiner's marks, one line per question: `question,marks`
+//                     (`11,1.5` · `21b,11` · `Q22(a),9`); default
+//                     ~/Documents/marklume-private/scriptA-examiner-marks.csv
 //
-// Each marks folder is the --out folder of a marking run; give several to
-// compare models, or two runs of one model to see how consistent it is.
+// The examiner's marks are a hidden reference: this reads them only after
+// marking has finished, and nothing here is ever sent to a model or read by
+// the app.
 //
-// The examiner's marks are a hidden reference: this tool only reads them
-// after marking has finished, and nothing it reads is ever sent to a model.
-//
-// A question counts as agreeing when the model is within the band teachers
-// themselves differ by: 1 mark on a question worth up to 2, otherwise 15% of
-// the question's maximum.
+// A question agrees when Marklume is within the band teachers themselves
+// differ by: 1 mark on a question worth up to 2, otherwise 15% of it (at
+// least 1).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-Future<void> main(List<String> args) async {
-  String examinerPath =
-      '${Platform.environment['HOME']}/Documents/marklume-private/scriptA-examiner-marks.csv';
+void main(List<String> args) {
+  String examinerPath = '${Platform.environment['HOME']}/Documents/marklume-private/scriptA-examiner-marks.csv';
   final List<String> runs = <String>[];
   for (int i = 0; i < args.length; i++) {
     if (args[i] == '--examiner' && i + 1 < args.length) {
@@ -31,116 +30,100 @@ Future<void> main(List<String> args) async {
     }
   }
   if (runs.isEmpty) {
-    stderr.writeln('Give at least one marks folder (the --out folder of mark_one_script).');
-    exitCode = 64;
+    stderr.writeln('Give at least one marks.json from tool/mark_check.dart.');
+    exitCode = 2;
     return;
   }
-  final Map<String, double> examiner = _examiner(File(examinerPath));
-  if (examiner.isEmpty) {
-    stderr.writeln('No examiner marks in $examinerPath.');
-    exitCode = 66;
+  final File examinerFile = File(examinerPath);
+  if (!examinerFile.existsSync()) {
+    stderr.writeln('No examiner marks at $examinerPath.');
+    exitCode = 2;
     return;
   }
+  final Map<String, double> examiner = <String, double>{
+    for (final String line in examinerFile.readAsLinesSync())
+      if (line.split(',') case [final String q, final String m, ...] when double.tryParse(m.trim()) != null)
+        _label(q): double.parse(m.trim()),
+  };
 
-  final List<_Run> loaded = <_Run>[for (final String folder in runs) _Run.load(folder)];
-  final List<String> questions = examiner.keys.toList();
-  final StringBuffer table = StringBuffer();
-  table.write('${'Question'.padRight(9)}${'Max'.padLeft(5)}${'Examiner'.padLeft(10)}');
-  for (final _Run run in loaded) {
-    table.write(run.name.padLeft(26));
-  }
-  table.writeln();
+  final List<Map<String, ({double marks, double maximum, bool counted})>> marked = <Map<String, ({double marks, double maximum, bool counted})>>[
+    for (final String run in runs) _read(run),
+  ];
 
-  for (final String question in questions) {
-    final double expected = examiner[question]!;
-    double? maximum;
-    final List<String> cells = <String>[];
-    for (final _Run run in loaded) {
-      final ({double awarded, double maximum, bool counted})? mark = run.marks[question];
-      maximum ??= mark?.maximum;
-      if (mark == null) {
-        cells.add('—'.padLeft(26));
-        continue;
-      }
-      final double gap = mark.awarded - expected;
-      final bool agrees = gap.abs() <= _band(mark.maximum);
-      run.record(gap, agrees: agrees);
-      cells.add('${_n(mark.awarded)} (${gap >= 0 ? '+' : ''}${_n(gap)})${agrees ? '' : ' ✗'}'.padLeft(26));
+  for (int r = 0; r < runs.length; r++) {
+    final Map<String, ({double marks, double maximum, bool counted})> marks = marked[r];
+    stdout.writeln('\n== ${runs[r]}');
+    stdout.writeln('${'Q'.padRight(6)}${'max'.padLeft(5)}${'ours'.padLeft(7)}${'exam'.padLeft(7)}${'diff'.padLeft(7)}');
+    final List<double> errors = <double>[];
+    int within = 0;
+    int exact = 0;
+    double ours = 0;
+    double theirs = 0;
+    final Map<String, List<double>> sections = <String, List<double>>{};
+    for (final MapEntry<String, ({double marks, double maximum, bool counted})> e in marks.entries) {
+      if (!e.value.counted) continue;
+      final double? ex = examiner[e.key];
+      if (ex == null) continue;
+      final double diff = e.value.marks - ex;
+      final bool agrees = diff.abs() <= _band(e.value.maximum) + 1e-9;
+      errors.add(diff.abs());
+      if (agrees) within++;
+      if (diff.abs() < 1e-9) exact++;
+      ours += e.value.marks;
+      theirs += ex;
+      final String section = _section(e.key, e.value.maximum);
+      final List<double> s = sections.putIfAbsent(section, () => <double>[0, 0]);
+      s[0] += e.value.marks;
+      s[1] += ex;
+      stdout.writeln('${e.key.padRight(6)}${_f(e.value.maximum).padLeft(5)}${_f(e.value.marks).padLeft(7)}'
+          '${_f(ex).padLeft(7)}${(diff >= 0 ? '+${_f(diff)}' : _f(diff)).padLeft(7)}${agrees ? '' : '   ✗'}');
     }
-    table.write('${question.padRight(9)}${(maximum == null ? '?' : _n(maximum)).padLeft(5)}${_n(expected).padLeft(10)}');
-    cells.forEach(table.write);
-    table.writeln();
+    if (errors.isEmpty) {
+      stdout.writeln('No question matched the examiner file.');
+      continue;
+    }
+    final double mae = errors.reduce((double a, double b) => a + b) / errors.length;
+    stdout.writeln('');
+    for (final MapEntry<String, List<double>> s in sections.entries) {
+      stdout.writeln('${s.key.padRight(28)} ours ${_f(s.value[0])}  examiner ${_f(s.value[1])}');
+    }
+    stdout.writeln('Total                        ours ${_f(ours)}  examiner ${_f(theirs)}  (${ours >= theirs ? '+' : ''}${_f(ours - theirs)})');
+    stdout.writeln('Within the teacher band: $within of ${errors.length} '
+        '(${(within / errors.length * 100).round()}%) · exact $exact · mean error ${mae.toStringAsFixed(2)}');
   }
 
-  final double examinerTotal = examiner.values.fold<double>(0, (double s, double v) => s + v);
-  table.write('\n${'Total'.padRight(14)}${_n(examinerTotal).padLeft(10)}');
-  for (final _Run run in loaded) {
-    final double total = run.total ?? 0;
-    table.write('${_n(total)} (${total - examinerTotal >= 0 ? '+' : ''}${_n(total - examinerTotal)})'.padLeft(26));
+  if (marked.length > 1) {
+    final Set<String> differ = <String>{
+      for (final String q in marked.first.keys)
+        for (final Map<String, ({double marks, double maximum, bool counted})> other in marked.skip(1))
+          if ((other[q]?.marks ?? -1) != marked.first[q]!.marks) q,
+    };
+    stdout.writeln('\nBetween runs: ${differ.isEmpty ? 'every mark the same' : 'different on ${differ.join(', ')}'}');
   }
-  stdout.writeln(table);
-
-  stdout.writeln('${'Agreeing questions'.padRight(24)}${loaded.map((_Run r) => '${r.agreeing}/${r.compared}'.padLeft(26)).join()}');
-  stdout.writeln('${'Mean difference (marks)'.padRight(24)}${loaded.map((_Run r) => r.meanAbsolute.toStringAsFixed(2).padLeft(26)).join()}');
-  stdout.writeln('${'Average lean'.padRight(24)}${loaded.map((_Run r) => '${r.lean >= 0 ? '+' : ''}${r.lean.toStringAsFixed(2)}'.padLeft(26)).join()}');
-  stdout.writeln('\nA question agrees when within 1 mark (questions worth up to 2) or 15% of its maximum.\n'
-      'Average lean: positive means more generous than the examiner, negative stricter.');
 }
 
-/// How far a model may be from the examiner and still agree with them.
+Map<String, ({double marks, double maximum, bool counted})> _read(String path) {
+  final Map<String, Object?> json = jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
+  return <String, ({double marks, double maximum, bool counted})>{
+    for (final Object? q in json['questions']! as List<Object?>)
+      if (q case final Map<String, Object?> m)
+        _label('${m['question']}'): (
+          marks: (m['marks']! as num).toDouble(),
+          maximum: (m['maximum']! as num).toDouble(),
+          counted: m['counted'] != false,
+        ),
+  };
+}
+
+/// `Q21(b)`, `21 b`, `21b` → `21b`.
+String _label(String text) => text.toLowerCase().replaceAll(RegExp(r'^q(?:uestion)?\.?\s*'), '').replaceAll(RegExp(r'[^0-9a-z]'), '');
+
+String _section(String label, double maximum) => maximum <= 1
+    ? 'Section A (MCQ)'
+    : maximum <= 2
+        ? 'Section B (2 marks)'
+        : 'Section C (long)';
+
 double _band(double maximum) => maximum <= 2 ? 1 : math.max(1, 0.15 * maximum);
 
-/// The examiner's marks by question label, normalised.
-Map<String, double> _examiner(File file) {
-  if (!file.existsSync()) return const <String, double>{};
-  final Map<String, double> marks = <String, double>{};
-  for (final String line in file.readAsLinesSync().skip(1)) {
-    final List<String> cells = line.split(',');
-    if (cells.length < 3) continue;
-    final double? mark = double.tryParse(cells[2].trim());
-    if (mark != null) marks[_label(cells[1])] = mark;
-  }
-  return marks;
-}
-
-/// "21(b)", "21 b", "Q21b" and "21b" are the same question.
-String _label(String raw) => raw.toLowerCase().replaceAll(RegExp(r'^q\.?\s*'), '').replaceAll(RegExp('[^a-z0-9]'), '');
-
-String _n(double value) => value == value.roundToDouble() ? value.toInt().toString() : value.toStringAsFixed(1);
-
-class _Run {
-  _Run(this.name, this.marks, this.total);
-
-  factory _Run.load(String folder) {
-    final Map<String, Object?> json =
-        jsonDecode(File('$folder/marks.json').readAsStringSync()) as Map<String, Object?>;
-    final Map<String, ({double awarded, double maximum, bool counted})> marks =
-        <String, ({double awarded, double maximum, bool counted})>{};
-    for (final Object? item in json['questions'] as List<Object?>) {
-      final Map<String, Object?> q = item as Map<String, Object?>;
-      marks[_label(q['question'] as String)] = (
-        awarded: (q['awarded'] as num).toDouble(),
-        maximum: (q['maximum'] as num).toDouble(),
-        counted: q['counted'] as bool? ?? true,
-      );
-    }
-    final String name = folder.split(Platform.pathSeparator).where((String p) => p.isNotEmpty).last;
-    return _Run(name.length > 24 ? name.substring(name.length - 24) : name, marks, (json['total'] as num?)?.toDouble());
-  }
-
-  final String name;
-  final Map<String, ({double awarded, double maximum, bool counted})> marks;
-  final double? total;
-  final List<double> _gaps = <double>[];
-  int agreeing = 0;
-
-  void record(double gap, {required bool agrees}) {
-    _gaps.add(gap);
-    if (agrees) agreeing++;
-  }
-
-  int get compared => _gaps.length;
-  double get meanAbsolute =>
-      _gaps.isEmpty ? 0 : _gaps.fold<double>(0, (double s, double g) => s + g.abs()) / _gaps.length;
-  double get lean => _gaps.isEmpty ? 0 : _gaps.fold<double>(0, (double s, double g) => s + g) / _gaps.length;
-}
+String _f(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(v * 2 == (v * 2).roundToDouble() ? 1 : 2);

@@ -5,7 +5,6 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/models/correction_request.dart';
 import 'package:exam_corrector/models/published_result.dart';
 import 'package:exam_corrector/models/student_status.dart';
@@ -298,8 +297,10 @@ class SqliteResultsRepository implements ResultsRepository {
         result.total,
         result.maximum,
         result.percentage,
-        result.totalRounding.name,
-        result.standard,
+        // Columns of the marking standard and rounding, removed with them in
+        // December 2026; kept empty so the database needs no migration.
+        'none',
+        '',
         _now(),
       ];
       int id;
@@ -347,7 +348,7 @@ class SqliteResultsRepository implements ResultsRepository {
             id, i, q.questionId, q.number, q.section, q.marks, q.maximum, q.aiMarks, q.explanation,
             q.comment, q.counted ? 1 : 0, q.questionText, q.answerText,
             jsonEncode(<JsonMap>[for (final AnswerBox b in q.answerBoxes) b.toJson()]),
-            q.badge.name, q.bonus,
+            'none', 0,
           ],
         );
       }
@@ -395,8 +396,6 @@ class SqliteResultsRepository implements ResultsRepository {
               if (readMap(box) case final JsonMap json)
                 if (AnswerBox.fromJson(json) case final AnswerBox parsed) parsed,
           ],
-          badge: readEnum(SyllabusBadge.values, q['badge'], SyllabusBadge.none),
-          bonus: (q['bonus'] as num).toDouble(),
         ),
     ];
     return PublishedResult(
@@ -412,8 +411,6 @@ class SqliteResultsRepository implements ResultsRepository {
       total: (row['total'] as num).toDouble(),
       maximum: (row['maximum'] as num).toDouble(),
       percentage: (row['percentage'] as num).toDouble(),
-      totalRounding: readEnum(TotalRounding.values, row['total_rounding'], TotalRounding.none),
-      standard: row['standard'] as String,
       publishedAt: DateTime.parse(row['published_at'] as String).toLocal(),
       firstSeenAt: _date(row['first_seen_at']),
       lastSeenAt: _date(row['last_seen_at']),
@@ -674,8 +671,7 @@ class SqliteResultsRepository implements ResultsRepository {
       'SELECT r.*, '
       "(SELECT COUNT(*) FROM correction_requests c WHERE c.result_id = r.id AND c.status = 'open') AS open_requests, "
       "(SELECT COUNT(*) FROM correction_requests c WHERE c.result_id = r.id AND c.status = 'accepted') AS accepted_requests, "
-      "(SELECT COUNT(*) FROM correction_requests c WHERE c.result_id = r.id AND c.status = 'declined') AS declined_requests, "
-      "(SELECT COUNT(*) FROM result_questions q WHERE q.result_id = r.id AND q.counted = 1 AND q.badge != 'none') AS badges "
+      "(SELECT COUNT(*) FROM correction_requests c WHERE c.result_id = r.id AND c.status = 'declined') AS declined_requests "
       'FROM results r ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')} '}'
       'ORDER BY r.subject_code, r.exam, r.roll_no',
       values,
@@ -699,7 +695,6 @@ class SqliteResultsRepository implements ResultsRepository {
           openRequests: row['open_requests'] as int,
           acceptedRequests: row['accepted_requests'] as int,
           declinedRequests: row['declined_requests'] as int,
-          badges: row['badges'] as int,
         ),
     ];
   }
@@ -773,7 +768,6 @@ class SqliteResultsRepository implements ResultsRepository {
           total: old.total,
           maximum: old.maximum,
           percentage: old.percentage,
-          standard: old.standard,
           sections: old.sections,
           questions: old.questions,
         ));

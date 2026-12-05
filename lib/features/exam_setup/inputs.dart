@@ -1,102 +1,41 @@
-import 'dart:async';
 import 'dart:io';
-
 
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/processing_job.dart';
 import 'package:exam_corrector/domain/teacher_review.dart';
 import 'package:exam_corrector/models/marking_guidance.dart';
-import 'package:exam_corrector/services/review/marking_standard_store.dart';
 import 'package:exam_corrector/services/review/teacher_work_store.dart';
 import 'package:exam_corrector/state/marked_script.dart';
 import 'package:exam_corrector/features/workspace.dart';
 
-/// Choosing the student scripts and the question paper, moving between
-/// scripts, the teacher's guidance, and the work saved for each script.
+/// Choosing the student's script and the question paper, the teacher's
+/// guidance, and the work saved for the script.
 mixin InputsFeature on Workspace {
-  // --------------------------------------------------------------------------
-  // Inputs
-  // --------------------------------------------------------------------------
-
-  /// Chooses the student scripts to mark — one, or a whole class at once —
-  /// replacing any chosen before.
+  /// Chooses the student's answer script, replacing any chosen before.
   Future<void> chooseAnswerSheet() async {
     if (isBusy) return;
-    final List<String> paths = await picker.pickDocuments();
-    if (paths.isEmpty) return;
-    await _addScripts(paths, replace: true);
-  }
-
-  /// Adds more scripts to the class set — also while a background run is
-  /// going, when they join its queue.
-  Future<void> addAnswerSheets() async {
-    if (choosing || (isProcessing && !backgroundRun)) return;
-    final List<String> paths = await picker.pickDocuments();
-    if (paths.isEmpty) return;
-    await _addScripts(paths, replace: false);
-  }
-
-  Future<void> _addScripts(List<String> paths, {required bool replace}) async {
+    final String? path = await picker.pickDocument();
+    if (path == null) return;
     choosing = true;
-    setStatus(paths.length == 1
-        ? 'Checking the answer sheet…'
-        : 'Checking ${paths.length} answer sheets…');
-
-    final List<MarkedScript> added = <MarkedScript>[];
-    final List<String> failures = <String>[];
-    for (final String path in paths) {
-      try {
-        final SelectedDocument document =
-            await documentInspector.inspect(path, DocumentRole.answerSheet);
-        final bool duplicate = <MarkedScript>[
-          if (!replace) ...scriptList,
-          ...added,
-        ].any((MarkedScript s) => s.document.contentHash == document.contentHash);
-        if (!duplicate) added.add(MarkedScript(document));
-      } on AppException catch (error) {
-        failures.add(paths.length == 1
-            ? error.message
-            : '${path.split(RegExp(r'[/\\]')).last}: ${error.message}');
-      }
-    }
-
+    setStatus('Checking the answer sheet…');
     try {
-      if (replace && (added.isNotEmpty || paths.length == 1)) {
-        scriptList
-          ..clear()
-          ..addAll(added);
-        shownIndex = 0;
-        currentJob = null;
-      } else {
-        scriptList.addAll(added);
-      }
-      classShown = scriptList.length > 1;
-      for (final MarkedScript script in added) {
-        await loadSavedWork(script);
-      }
-
-      if (failures.isNotEmpty) {
-        fail(
-          paths.length == 1
-              ? 'The answer sheet could not be read.'
-              : '${failures.length} of ${paths.length} answer sheets could not be read.',
-          failures.join('\n'),
-        );
-      } else if (isProcessing) {
-        setStatus('${added.length} answer sheet${added.length == 1 ? '' : 's'} added to the queue.');
-      } else if (scriptList.length == 1) {
-        setStatus('Answer sheet ready: ${describe(scriptList.single.document)}.');
-      } else {
-        setStatus('${scriptList.length} answer sheets ready to mark as a class.');
-      }
-      if (scriptList.length == 1 && !isProcessing) await loadResumable();
+      final SelectedDocument document = await documentInspector.inspect(path, DocumentRole.answerSheet);
+      final MarkedScript script = MarkedScript(document);
+      scriptList
+        ..clear()
+        ..add(script);
+      shownIndex = 0;
+      currentJob = null;
+      await loadSavedWork(script);
+      setStatus('Answer sheet ready: ${describe(document)}.');
+      await loadResumable();
+    } on AppException catch (error) {
+      fail('The answer sheet could not be read.', error.message);
     } finally {
       choosing = false;
       notifyListeners();
     }
-    startInBackground();
   }
 
   Future<void> chooseQuestionPaper() async {
@@ -116,21 +55,12 @@ mixin InputsFeature on Workspace {
       }
       currentJob = null;
       setStatus('Question paper ready: ${describe(chosenPaper!)}.');
-      await prepareSyllabus(chosenPaper!);
-      final MarkingStandardStore? standards = standardsStore;
-      if (standards != null) {
-        try {
-          paperStandard = await standards.forPaper(chosenPaper!.contentHash);
-        } on IOException {
-          paperStandard = const MarkingStandard();
-        }
-      }
-      await loadModeration();
       for (final MarkedScript script in scriptList) {
         await loadSavedWork(script);
       }
       await loadResumable();
       await loadTeacherKey();
+      await loadStrictness();
       await refreshAiKey();
     } on AppException catch (error) {
       chosenPaper = null;
@@ -139,32 +69,6 @@ mixin InputsFeature on Workspace {
       choosing = false;
       notifyListeners();
     }
-    startInBackground();
-  }
-
-
-
-  /// Opens one student's results.
-  void openScript(int index) {
-    if (index < 0 || index >= scriptList.length) return;
-    shownIndex = index;
-    classShown = false;
-    notifyListeners();
-  }
-
-  /// Back to the class table.
-  void showClass() {
-    if (!isClass) return;
-    classShown = true;
-    notifyListeners();
-  }
-
-  void removeScript(int index) {
-    if (isBusy || index < 0 || index >= scriptList.length) return;
-    scriptList.removeAt(index);
-    shownIndex = shownIndex.clamp(0, scriptList.isEmpty ? 0 : scriptList.length - 1);
-    if (scriptList.length <= 1) classShown = false;
-    notifyListeners();
   }
 
   /// Picks up the teacher's earlier work on a script: its corrections and,
@@ -191,15 +95,15 @@ mixin InputsFeature on Workspace {
   Future<void> loadResumable() async {
     resumable = null;
     final SelectedDocument? paper = chosenPaper;
-    if (scriptList.length != 1 || paper == null) return;
+    if (scriptList.isEmpty || paper == null) return;
     try {
-      final ProcessingJob? last = await pipelineOf().lastJob(scriptList.single.document, paper);
+      final ProcessingJob? last = await pipelineOf().lastJob(scriptList.first.document, paper);
       if (last != null &&
           (last.stage == ProcessingStage.failed ||
               last.stage == ProcessingStage.cancelled)) {
         resumable = last;
         setStatus(
-          'An unfinished run of these papers was found — marking will resume '
+          'An unfinished run of these papers was found — Scan & mark will resume '
           'from ${(last.failedStage ?? ProcessingStage.rendering).label.toLowerCase()}.',
         );
       }

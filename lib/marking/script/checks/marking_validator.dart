@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:exam_corrector/core/utils/marks_format.dart';
 import 'package:exam_corrector/domain/evidence.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/student_answer.dart';
 import 'package:exam_corrector/models/question_result.dart';
 import 'package:exam_corrector/marking/contracts.dart';
@@ -236,8 +235,6 @@ class MarkingValidator {
       markingPointsSource: _source(_pointsSource(raw['marking_points_source'], points), task),
       model: model,
       keyMatch: keyMatch,
-      qualityBand: QualityBand.fromWire(raw['quality_band']),
-      bandReason: readRawString(raw['band_reason'])?.trim() ?? '',
     );
   }
 

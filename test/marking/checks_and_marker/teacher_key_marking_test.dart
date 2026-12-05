@@ -8,13 +8,10 @@ import 'package:exam_corrector/models/question_result.dart';
 import 'package:exam_corrector/marking/contracts.dart';
 import 'package:exam_corrector/marking/exam/answer_key.dart';
 import 'package:exam_corrector/marking/script/marker/keyed_mcq_marker.dart';
-import 'package:exam_corrector/marking/script/marker/marking_prompt.dart';
-import 'package:exam_corrector/marking/script/checks/marking_validator.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key_reader.dart';
 
 import '../marking_fakes.dart';
-import 'marking_test.dart' show answerWith, marked;
 
 const String _options = 'Which organelle makes ATP? (a) nucleus (b) mitochondrion (c) ribosome (d) vacuole';
 
@@ -83,57 +80,6 @@ void main() {
     });
   });
 
-  group("marking against the teacher's key", () {
-    test('reaches the marker as the teacher’s own key, credit for equivalents included', () {
-      final String prompt = MarkingPrompt.buildBatch(
-        tasks: <MarkingTask>[
-          MarkingTask(
-            question: question('1'),
-            answer: answerWith(),
-            answerKey: 'Mitochondrion',
-            answerKeySource: AnswerKeySource.teacher,
-          ),
-        ],
-        aliases: <String, String>{},
-        guidance: '',
-        typedAnswerSheet: false,
-      );
-      expect(prompt, contains("TEACHER'S ANSWER KEY"));
-      expect(prompt, isNot(contains('ANSWER KEY (fixed before marking')));
-      expect(MarkingPrompt.systemPrompt, contains('report key_match "equivalent"'));
-    });
-
-    test('a credited equivalent answer is flagged, and its points are the teacher’s', () {
-      final QuestionResult result = const MarkingValidator(reviewThreshold: 0.7).validate(
-        task: MarkingTask(
-          question: question('1'),
-          answer: answerWith(),
-          answerKey: 'Mitochondrion',
-          answerKeySource: AnswerKeySource.teacher,
-        ),
-        raw: <String, Object?>{...marked(), 'marking_points_source': 'key', 'key_match': 'equivalent'},
-        aliasToRegion: const <String, String>{'R1': 'r1'},
-        model: 'model-a',
-      );
-      expect(result.keyMatch, KeyMatch.equivalent);
-      expect(result.needsReview, isTrue);
-      expect(result.reviewReasons, contains('Credited an answer that differs from your answer key — check it.'));
-      expect(result.markingPointsSource, MarkingPointSource.teacherKey);
-      expect(QuestionResult.fromJson(result.toJson())!.keyMatch, KeyMatch.equivalent);
-    });
-
-    test("without the teacher's key, key_match is ignored", () {
-      final QuestionResult result = const MarkingValidator(reviewThreshold: 0.7).validate(
-        task: MarkingTask(question: question('1'), answer: answerWith(), answerKey: '- AI point [2]'),
-        raw: <String, Object?>{...marked(), 'marking_points_source': 'key', 'key_match': 'equivalent'},
-        aliasToRegion: const <String, String>{'R1': 'r1'},
-        model: 'model-a',
-      );
-      expect(result.keyMatch, isNull);
-      expect(result.markingPointsSource, MarkingPointSource.answerKey);
-    });
-  });
-
   group('multiple choice, marked from the key', () {
     const KeyedMcqMarker marker = KeyedMcqMarker(reviewThreshold: 0.7);
 
@@ -143,6 +89,32 @@ void main() {
       }
       expect(KeyedMcqMarker.chosenOption('(b) or (c)'), isNull);
       expect(KeyedMcqMarker.chosenOption('The mitochondrion makes ATP.'), isNull);
+    });
+
+    test("reads the option ticked in the scanned answer grid", () {
+      expect(KeyedMcqMarker.chosenOption('Q. No. 1. | [ b ] | Answer: A dedicated application.'), 'b');
+      expect(KeyedMcqMarker.chosenOption('8. | [ C ] | Answer: Arduino Mega 2560.'), 'c');
+      expect(KeyedMcqMarker.chosenOption('10. | [ c ] | Answer: HC-SR04 ultrasonic.\nA'), 'c');
+      expect(KeyedMcqMarker.chosenOption('3. | [ b ] [ c ] |'), isNull, reason: 'two boxes ticked');
+    });
+
+    test("the approved AI key's option marks an MCQ with no model", () {
+      const AnswerKey key = AnswerKey(entries: <String, AnswerKeyEntry>{
+        'Q1': AnswerKeyEntry(
+          questionId: 'Q1',
+          maximum: 1,
+          points: <AnswerKeyPoint>[AnswerKeyPoint(criterion: 'Select the correct option: b) A dedicated application', marks: 1)],
+        ),
+      });
+      expect(key.optionFor('Q1'), 'b');
+      final QuestionResult right = marker.mark(MarkingTask(
+        question: question('1', marks: 1, text: _options),
+        answer: _wrote('1. | [ b ] | Answer: mitochondrion'),
+        answerKey: key.textFor('Q1'),
+        keyOption: key.optionFor('Q1'),
+      ))!;
+      expect(right.awardedMarks, 1);
+      expect(right.markingPointsSource, MarkingPointSource.answerKey);
     });
 
     test('a clear right answer earns the marks, a clear wrong one none — with no model', () {

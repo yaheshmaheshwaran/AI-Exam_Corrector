@@ -152,7 +152,6 @@ mixin ReviewFeature on Workspace {
     } on IOException catch (error) {
       fail('The review could not be saved.', '$error');
     }
-    await recordSamples(script);
   }
 
   double get finalTotal => currentScript?.finalTotal ?? 0;

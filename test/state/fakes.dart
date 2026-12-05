@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/model_request.dart';
 import 'package:exam_corrector/ai/model_roles.dart';
-import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/providers.dart';
 import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/core/async/cancellation.dart';
@@ -20,34 +19,28 @@ import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/marking/contracts.dart';
 import 'package:exam_corrector/marking/document_reader.dart';
 import 'package:exam_corrector/marking/marking_pipeline.dart';
-import 'package:exam_corrector/marking/script/page_reader.dart';
 import 'package:exam_corrector/marking/script/pages.dart';
+import 'package:exam_corrector/marking/script/script_reader.dart';
 import 'package:exam_corrector/marking/marking_settings.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
 import 'package:exam_corrector/models/question_result.dart';
-import 'package:exam_corrector/services/background_signals.dart';
 import 'package:exam_corrector/services/document_inspector.dart';
 import 'package:exam_corrector/services/file_picker_service.dart';
 import 'package:exam_corrector/services/pdf_service.dart';
 import 'package:exam_corrector/services/results/results_repository.dart';
-import 'package:exam_corrector/services/review/marking_standard_store.dart';
 import 'package:exam_corrector/services/settings_store.dart';
-import 'package:exam_corrector/services/syllabus/syllabus_library.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
 
 const AppConfig configuredApp = AppConfig(developerMode: true);
 
-/// The model every fake run marks with, first in the marking job.
-const String fakeMarker = 'gemini/gemini-3.6-flash';
+/// The model every fake run marks with.
+const String fakeMarker = 'groq/fake-marker';
 
-/// The backup marker, used only on a backup run.
-const String fakeBackupMarker = 'gemini/gemini-3.7-flash';
-
-/// AI settings with a Gemini key and two marking models — nothing read from
-/// the environment or a real .env.
+/// AI settings with a Groq key, a marker and a reading server — nothing read
+/// from the environment or a real .env.
 AiSettings fakeAi({Map<String, String> values = const <String, String>{}}) => AiSettings.fromMap(<String, String>{
-      Providers.geminiKeyName: 'test-key',
-      ModelRole.marker.settingName: '$fakeMarker, $fakeBackupMarker',
+      Providers.groqKeyName: 'test-key',
+      ModelRole.marker.settingName: fakeMarker,
       AiSettings.ocrServerName: 'http://ocr.test/k/key',
       ...values,
     });
@@ -67,11 +60,6 @@ class FakeFilePicker extends FilePickerService {
   final List<String?> _paths;
   int _calls = 0;
   String? guidancePath;
-  String? syllabusPath;
-
-  /// When set, the next choice of answer sheets returns all of these: a
-  /// teacher selecting a class set in one go.
-  List<String>? classSet;
   String? savePath;
   String? lastSuggestedName;
 
@@ -89,26 +77,12 @@ class FakeFilePicker extends FilePickerService {
   Future<String?> pickDocument() async => _next;
 
   @override
-  Future<List<String>> pickDocuments() async {
-    final List<String>? set = classSet;
-    if (set != null) {
-      classSet = null;
-      return set;
-    }
-    final String? next = _next;
-    return next == null ? const <String>[] : <String>[next];
-  }
-
-  @override
   Future<String?> pickGuidance() async => guidancePath;
 
   String? answerKeyPath;
 
   @override
   Future<String?> pickAnswerKey() async => answerKeyPath;
-
-  @override
-  Future<String?> pickSyllabus() async => syllabusPath;
 
   @override
   Future<String?> pickSaveLocation({
@@ -125,47 +99,32 @@ class RecordingSettingsStore extends SettingsStore {
   RecordingSettingsStore({this.throwOnSave = false});
 
   final bool throwOnSave;
-  String? saved;
   bool? savedDeveloperMode;
   double? savedReviewThreshold;
-  bool? savedBackground;
   bool? savedSounds;
   double? savedTransparency;
   String? savedServerUrl;
   String? savedServerKey;
-  String? savedNvidia;
-  String? savedPrepModels;
-  String? savedReaderModels;
-  String? savedMarkerModels;
-  Map<String, String> savedServers = <String, String>{};
+
+  /// Keys, models and the reading server, by setting name.
+  Map<String, String> savedFields = <String, String>{};
 
   @override
   Future<Map<String, String>> read() async => <String, String>{
-        if (saved case final String key) SettingsStore.apiKeyField: key,
         if (savedServerUrl case final String url) SettingsStore.supabaseUrlField: url,
         if (savedServerKey case final String key) SettingsStore.supabaseAnonKeyField: key,
-        if (savedNvidia case final String key) SettingsStore.nvidiaKeyField: key,
-        if (savedPrepModels case final String models) SettingsStore.prepModelsField: models,
-        if (savedReaderModels case final String models) SettingsStore.readerModelsField: models,
-        if (savedMarkerModels case final String models) SettingsStore.markerModelsField: models,
-        ...savedServers,
+        ...savedFields,
       };
 
   @override
   Future<void> save({
-    String? apiKey,
-    String? nvidiaKey,
-    String? prepModels,
-    String? readerModels,
-    String? markerModels,
     double? reviewThreshold,
-    bool? backgroundProcessing,
     bool? developerMode,
     bool? sounds,
     double? transparency,
     String? supabaseUrl,
     String? supabaseAnonKey,
-    Map<String, String> openModels = const <String, String>{},
+    Map<String, String> fields = const <String, String>{},
   }) async {
     if (throwOnSave) throw const FileSystemException('disk full');
     if (supabaseUrl != null || supabaseAnonKey != null) {
@@ -178,22 +137,15 @@ class RecordingSettingsStore extends SettingsStore {
       savedTransparency = transparency ?? savedTransparency;
       return;
     }
-    String? kept(String? value, String? old) => value == null ? old : (value.trim().isEmpty ? null : value.trim());
-    saved = kept(apiKey, saved);
-    savedNvidia = kept(nvidiaKey, savedNvidia);
-    savedPrepModels = kept(prepModels, savedPrepModels);
-    savedReaderModels = kept(readerModels, savedReaderModels);
-    savedMarkerModels = kept(markerModels, savedMarkerModels);
-    openModels.forEach((String key, String value) {
+    fields.forEach((String key, String value) {
       if (value.trim().isEmpty) {
-        savedServers.remove(key);
+        savedFields.remove(key);
       } else {
-        savedServers[key] = value.trim();
+        savedFields[key] = value.trim();
       }
     });
     savedDeveloperMode = developerMode ?? savedDeveloperMode;
     savedReviewThreshold = reviewThreshold ?? savedReviewThreshold;
-    savedBackground = backgroundProcessing ?? savedBackground;
   }
 
   @override
@@ -360,11 +312,11 @@ class FakeRenderer extends PageRenderer {
 }
 
 /// Reads two handwritten answers on every page: one to each question.
-class FakePageReader extends PageReader {
+class FakePageReader implements ScriptReader {
   FakePageReader({this.texts = const <String>[
     '1 The mitochondrion makes ATP.',
     '2 Because muscles need energy.',
-  ]}) : super(_NoModel(), models: const <String>['gemini/fake-reader']);
+  ]});
 
   final List<String> texts;
   int calls = 0;
@@ -402,7 +354,7 @@ class FakePageReader extends PageReader {
           regionId: regions[i].regionId,
           readings: <HandwritingReading>[
             HandwritingReading(
-              source: ReadingSource.vision,
+              source: ReadingSource.ocrServer,
               text: texts[i],
               confidence: 0.95,
               uncertainSpans: i == 0
@@ -418,12 +370,13 @@ class FakePageReader extends PageReader {
       pages: read,
       handwriting: handwriting,
       visuals: const <String, VisualEvidence>{},
-      models: <int, String>{for (final ExamPage page in pages) page.pageNumber: 'gemini/fake-reader'},
+      models: <int, String>{for (final ExamPage page in pages) page.pageNumber: 'fake-ocr'},
     );
   }
 }
 
-/// The page reader's model, never asked.
+/// The model behind the checker: it never disagrees, because it answers
+/// nothing. Any other request is a mistake in the test.
 class _NoModel implements ModelClient {
   @override
   bool get isAvailable => true;
@@ -434,8 +387,12 @@ class _NoModel implements ModelClient {
     required List<String> models,
     void Function(String message)? onProgress,
     CancellationToken? cancel,
-  }) =>
-      throw StateError('The fake pipeline asks no model.');
+  }) async {
+    if (request.purpose == 'checking marks') {
+      return ModelResponse(payload: const <String, Object?>{'checks': <Object?>[]}, model: models.first);
+    }
+    throw StateError('The fake pipeline asks no model for the ${request.purpose}.');
+  }
 }
 
 /// Marks each answered question 1 out of 2, citing its last region.
@@ -452,9 +409,6 @@ class FakeMarker implements MarkingEngine {
   final List<String> marked = <String>[];
   String? lastGuidance;
 
-  /// The models each call was allowed, in order.
-  final List<List<String>?> allowed = <List<String>?>[];
-
   @override
   String get fingerprint => 'fake-mark';
 
@@ -462,14 +416,11 @@ class FakeMarker implements MarkingEngine {
   Future<List<QuestionResult>> mark(
     List<MarkingTask> tasks, {
     required String guidance,
-    required bool typedAnswerSheet,
     String? judge,
-    List<String>? models,
     StageProgress? onProgress,
     CancellationToken? cancel,
   }) async {
     calls++;
-    allowed.add(models);
     lastGuidance = guidance;
     onProgress?.call('Marking questions…', 0.5);
     if (gate != null) await gate!.future;
@@ -495,7 +446,7 @@ class FakeMarker implements MarkingEngine {
                 : const <String>[],
             evidenceRegionIds: task.answer.regionIds,
             answerPages: task.answer.pages,
-            model: answered ? models?.first ?? judge ?? fakeMarker : '',
+            model: answered ? judge ?? fakeMarker : '',
             markingPoints: <MarkingPoint>[
               MarkingPoint(
                 id: 'MP1',
@@ -553,17 +504,12 @@ CorrectionController fakeController({
   RecordingSettingsStore? settings,
   StageStore? store,
   QuestionPaperExtractor? paper,
-  SyllabusLibrary? syllabi,
-  MarkingStandardStore? standards,
   ResultsRepository? results,
   UsageMonitor? usage,
   FakeRenderer? renderer,
   FakePageReader? reader,
   Future<({bool ok, String message})> Function(AiSettings ai, String model)? modelCheck,
   DateTime Function()? clock,
-  BackgroundSignals? signals,
-  ProviderHealth? health,
-  bool scanOnly = false,
 }) {
   final StageStore artifacts = store ?? MemoryArtifactStore();
   final RecordingSettingsStore saved = settings ?? RecordingSettingsStore();
@@ -583,17 +529,11 @@ CorrectionController fakeController({
     filePicker: picker ?? FakeFilePicker(answerPath, questionPath),
     settings: saved,
     pdfService: const FakePdf(),
-    syllabusLibrary: syllabi,
-    standards: standards,
     results: results,
     usage: usage,
     modelCheck: modelCheck,
     aiLoader: (SettingsStore store) async => AiSettings.fromMap(await store.read()),
     clock: clock,
-    signals: signals ?? const NoBackgroundSignals(),
-    health: health,
   );
-  // The marking flow's tests run with marking on; the scanner's turn it off.
-  controller.scanOnly = scanOnly;
   return controller;
 }

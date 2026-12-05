@@ -16,20 +16,7 @@ class PdfUpload extends StatelessWidget {
     required this.document,
     required this.isLoading,
     required this.onChoose,
-    this.summary,
-    this.onAdd,
-    this.footer,
   });
-
-  /// Shown under the file: for the question paper, the syllabus it is marked
-  /// against.
-  final Widget? footer;
-
-  /// Shown instead of the file name — for a class set of scripts.
-  final String? summary;
-
-  /// Adds more files to those chosen.
-  final VoidCallback? onAdd;
 
   final String title;
 
@@ -46,32 +33,15 @@ class PdfUpload extends StatelessWidget {
 
     return RailSection(
       label: title,
-      status: (chosen != null || summary != null) && !isLoading ? RailStatus.ready : RailStatus.pending,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (onAdd != null)
-            IconButton(
-              tooltip: 'Add more scripts',
-              onPressed: onAdd,
-              icon: const Icon(Icons.library_add_outlined),
-            ),
-          TextButton(onPressed: onChoose, child: const Text('Choose…')),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _file(context, chosen),
-          if (footer != null) ...<Widget>[const SizedBox(height: 8), footer!],
-        ],
-      ),
+      status: chosen != null && !isLoading ? RailStatus.ready : RailStatus.pending,
+      trailing: TextButton(onPressed: onChoose, child: const Text('Choose…')),
+      child: _file(context, chosen),
     );
   }
 
   Widget _file(BuildContext context, SelectedDocument? chosen) {
     final AppColors c = context.colors;
-    final bool ready = (chosen != null || summary != null) && !isLoading;
+    final bool ready = chosen != null && !isLoading;
     final ({String name, String? detail}) label = _label(chosen);
 
     if (isLoading) {
@@ -113,11 +83,7 @@ class PdfUpload extends StatelessWidget {
     }
 
     // A chosen file: what kind it is, its name, and what was found in it.
-    final String kind = summary != null
-        ? 'SET'
-        : (chosen?.fileName.split('.').last.toLowerCase() ?? '') == 'pdf'
-            ? 'PDF'
-            : 'IMG';
+    final String kind = chosen.fileName.split('.').last.toLowerCase() == 'pdf' ? 'PDF' : 'IMG';
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
       decoration: BoxDecoration(
@@ -167,7 +133,6 @@ class PdfUpload extends StatelessWidget {
 
   ({String name, String? detail}) _label(SelectedDocument? document) {
     if (isLoading) return (name: 'Checking…', detail: null);
-    if (summary != null) return (name: summary!, detail: null);
     if (document == null) return (name: hint, detail: null);
 
     final String pages = '${document.pageCount} page${document.pageCount == 1 ? '' : 's'}';

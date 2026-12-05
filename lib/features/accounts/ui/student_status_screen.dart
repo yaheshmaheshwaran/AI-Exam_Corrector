@@ -11,7 +11,6 @@ import 'package:exam_corrector/app/app_colors.dart';
 import 'package:exam_corrector/app/app_text.dart';
 import 'package:exam_corrector/app/app_theme.dart';
 import 'package:exam_corrector/core/utils/marks_format.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/models/published_result.dart';
 import 'package:exam_corrector/models/student_status.dart';
 import 'package:exam_corrector/features/accounts/ui/requests_screen.dart';
@@ -94,7 +93,6 @@ class _StudentStatusScreenState extends State<StudentStatusScreen> {
           7 => (a.firstSeenAt ?? DateTime(9999)).compareTo(b.firstSeenAt ?? DateTime(9999)),
           8 => (a.verifiedAt ?? DateTime(9999)).compareTo(b.verifiedAt ?? DateTime(9999)),
           9 => a.openRequests.compareTo(b.openRequests),
-          10 => a.badges.compareTo(b.badges),
           _ => a.rollNo.compareTo(b.rollNo),
         };
     rows.sort((StudentStatus a, StudentStatus b) => _ascending ? by(a, b) : by(b, a));
@@ -262,14 +260,6 @@ class _StudentStatusScreenState extends State<StudentStatusScreen> {
                                   DataColumn(label: const Text('Seen'), onSort: _sort),
                                   DataColumn(label: const Text('Verified'), onSort: _sort),
                                   DataColumn(label: const Text('Requests'), onSort: _sort),
-                                  DataColumn(
-                                    label: const Tooltip(
-                                      message: 'Answers that earned a syllabus badge',
-                                      child: Text('Badges'),
-                                    ),
-                                    numeric: true,
-                                    onSort: _sort,
-                                  ),
                                 ],
                                 rows: <DataRow>[
                                   for (final StudentStatus row in shown)
@@ -309,7 +299,6 @@ class _StudentStatusScreenState extends State<StudentStatusScreen> {
                                         DataCell(
                                           _Requests(row: row, onOpen: () => _openRequests(row)),
                                         ),
-                                        DataCell(Text(row.badges == 0 ? '—' : '${row.badges}')),
                                       ],
                                     ),
                                 ],
@@ -470,11 +459,7 @@ class _ResultScreenState extends State<_ResultScreen> {
                       child: ExpansionTile(
                         title: Text('Question ${q.number}'),
                         trailing: Text(
-                          '${formatMarks(q.marks)} / ${formatMarks(q.maximum)}'
-                          '${q.badge == SyllabusBadge.none ? '' : '  ★ ${q.badge.label}${q.bonus > 0 ? ' +${formatMarks(q.bonus)}' : ''}'}',
-                          style: q.badge == SyllabusBadge.none
-                              ? null
-                              : TextStyle(color: context.colors.bonus, fontWeight: FontWeight.w600),
+                          '${formatMarks(q.marks)} / ${formatMarks(q.maximum)}',
                         ),
                         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         children: <Widget>[QuestionAnswerView(question: q, pages: result.pages, pageHeight: 360)],

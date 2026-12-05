@@ -30,7 +30,6 @@ class StudentStatus {
     this.openRequests = 0,
     this.acceptedRequests = 0,
     this.declinedRequests = 0,
-    this.badges = 0,
   });
 
   final String resultId;
@@ -51,9 +50,6 @@ class StudentStatus {
   final int openRequests;
   final int acceptedRequests;
   final int declinedRequests;
-
-  /// Answers that earned a syllabus badge.
-  final int badges;
 
   int get answeredRequests => acceptedRequests + declinedRequests;
 

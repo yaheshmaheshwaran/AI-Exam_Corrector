@@ -70,7 +70,7 @@ void main() {
     await controller.chooseAnswerKey();
     expect(controller.keyCoverage, (covered: 2, total: 2, printed: 0));
     expect(controller.hasPendingCorrections, isTrue);
-    expect(controller.statusMessage, contains('Re-mark to apply it'));
+    expect(controller.statusMessage, contains('Press Scan & mark to mark it again'));
 
     await controller.startCorrection();
     expect(controller.hasPendingCorrections, isFalse);

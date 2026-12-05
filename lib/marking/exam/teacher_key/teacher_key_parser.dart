@@ -1,8 +1,6 @@
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/question_label.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/marking/exam/answer_key.dart';
-import 'package:exam_corrector/marking/script/checks/marking_rules.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key.dart';
 
 /// What reading a key found.
@@ -39,10 +37,7 @@ class TeacherKeyParse {
 /// 1(b) when the paper has one, and option (b) of question 1 when question 1
 /// is multiple choice.
 class TeacherKeyParser {
-  const TeacherKeyParser({this.standard = const MarkingStandard()});
-
-  /// For which sections the college marks as multiple choice.
-  final MarkingStandard standard;
+  const TeacherKeyParser();
 
   static final RegExp _page = RegExp(r'^---\s*Page\s+\d+\s*---$');
   static final RegExp _sectionOnly =
@@ -175,14 +170,14 @@ class TeacherKeyParser {
     final Question? exact = _find(paper, b.label, b.section);
     if (exact != null) {
       final RegExpMatch? only = _optionOnly.firstMatch(b.first);
-      final bool mcq = exact.isLeaf && MarkingRules.isMcqQuestion(exact, standard);
+      final bool mcq = exact.isLeaf && exact.isMultipleChoice;
       return (question: exact, option: mcq && only != null && b.lines.isEmpty ? only.group(1)!.toLowerCase() : null);
     }
     // `1(b)` where the paper has no 1(b): the answer (b) to question 1.
     final QuestionLabel? parent = b.label.parent;
     if (parent != null && b.label.depth == 2 && RegExp(r'^[a-e]$').hasMatch(b.label.parts.last)) {
       final Question? question = _find(paper, parent, b.section);
-      if (question != null && question.isLeaf && MarkingRules.isMcqQuestion(question, standard)) {
+      if (question != null && question.isLeaf && question.isMultipleChoice) {
         return (question: question, option: b.label.parts.last);
       }
     }
@@ -255,7 +250,7 @@ class TeacherKeyParser {
           keyMarks = double.tryParse(marks.group(1) ?? marks.group(2)!);
           line = line.substring(0, marks.start).trim();
         }
-        if (mcqOption == null && MarkingRules.isMcqQuestion(question, standard)) {
+        if (mcqOption == null && question.isMultipleChoice) {
           final RegExpMatch? only = _optionOnly.firstMatch(line);
           if (only != null) {
             mcqOption = only.group(1)!.toLowerCase();

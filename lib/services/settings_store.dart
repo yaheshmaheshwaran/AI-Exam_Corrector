@@ -10,17 +10,9 @@ import 'dart:io';
 class SettingsStore {
   const SettingsStore();
 
-  // The AI providers and which models do each job (lib/ai). The names match
-  // the environment variables, so the settings and a .env are read alike.
-  static const String apiKeyField = 'GEMINI_API_KEY';
-  static const String nvidiaKeyField = 'NVIDIA_API_KEY';
-  static const String prepModelsField = 'EXAM_CORRECTOR_PREP_MODELS';
-  static const String readerModelsField = 'EXAM_CORRECTOR_READER_MODELS';
-  static const String markerModelsField = 'EXAM_CORRECTOR_MARKER_MODELS';
-
-  // How marking behaves (AppConfig).
+  // How marking behaves (AppConfig). The names match the environment
+  // variables, so the settings and a .env are read alike.
   static const String reviewThresholdField = 'EXAM_CORRECTOR_REVIEW_THRESHOLD';
-  static const String backgroundField = 'EXAM_CORRECTOR_BACKGROUND';
   static const String developerModeField = 'EXAM_CORRECTOR_DEBUG';
 
   /// Settings of the pipeline before the 2026 rewrite: one Gemini model and
@@ -43,6 +35,13 @@ class SettingsStore {
     'EXAM_CORRECTOR_VISUAL_ANALYSIS',
     'EXAM_CORRECTOR_EXAM_PREP',
     'HF_TOKEN',
+    // Before the clean flow of December 2026: a page-reading model, class
+    // marking in the background, and self-hosted model servers.
+    'EXAM_CORRECTOR_READER_MODELS',
+    'EXAM_CORRECTOR_BACKGROUND',
+    'EXAM_CORRECTOR_MODEL_SERVER_URL',
+    'EXAM_CORRECTOR_MODEL_SERVER_KEY',
+    'EXAM_CORRECTOR_OLLAMA_URL',
   ];
 
   // Click sounds on controls: on unless turned off.
@@ -80,19 +79,13 @@ class SettingsStore {
 
   /// Saves the settings the teacher can change, removing any left empty.
   Future<void> save({
-    String? apiKey,
-    String? nvidiaKey,
-    String? prepModels,
-    String? readerModels,
-    String? markerModels,
     double? reviewThreshold,
-    bool? backgroundProcessing,
     bool? developerMode,
     bool? sounds,
     double? transparency,
     String? supabaseUrl,
     String? supabaseAnonKey,
-    Map<String, String> openModels = const <String, String>{},
+    Map<String, String> fields = const <String, String>{},
   }) async {
     final Map<String, String> values = Map<String, String>.from(await read())
       ..removeWhere((String field, String _) => retiredFields.contains(field));
@@ -106,13 +99,11 @@ class SettingsStore {
       }
     }
 
-    put(apiKeyField, apiKey);
     // Booleans are written as the same words AppConfig parses from the
     // environment, so a settings file can be read as if it were a .env.
     if (reviewThreshold != null) {
       values[reviewThresholdField] = reviewThreshold.toStringAsFixed(2);
     }
-    if (backgroundProcessing != null) values[backgroundField] = '$backgroundProcessing';
     if (developerMode != null) values[developerModeField] = '$developerMode';
     if (sounds != null) values[soundsField] = '$sounds';
     if (transparency != null) {
@@ -122,14 +113,9 @@ class SettingsStore {
     put(supabaseUrlField, supabaseUrl);
     put(supabaseAnonKeyField, supabaseAnonKey);
 
-    put(nvidiaKeyField, nvidiaKey);
-    put(prepModelsField, prepModels);
-    put(readerModelsField, readerModels);
-    put(markerModelsField, markerModels);
-
-    // Our own model servers' addresses and keys, as lib/ai/providers.dart
-    // names them.
-    openModels.forEach(put);
+    // Keys, models and the reading server, by the names lib/ai reads them
+    // with.
+    fields.forEach(put);
 
     final File? file = _file;
     if (file == null) return;

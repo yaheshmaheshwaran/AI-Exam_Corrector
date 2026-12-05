@@ -42,7 +42,7 @@ class AiSettings {
 
   /// What the teacher is told while no model can be reached at all.
   static const String notReadyMessage =
-      'Add a Gemini API key in Settings to start marking — it is free at aistudio.google.com/apikey.';
+      'Add the Groq API key in Settings → Models to mark — it is free at console.groq.com.';
   static const String retriesName = 'EXAM_CORRECTOR_RETRIES';
 
   /// Whether any model of any role can be asked at all.

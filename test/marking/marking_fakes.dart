@@ -15,15 +15,17 @@ import 'package:exam_corrector/domain/question_label.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/models/question_result.dart';
 import 'package:exam_corrector/ai/model_request.dart';
+import 'package:exam_corrector/marking/script/script_reader.dart';
 
-/// Settings for tests: two models in every job, no real providers.
+/// Settings for tests: a key writer, a marker and a checker of another
+/// family, no real providers.
 const MarkingSettings pipelineSettings = MarkingSettings(
   ai: AiSettings(
     providers: Providers(<String, ModelProvider>{}),
     roles: ModelRoles(
-      prep: <String>['model-a', 'model-b'],
-      reader: <String>['model-a', 'model-b'],
-      marker: <String>['model-a', 'model-b'],
+      prep: <String>['model-a'],
+      marker: <String>['marker-model'],
+      checker: <String>['checker-model'],
     ),
   ),
   uncertainBelow: 0.8,
@@ -180,3 +182,73 @@ MarkingPoint point(String criterion, double marks, {double? available}) =>
       marks: marks,
       marksAvailable: available ?? marks,
     );
+
+/// The OCR server, faked: page n holds one answer, to question n, as the
+/// server reads it — label first, then the writing.
+class FakeScriptReader implements ScriptReader {
+  FakeScriptReader({this.answer = _answer, this.misspelt = const <String>[]});
+
+  /// The text read on page [number].
+  final String Function(int number) answer;
+
+  /// Words flagged as possibly misspelt on every page.
+  final List<String> misspelt;
+
+  int calls = 0;
+
+  static String _answer(int number) => '$number. Answer to question $number: sensors read data.';
+
+  @override
+  String get fingerprint => 'fake-ocr';
+
+  @override
+  Future<PageReadout> read(
+    List<ExamPage> pages, {
+    required Directory cropFolder,
+    void Function(String message)? onProgress,
+    CancellationToken? cancel,
+  }) async {
+    calls++;
+    cancel?.throwIfCancelled();
+    final Map<String, HandwritingEvidence> handwriting = <String, HandwritingEvidence>{};
+    final List<ExamPage> read = <ExamPage>[];
+    for (final ExamPage page in pages) {
+      final String id = '${page.pageId}:r0';
+      final String text = answer(page.pageNumber);
+      read.add(page.copyWith(regions: <PageRegion>[
+        PageRegion(
+          regionId: id,
+          pageId: page.pageId,
+          pageNumber: page.pageNumber,
+          type: RegionType.handwrittenAnswer,
+          box: const NormalizedBox(x: 0.1, y: 0.1, width: 0.8, height: 0.2),
+          confidence: 0.95,
+          readingOrder: 0,
+          origin: RegionOrigin.vision,
+          detectedText: text,
+        ),
+      ]));
+      handwriting[id] = HandwritingEvidence(
+        regionId: id,
+        readings: <HandwritingReading>[
+          HandwritingReading(
+            source: ReadingSource.ocrServer,
+            text: text,
+            confidence: 0.95,
+            uncertainSpans: <UncertainSpan>[
+              for (final String word in misspelt)
+                if (text.contains(word))
+                  UncertainSpan(text: word, confidence: 0.5, start: text.indexOf(word), end: text.indexOf(word) + word.length),
+            ],
+          ),
+        ],
+      );
+    }
+    return PageReadout(
+      pages: read,
+      handwriting: handwriting,
+      visuals: const <String, VisualEvidence>{},
+      models: <int, String>{for (final ExamPage page in pages) page.pageNumber: 'fake-ocr'},
+    );
+  }
+}

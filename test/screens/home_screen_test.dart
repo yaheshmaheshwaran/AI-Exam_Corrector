@@ -7,13 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/model_roles.dart';
 
-import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/app/app.dart';
 import 'package:exam_corrector/shared/ui/ui.dart';
-import 'package:exam_corrector/core/async/cancellation.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
-import 'package:exam_corrector/models/question_result.dart';
-import 'package:exam_corrector/marking/contracts.dart';
 import 'package:exam_corrector/state/appearance.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
 
@@ -28,7 +24,7 @@ Future<void> _chooseBoth(WidgetTester tester) async {
 }
 
 Future<void> _correct(WidgetTester tester) async {
-  await tester.tap(find.text('Correct paper'));
+  await tester.tap(find.text('Scan & mark'));
   await tester.pumpAndSettle();
 }
 
@@ -67,10 +63,10 @@ void main() {
     expect(find.text('Question paper'), findsOneWidget);
     expect(find.text('Marking guidance'), findsOneWidget);
     expect(find.text('Correction result'), findsOneWidget);
-    expect(find.text('Correction results will appear here.'), findsOneWidget);
+    expect(find.text('The scanned and marked script will appear here.'), findsOneWidget);
 
     FilledButton correctButton() =>
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Correct paper'));
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Scan & mark'));
     expect(correctButton().onPressed, isNull);
 
     await tester.tap(find.text('Choose…').first);
@@ -85,88 +81,24 @@ void main() {
 
     await _correct(tester);
 
-    // Grouped by question, with marks, review flags and the total.
-    expect(find.text('Question 1'), findsOneWidget);
-    expect(find.text('Question 2'), findsOneWidget);
+    // A line per question with its mark, and the total pinned at the foot.
+    expect(find.byKey(const Key('mark-Q1')), findsOneWidget);
+    expect(find.byKey(const Key('mark-Q2')), findsOneWidget);
     expect(find.text('1 / 2'), findsNWidgets(2));
+    expect(find.text('Names ATP but omits the site.'), findsNWidgets(2));
     expect(find.text('Review'), findsOneWidget);
     expect(find.text('Total marks: 2 / 4'), findsOneWidget);
     expect(find.text('Percentage: 50%'), findsOneWidget);
-    expect(find.textContaining('Marked by $fakeMarker'), findsOneWidget);
+    expect(find.textContaining('Marked by $fakeMarker'), findsWidgets);
     expect(find.textContaining('Marked 2 questions: 2 / 4 (50%). 1 need your review. Took '), findsOneWidget);
-  });
 
-  testWidgets('opens a question with its evidence, and takes an override',
-      (WidgetTester tester) async {
-    await _sized(tester, const Size(1400, 1000));
-    final CorrectionController controller = fakeController();
-    await tester.pumpWidget(ExamCorrectorApp(controller: controller));
-    await _chooseBoth(tester);
-    await _correct(tester);
-
+    // A question opens in place: the key points behind its mark.
+    expect(find.byKey(const Key('point-MP1')), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('question-row-Q1')));
     await tester.pumpAndSettle();
-
-    // The question, the student's answer as read, and the marking.
+    expect(find.byKey(const Key('point-MP1')), findsOneWidget);
+    expect(find.textContaining('Names ATP', findRichText: true), findsWidgets);
     expect(find.text('Name the organelle that makes ATP.'), findsOneWidget);
-    expect(find.text('Student answer'), findsOneWidget);
-    expect(find.text('Recognised text'), findsOneWidget);
-    expect(find.textContaining('1 The mitochondrion makes'), findsOneWidget);
-    expect(find.text('Marking points'), findsOneWidget);
-    expect(find.text('Names ATP'), findsOneWidget);
-    expect(find.text('1/1'), findsOneWidget);
-    expect(find.text('0/1'), findsOneWidget);
-    expect(find.text('Names ATP but omits the site.'), findsOneWidget);
-    expect(find.text('Confidence: 90%'), findsOneWidget);
-    // Evidence points at the region on the page.
-    expect(find.text('Page 1 → Region 1'), findsOneWidget);
-
-    await tester.tap(find.text('Page 1 → Region 1'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Page 1 → Region 1 (handwritten answer)'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-
-    // The teacher's mark replaces the AI's in the total; the AI's is kept.
-    await tester.enterText(find.byKey(const Key('teacher-mark')), '2');
-    await tester.enterText(find.byKey(const Key('teacher-comment')), 'Site implied.');
-    await tester.tap(find.byKey(const Key('save-mark')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('You changed the mark from 1 to 2.'), findsOneWidget);
-    expect(find.text('AI 1 → yours'), findsOneWidget);
-    expect(controller.result!.question('Q1')!.awardedMarks, 1);
-
-    await tester.tap(find.byTooltip('Back to the results'));
-    await tester.pumpAndSettle();
-    expect(find.text('Total marks: 3 / 4'), findsOneWidget);
-    expect(find.text('Changed'), findsOneWidget);
-    expect(find.textContaining('1 changed by you · AI total 2'), findsOneWidget);
-  });
-
-  testWidgets('a teacher can correct a transcription from the question', (WidgetTester tester) async {
-    await _sized(tester, const Size(1400, 1000));
-    final CorrectionController controller = fakeController();
-    await tester.pumpWidget(ExamCorrectorApp(controller: controller));
-    await _chooseBoth(tester);
-    await _correct(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('question-row-Q2')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Correct transcription'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('transcription-field')), '2 Because they respire.');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-
-    expect(controller.hasPendingCorrections, isTrue);
-    await tester.tap(find.byTooltip('Back to the results'));
-    await tester.pumpAndSettle();
-    expect(find.text('Transcriptions were corrected'), findsOneWidget);
-
-    await tester.tap(find.text('Re-mark'));
-    await tester.pumpAndSettle();
-    expect(controller.hasPendingCorrections, isFalse);
   });
 
   testWidgets('shows processing as it happens, and can cancel it', (WidgetTester tester) async {
@@ -176,7 +108,7 @@ void main() {
     await tester.pumpWidget(ExamCorrectorApp(controller: controller));
     await _chooseBoth(tester);
 
-    await tester.tap(find.text('Correct paper'));
+    await tester.tap(find.text('Scan & mark'));
     await tester.pump();
     await tester.pump();
 
@@ -193,7 +125,7 @@ void main() {
     marker.gate!.complete();
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('resumes where it stopped'), findsOneWidget);
+    expect(find.textContaining('Scan & mark again continues'), findsOneWidget);
     expect(find.text('Current stage'), findsNothing);
     expect(find.byKey(const Key('run-clock')), findsNothing);
   });
@@ -203,7 +135,7 @@ void main() {
     await tester.pumpWidget(ExamCorrectorApp(
       controller: fakeController(
         marker: FakeMarker(
-          error: const CorrectionException('The API key was rejected. Check GEMINI_API_KEY.'),
+          error: const CorrectionException('Groq rejected the key. Check GROQ_API_KEY.'),
         ),
       ),
     ));
@@ -214,55 +146,42 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('The API key was rejected. Check GEMINI_API_KEY.'),
+        matching: find.textContaining('Groq rejected the key. Check GROQ_API_KEY.'),
       ),
       findsOneWidget,
     );
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
-    // Everything read from the paper is kept, and marking can resume.
-    expect(find.text('Not marked yet'), findsOneWidget);
-    expect(find.text('Resume marking'), findsOneWidget);
+    // Everything read from the paper is kept, mapped, without marks.
+    expect(find.text('Mapped answers to 2 of 2 questions.'), findsOneWidget);
+    expect(find.byKey(const Key('mark-Q1')), findsNothing);
   });
 
-  testWidgets('with the first marker out of its allowance, the backup marks the paper and flags every mark',
+  testWidgets('the marking strictness is chosen per paper, shown on the total, and re-marks when changed',
       (WidgetTester tester) async {
-    await _sized(tester);
-    final UsageMonitor usage = UsageMonitor(dailyAllowance: (String m) => true);
-    usage.modelFailed(
-      usage.started(fakeMarker, 'marking'),
-      fakeMarker,
-      const CorrectionException('No quota left.', quotaExhausted: true, dailyQuota: true),
-    );
-    final CorrectionController controller = fakeController(
-      marker: _FirstMarkerOut(),
-      usage: usage,
-    );
-    // The quota indicator ticks every second, so the screen never settles:
-    // pump for a while instead.
-    Future<void> settle() async {
-      for (int i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-
+    await _sized(tester, const Size(1400, 1100));
+    final CorrectionController controller = fakeController();
     await tester.pumpWidget(ExamCorrectorApp(controller: controller));
-    await settle();
-    await tester.runAsync(() async {
-      await controller.chooseAnswerSheet();
-      await controller.chooseQuestionPaper();
-      await controller.startCorrection();
-    });
-    await settle();
+    await _chooseBoth(tester);
+    expect(find.text('Marking strictness'), findsOneWidget);
+    expect(find.textContaining('Standard: marks to the key'), findsOneWidget);
 
-    expect(controller.result, isNotNull);
-    expect(controller.result!.model, fakeBackupMarker);
-    expect(
-      controller.result!.questions.where((QuestionResult q) => q.model.isNotEmpty).every((QuestionResult q) => q.needsReview),
-      isTrue,
-    );
-    expect(find.text('Not marked yet'), findsNothing);
+    await _correct(tester);
+    expect(find.textContaining('Marked as Medium'), findsOneWidget);
+    expect(controller.result!.strictness, 'medium');
+
+    await tester.tap(find.byKey(const Key('strictness-hard')).first);
+    await tester.pumpAndSettle();
+    expect(controller.strictness.name, 'hard');
+    expect(controller.result!.strictness, 'hard', reason: 'marked again in the new mode');
+    expect(find.textContaining('Marked as Hard'), findsOneWidget);
+
+    // Kept for the paper.
+    final CorrectionController reopened = fakeController(store: controller.pipelineOf().store);
+    await reopened.chooseAnswerSheet();
+    await reopened.chooseQuestionPaper();
+    expect(reopened.strictness.name, 'hard');
   });
 
   testWidgets('reports an unreadable file before any processing', (WidgetTester tester) async {
@@ -291,6 +210,8 @@ void main() {
     await tester.pump();
     expect(controller.guidance.trimmed, 'Section A: one mark each.');
 
+    await tester.ensureVisible(find.text('Clear'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
     expect(controller.guidance.isEmpty, isTrue);
@@ -346,16 +267,13 @@ void main() {
         await _correct(tester);
         expect(tester.takeException(), isNull);
         expect(find.text('Total marks: 2 / 4'), findsOneWidget);
-
-        await tester.tap(find.byKey(const ValueKey<String>('question-row-Q1')));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
       });
     }
   });
 
   group('settings', () {
-    testWidgets('warns when no key is set, then accepts one and the models of each job', (WidgetTester tester) async {
+    testWidgets('says what is missing, then takes the reading server, the Groq key and the models',
+        (WidgetTester tester) async {
       await _sized(tester, const Size(1200, 1000));
       final RecordingSettingsStore store = RecordingSettingsStore();
       final CorrectionController controller = fakeController(
@@ -364,30 +282,25 @@ void main() {
       );
       await tester.pumpWidget(ExamCorrectorApp(controller: controller));
 
-      expect(find.text(AiSettings.notReadyMessage), findsOneWidget);
+      expect(find.textContaining('Paste the reading server address'), findsOneWidget);
 
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('Gemini API key'), findsOneWidget);
-      expect(find.text('NVIDIA API key'), findsOneWidget);
-      expect(find.text('in-memory settings'), findsOneWidget);
-      // Marking options are a section of their own; what was typed is kept
-      // while moving between sections.
-      await tester.enterText(find.byKey(const Key('settings-api-key')), 'a-typed-key');
-      await tester.tap(find.byKey(const Key('settings-section-marking')));
-      await tester.pumpAndSettle();
-      expect(find.text('Mark in the background'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('settings-ocr-server')), 'http://127.0.0.1:8000/k/dev');
+      // What was typed is kept while moving between sections.
       await tester.tap(find.byKey(const Key('settings-section-models')));
       await tester.pumpAndSettle();
-
-      await tester.enterText(find.byKey(const Key('settings-models-marker')), 'gemini/gemini-3.5-flash, gemini/gemini-3.7-flash');
+      expect(find.text('Groq API key'), findsOneWidget);
+      expect(find.text('in-memory settings'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('settings-groq-key')), 'gsk-typed');
+      await tester.enterText(find.byKey(const Key('settings-models-marker')), 'groq/openai/gpt-oss-120b, groq/qwen/qwen3.8-27b');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
-      expect(store.saved, 'a-typed-key');
-      expect(store.savedMarkerModels, 'gemini/gemini-3.5-flash, gemini/gemini-3.7-flash');
-      expect(controller.ai.roles.marker, <String>['gemini/gemini-3.5-flash', 'gemini/gemini-3.7-flash']);
-      expect(find.text('Settings saved. Ready to mark with Gemini (gemini-3.5-flash).'), findsOneWidget);
+      expect(store.savedFields['GROQ_API_KEY'], 'gsk-typed');
+      expect(store.savedFields['MARKLUME_OCR_SERVER'], 'http://127.0.0.1:8000/k/dev');
+      expect(controller.ai.roles.marker, <String>['groq/openai/gpt-oss-120b', 'groq/qwen/qwen3.8-27b']);
+      expect(find.text('Settings saved. Ready to scan and mark.'), findsOneWidget);
     });
 
     testWidgets('checks the first model of every job, as typed', (WidgetTester tester) async {
@@ -397,41 +310,23 @@ void main() {
         settings: RecordingSettingsStore(),
         modelCheck: (AiSettings ai, String model) async {
           checked.add(model);
-          return (ok: !model.startsWith('nvidia/'), message: 'Checked $model.');
+          return (ok: !model.contains('qwen'), message: 'Checked $model.');
         },
       );
       await tester.pumpWidget(ExamCorrectorApp(controller: controller));
 
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('settings-models-reader')), 'server/Qwen/Qwen3-VL-8B-Instruct');
+      await tester.tap(find.byKey(const Key('settings-section-models')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('settings-test-connection')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('settings-test-connection')));
       await tester.pumpAndSettle();
 
-      expect(checked, <String>[ModelRoles.defaults.prep.first, 'server/Qwen/Qwen3-VL-8B-Instruct', fakeMarker]);
-      expect(find.text('Checked server/Qwen/Qwen3-VL-8B-Instruct.'), findsOneWidget);
-      expect(find.byKey(const Key('settings-test-result-prep')), findsOneWidget);
-    });
-
-    testWidgets('marking in the background is switched on and saved', (WidgetTester tester) async {
-      await _sized(tester);
-      final RecordingSettingsStore store = RecordingSettingsStore();
-      final CorrectionController controller = fakeController(settings: store);
-      await tester.pumpWidget(ExamCorrectorApp(controller: controller));
-
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('settings-section-marking')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('settings-background')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      expect(store.savedBackground, isTrue);
-      expect(controller.config.backgroundProcessing, isTrue);
+      expect(checked, <String>[ModelRoles.defaults.prep.first, fakeMarker, ModelRoles.defaults.checker.first]);
+      expect(find.text('Checked ${ModelRoles.defaults.checker.first}.'), findsOneWidget);
+      expect(find.byKey(const Key('settings-test-result-checker')), findsOneWidget);
     });
 
     testWidgets('cancelling changes nothing', (WidgetTester tester) async {
@@ -442,12 +337,14 @@ void main() {
 
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('settings-api-key')), 'discarded');
+      await tester.tap(find.byKey(const Key('settings-section-models')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('settings-groq-key')), 'discarded');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(store.saved, isNull);
-      expect(controller.ai.providers.byId('gemini')!.apiKey, 'test-key');
+      expect(store.savedFields, isEmpty);
+      expect(controller.ai.providers.byId('groq')!.apiKey, 'test-key');
     });
   });
 
@@ -483,7 +380,7 @@ void main() {
       await _chooseBoth(tester);
       await _correct(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('Total marks: 2 / 4'), findsOneWidget);
+      expect(find.byKey(const Key('mark-Q1')), findsOneWidget);
     });
 
     testWidgets('turns glass blur off from Settings at once, and saves the choice', (WidgetTester tester) async {
@@ -508,33 +405,4 @@ void main() {
       expect(find.byType(BackdropFilter), findsNothing, reason: 'the same bars, drawn solid');
     });
   });
-}
-
-/// The first marker is out of its allowance; the backup, asked on its own,
-/// marks.
-class _FirstMarkerOut extends FakeMarker {
-  @override
-  Future<List<QuestionResult>> mark(
-    List<MarkingTask> tasks, {
-    required String guidance,
-    required bool typedAnswerSheet,
-    String? judge,
-    List<String>? models,
-    StageProgress? onProgress,
-    CancellationToken? cancel,
-  }) {
-    if (models == null) {
-      calls++;
-      throw const CorrectionException('No quota left.', quotaExhausted: true);
-    }
-    return super.mark(
-      tasks,
-      guidance: guidance,
-      typedAnswerSheet: typedAnswerSheet,
-      judge: judge,
-      models: models,
-      onProgress: onProgress,
-      cancel: cancel,
-    );
-  }
 }

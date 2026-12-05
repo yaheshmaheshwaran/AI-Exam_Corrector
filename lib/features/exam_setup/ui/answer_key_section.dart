@@ -19,7 +19,23 @@ class AnswerKeySection extends StatelessWidget {
     required this.onRemove,
     required this.onReview,
     this.aiKey,
+    this.writing = false,
+    this.writer = '',
+    this.problem,
+    this.onWrite,
   });
+
+  /// The AI is writing the key now, in the background.
+  final bool writing;
+
+  /// Which model writes it, for the teacher to see.
+  final String writer;
+
+  /// Why writing the key failed last time; null when it did not.
+  final String? problem;
+
+  /// Writes (or retries) the AI key; null when it cannot be written now.
+  final VoidCallback? onWrite;
 
   final TeacherKey? teacherKey;
   final ({int covered, int total, int printed})? coverage;
@@ -69,6 +85,36 @@ class AnswerKeySection extends StatelessWidget {
             _Empty(paperChosen: paperChosen, onChoose: onChoose)
           else
             _Ready(teacherKey: key, coverage: coverage),
+          if (writing) ...<Widget>[
+            const SizedBox(height: 6),
+            _Frame(
+              child: SkeletonLines(
+                lines: 1,
+                label: 'Writing the answer key${writer.isEmpty ? '' : ' with $writer'} — '
+                    'runs in the background, once per exam',
+              ),
+            ),
+          ] else if (problem != null) ...<Widget>[
+            const SizedBox(height: 6),
+            InfoBanner(
+              key: const Key('answer-key-problem'),
+              title: 'The AI key could not be written',
+              body: problem,
+              action: onWrite == null ? null : TextButton(onPressed: onWrite, child: const Text('Try again')),
+              margin: EdgeInsets.zero,
+            ),
+          ] else if (aiKey == null && onWrite != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('answer-key-write'),
+                onPressed: onWrite,
+                icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                label: Text('Write AI key${writer.isEmpty ? '' : ' ($writer)'}'),
+              ),
+            ),
+          ],
           if (aiKey case final ({String writer, bool checked}) ai) ...<Widget>[
             const SizedBox(height: 6),
             Align(

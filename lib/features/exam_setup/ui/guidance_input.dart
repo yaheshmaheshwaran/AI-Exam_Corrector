@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/shared/ui/ui.dart';
 
 /// Optional marking notes from the teacher.
@@ -89,64 +88,6 @@ class GuidanceInput extends StatelessWidget {
                     'the marking points are inferred and shown for you to check.',
             style: context.text.caption,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// How strictly the paper is marked, as its own step in the rail: the
-/// level, what it means, the college's rules, and where moderation stands.
-class MarkingStandardSection extends StatelessWidget {
-  const MarkingStandardSection({
-    super.key,
-    required this.standard,
-    this.onLevel,
-    this.onRules,
-    this.moderation,
-  });
-
-  final MarkingStandard standard;
-  final ValueChanged<MarkingLevel>? onLevel;
-  final VoidCallback? onRules;
-
-  /// Where moderation to the teacher's marking stands.
-  final Widget? moderation;
-
-  @override
-  Widget build(BuildContext context) {
-    final ValueChanged<MarkingLevel>? onLevel = this.onLevel;
-    return RailSection(
-      label: 'Marking standard',
-      trailing: TextButton(
-        key: const Key('marking-rules'),
-        onPressed: onRules,
-        child: const Text('Rules…'),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SegmentedButton<MarkingLevel>(
-            key: const Key('marking-level'),
-            showSelectedIcon: false,
-            expandedInsets: EdgeInsets.zero,
-            segments: <ButtonSegment<MarkingLevel>>[
-              for (final MarkingLevel level in MarkingLevel.values)
-                ButtonSegment<MarkingLevel>(
-                  value: level,
-                  label: Text(level.label),
-                  tooltip: level.description,
-                ),
-            ],
-            selected: <MarkingLevel>{standard.level},
-            onSelectionChanged: onLevel == null ? null : (Set<MarkingLevel> picked) => onLevel(picked.single),
-          ),
-          const SizedBox(height: 8),
-          Text(standard.summary, key: const Key('marking-summary'), style: context.text.caption),
-          if (moderation != null) ...<Widget>[
-            const SizedBox(height: 10),
-            Align(alignment: Alignment.centerLeft, child: moderation!),
-          ],
         ],
       ),
     );

@@ -8,7 +8,6 @@ import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
 import 'package:exam_corrector/marking/exam/teacher_key/teacher_key.dart';
 import 'package:exam_corrector/services/pdf_service.dart';
-import 'package:exam_corrector/services/syllabus/syllabus_reader.dart';
 
 /// Reads a teacher's typed answer key into text: a PDF with a text layer, a
 /// Word document, or a text or Markdown file.
@@ -65,7 +64,7 @@ class DocumentTextReader {
       final Archive archive = ZipDecoder().decodeBytes(await file.readAsBytes());
       final ArchiveFile? document = archive.findFile('word/document.xml');
       if (document == null) throw const AnswerKeyException('This Word file has no document text.');
-      return SyllabusReader.textOfDocumentXml(
+      return textOfDocumentXml(
         XmlDocument.parse(utf8.decode(document.content, allowMalformed: true)),
       );
     } on AnswerKeyException {
@@ -88,5 +87,50 @@ class DocumentTextReader {
     } on FormatException {
       return utf8.decode(await file.readAsBytes(), allowMalformed: true);
     }
+  }
+
+  /// A Word document's text in order: a line per paragraph, and a line per
+  /// table row with its cells separated by tabs.
+  static String textOfDocumentXml(XmlDocument xml) {
+    final List<String> lines = <String>[];
+
+    String paragraph(XmlElement p) {
+      final StringBuffer line = StringBuffer();
+      for (final XmlElement node in p.descendantElements) {
+        switch (node.name.qualified) {
+          case 'w:t':
+            line.write(node.innerText);
+          case 'w:tab':
+            line.write('    ');
+          case 'w:br':
+            line.write('\n');
+        }
+      }
+      return line.toString();
+    }
+
+    void visit(XmlElement element) {
+      switch (element.name.qualified) {
+        case 'w:p':
+          lines.add(paragraph(element));
+        case 'w:tbl':
+          for (final XmlElement row in element.findElements('w:tr')) {
+            lines.add(<String>[
+              for (final XmlElement cell in row.findElements('w:tc'))
+                cell
+                    .findAllElements('w:p')
+                    .map(paragraph)
+                    .map((String t) => t.trim())
+                    .where((String t) => t.isNotEmpty)
+                    .join(' '),
+            ].join('\t'));
+          }
+        default:
+          element.childElements.forEach(visit);
+      }
+    }
+
+    xml.rootElement.childElements.forEach(visit);
+    return lines.join('\n');
   }
 }

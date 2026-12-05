@@ -165,8 +165,8 @@ void main() {
     final List<String> lines = File('${dir.path}/students.csv').readAsLinesSync();
     expect(lines.first, startsWith('Roll no,Name,Subject,Exam,Marks'));
     expect(lines, hasLength(2));
-    expect(lines.first, endsWith('Status,Syllabus badges'));
-    expect(lines.last, allOf(startsWith('21CS047'), endsWith('Not seen,0')));
+    expect(lines.first, endsWith('Answered requests,Status'));
+    expect(lines.last, allOf(startsWith('21CS047'), endsWith(',Not seen')));
   });
 
   testWidgets('the top bar fits a narrow window with every tool in it', (WidgetTester tester) async {

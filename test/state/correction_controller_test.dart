@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:exam_corrector/ai/model_roles.dart';
+import 'package:exam_corrector/ai/providers.dart';
+
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/usage.dart';
 
@@ -152,7 +155,7 @@ void main() {
 
       expect(controller.result, isNull);
       expect(controller.assessment!.answers['Q1']!.text, contains('mitochondrion'));
-      expect(controller.pendingError, 'The free-tier quota has run out.');
+      expect(controller.pendingError, startsWith('The free-tier quota has run out.'));
       expect(controller.job!.failedStage, ProcessingStage.marking);
 
       // Marking again resumes: nothing before marking runs twice.
@@ -170,7 +173,7 @@ void main() {
       await controller.startCorrection();
 
       expect(controller.pendingError, contains('no questions'));
-      expect(controller.statusMessage, 'Correction failed.');
+      expect(controller.statusMessage, 'The run stopped.');
       expect(controller.isBusy, isFalse);
     });
 
@@ -206,7 +209,7 @@ void main() {
       await running;
 
       expect(controller.isProcessing, isFalse);
-      expect(controller.statusMessage, contains('resumes where it stopped'));
+      expect(controller.statusMessage, contains('Scan & mark again continues'));
       expect(controller.result, isNull);
     });
   });
@@ -355,38 +358,38 @@ void main() {
       expect(controller.statusIsError, isTrue, reason: 'no key yet');
 
       await controller.saveSettings(
-        geminiKey: ' new-key ',
-        nvidiaKey: 'nvapi-1',
-        prepModels: 'nvidia/moonshotai/kimi-k3, gemini/gemini-3.5-flash',
-        markerModels: 'gemini/gemini-3.5-flash',
-        serverUrl: 'https://abc.trycloudflare.com/v1/',
+        groqKey: ' new-key ',
+        ocrServer: 'http://127.0.0.1:8000/k/dev',
+        models: const <ModelRole, String>{
+          ModelRole.prep: 'groq/openai/gpt-oss-120b, groq/qwen/qwen3.8-27b',
+          ModelRole.marker: 'groq/openai/gpt-oss-120b',
+        },
         reviewThreshold: 0.8,
         developerMode: true,
       );
 
-      expect(settings.saved, 'new-key');
-      expect(settings.savedNvidia, 'nvapi-1');
-      expect(controller.ai.providers.byId('gemini')!.apiKey, 'new-key');
-      expect(controller.ai.roles.prep, <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.5-flash']);
-      expect(controller.ai.roles.marker, <String>['gemini/gemini-3.5-flash']);
-      expect(controller.ai.providers.byId('server')!.baseUrl, 'https://abc.trycloudflare.com/v1');
+      expect(settings.savedFields[Providers.groqKeyName], 'new-key');
+      expect(controller.ai.providers.byId(Providers.groq)!.apiKey, 'new-key');
+      expect(controller.ai.roles.prep, <String>['groq/openai/gpt-oss-120b', 'groq/qwen/qwen3.8-27b']);
+      expect(controller.ai.roles.marker, <String>['groq/openai/gpt-oss-120b']);
+      expect(controller.ai.ocrServer, 'http://127.0.0.1:8000/k/dev');
       expect(controller.config.reviewThreshold, 0.8);
       expect(controller.config.developerMode, isTrue);
       expect(controller.statusIsError, isFalse);
-      expect(controller.statusMessage, contains('Gemini (gemini-3.5-flash)'));
+      expect(controller.statusMessage, contains('Ready to scan and mark'));
     });
 
     test('a new key brings its own allowance: the old key\'s spent models come back', () async {
       final UsageMonitor usage = UsageMonitor(dailyAllowance: (String model) => true);
       const CorrectionException spent = CorrectionException('out', quotaExhausted: true, dailyQuota: true);
       final CorrectionController controller = fakeController(usage: usage);
-      await controller.saveSettings(geminiKey: 'the-old-key');
+      await controller.saveSettings(groqKey: 'the-old-key');
       usage.failed(usage.started(fakeMarker, 'marking'), spent);
 
       await controller.saveSettings(reviewThreshold: 0.8);
       expect(usage.isExhausted(fakeMarker), isTrue, reason: 'the key did not change');
 
-      await controller.saveSettings(geminiKey: 'a-new-key');
+      await controller.saveSettings(groqKey: 'a-new-key');
       expect(usage.isExhausted(fakeMarker), isFalse);
     });
 
@@ -394,9 +397,9 @@ void main() {
       final CorrectionController controller = fakeController(
         settings: RecordingSettingsStore(throwOnSave: true),
       );
-      await controller.saveSettings(geminiKey: 'x', markerModels: 'gemini/y');
+      await controller.saveSettings(groqKey: 'x', models: const <ModelRole, String>{ModelRole.marker: 'groq/y'});
       expect(controller.pendingError, contains('disk full'));
-      expect(controller.ai.providers.byId('gemini')!.apiKey, 'test-key');
+      expect(controller.ai.providers.byId(Providers.groq)!.apiKey, 'test-key');
       expect(controller.ai.roles.marker.first, fakeMarker);
     });
   });

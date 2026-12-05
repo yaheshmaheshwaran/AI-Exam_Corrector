@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
 import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/model_request.dart';
 import 'package:exam_corrector/ai/model_roles.dart';
-import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/providers.dart';
 import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/core/async/cancellation.dart';
@@ -16,22 +16,18 @@ import 'package:exam_corrector/core/errors/app_exception.dart';
 /// Which allowance a 429 used up.
 enum QuotaWindow { perMinute, perDay, unknown }
 
-/// The one client for every model: Gemini, NVIDIA, a GPU server, Ollama.
+/// The one client for every model, over the OpenAI chat-completions API: a
+/// system message, a user message, and a JSON Schema for the answer. Which
+/// server a model goes to is decided by its name's prefix (`groq/…`).
 ///
-/// They all speak the OpenAI chat-completions API, so one request shape
-/// serves them — a system message, a user message of text and base64 images,
-/// and a JSON Schema for the answer. Which server a model goes to is decided
-/// by its name's prefix (`gemini/…`, `nvidia/…`, `server/…`, `ollama/…`).
-///
-/// A failure another model could survive — a spent allowance, a server not
-/// running or hanging, a missing key — moves down the list of models; a
-/// failure no model would survive stops.
+/// A failure another model could survive — a spent allowance, a server
+/// hanging, a missing key — moves down the list of models; a failure no
+/// model would survive stops.
 class LlmClient implements ModelClient {
   LlmClient(
     this._settings, {
     http.Client? client,
     this.usage,
-    this.health,
     List<Duration> retryDelays = defaultRetryDelays,
     this.maxRetryWait = const Duration(seconds: 75),
     DateTime Function()? clock,
@@ -46,9 +42,9 @@ class LlmClient implements ModelClient {
   final List<Duration> _retryDelays;
   final UsageMonitor? usage;
 
-  /// Which of our own servers are unreachable, so a dead one is skipped while
-  /// another model can answer.
-  final ProviderHealth? health;
+  /// A daily allowance that comes back sooner than this is waited for, not
+  /// treated as spent for the day.
+  static const Duration shortDailyWait = Duration(minutes: 5);
 
   /// The longest a rate limit is waited out before trying the same model.
   final Duration maxRetryWait;
@@ -108,20 +104,21 @@ class LlmClient implements ModelClient {
         quotaExhausted: true,
       );
     }
-    // A server known to be down is not asked while another model can answer;
-    // if every one is down, all are tried anyway — one may be back.
-    final List<String> reachable = <String>[
+    // A provider that hung a few minutes ago is not asked while another
+    // model can answer; if every one is resting, all are tried anyway.
+    final List<String> awake = <String>[
       for (final String model in withQuota)
-        if (!_knownDown(settings, model) && !isResting(model)) model,
+        if (!isResting(model)) model,
     ];
-    final List<String> chain = reachable.isEmpty ? withQuota : reachable;
+    final List<String> chain = awake.isEmpty ? withQuota : awake;
 
     final ModelCall? call = usage?.started(chain.first, request.purpose);
-    // A skipped server is named too: when nothing answers, the teacher needs
-    // to know it is down as much as why the rest failed.
+    // A skipped model is named too: when nothing answers, the teacher needs
+    // to know why each one was not used.
     final List<String> reasons = <String>[
       for (final String model in withQuota)
-        if (!chain.contains(model)) _downReason(settings, model),
+        if (!chain.contains(model))
+          '${settings.providers.of(model)?.label ?? model}: did not answer a few minutes ago (skipped for now).',
     ];
     try {
       for (int index = 0; index < chain.length; index++) {
@@ -143,13 +140,11 @@ class LlmClient implements ModelClient {
             cancel: cancel,
           );
           if (call != null) usage!.succeeded(call);
-          if (provider.selfHosted) health?.markUp(provider.id);
           return ModelResponse(payload: payload, model: model);
         } on CorrectionException catch (error) {
           if (!error.quotaExhausted && !error.transient && !error.modelUnavailable) rethrow;
           final ModelProvider? failed = settings.providers.of(model);
-          if (failed != null && _serverGone(failed, error)) health?.markDown(failed.id, _short(error.message));
-          if (failed != null && !failed.selfHosted && _hung(error)) _restingUntil[failed.id] = _now().add(hungRest);
+          if (failed != null && _hung(error)) _restingUntil[failed.id] = _now().add(hungRest);
           reasons.add('${failed?.label ?? model} ($model): ${_short(error.message)}.');
           if (last) {
             if (reasons.length == 1) rethrow;
@@ -174,29 +169,9 @@ class LlmClient implements ModelClient {
     throw const CorrectionException('No model could serve the request.');
   }
 
-  /// Whether [error] means [provider] should be skipped for a while: it is
-  /// unreachable, or one of our servers still failing after its retries (vLLM
-  /// stopped behind a live tunnel answers 502 to everything). Ollama is never
-  /// skipped for this — it is the last resort, and a busy one recovers.
-  static bool _serverGone(ModelProvider provider, CorrectionException error) =>
-      provider.selfHosted &&
-      (error.unreachable || (error.transient && !error.quotaExhausted && provider.id != Providers.ollama));
-
   /// A hosted provider that accepted the request and never answered.
   static bool _hung(CorrectionException error) =>
       error.modelUnavailable && (error.message.contains('did not start answering') || error.message.contains('took longer than'));
-
-  String _downReason(AiSettings settings, String model) {
-    final ModelProvider? provider = settings.providers.of(model);
-    if (isResting(model)) return '${provider?.label ?? model}: did not answer a few minutes ago (skipped for now).';
-    final String reason = provider == null ? '' : health?.statusOf(provider.id).reason ?? '';
-    return '${provider?.label ?? model}: ${reason.isEmpty ? 'not reachable' : _short(reason)} (skipped).';
-  }
-
-  bool _knownDown(AiSettings settings, String model) {
-    final ModelProvider? provider = settings.providers.of(model);
-    return provider != null && provider.selfHosted && (health?.isDown(provider.id) ?? false);
-  }
 
   /// [message] without a trailing full stop, for joining reasons together.
   static String _short(String message) {
@@ -215,9 +190,7 @@ class LlmClient implements ModelClient {
     }
     if (!provider.isConfigured) {
       throw CorrectionException(
-        provider.needsKey && (provider.apiKey?.isEmpty ?? true)
-            ? '$model needs a ${provider.label} key (${provider.keyName}). Add it in Settings'
-            : '$model needs the address of the ${provider.label} (${provider.addressName}). Add it in Settings',
+        '$model needs a ${provider.label} key (${provider.keyName}). Add it in Settings',
         modelUnavailable: true,
       );
     }
@@ -298,7 +271,6 @@ class LlmClient implements ModelClient {
       throw CorrectionException(
         '${provider.label} took longer than ${_minutes(provider.totalTimeout)} to answer',
         modelUnavailable: true,
-        unreachable: provider.selfHosted,
       );
     } finally {
       unregister?.call();
@@ -332,16 +304,22 @@ class LlmClient implements ModelClient {
         throw CorrectionException(
           '${provider.label} did not start answering within ${_minutes(provider.headerTimeout)}',
           modelUnavailable: true,
-          unreachable: provider.selfHosted,
         );
       }
+      // Every answer — a refusal too — says how much of the allowance is
+      // left; the teacher sees it as a percentage.
+      usage?.sawLimits(model, response.headers);
       if (response.statusCode != 200) {
-        throw errorForStatus(
-            response.statusCode, await response.stream.bytesToString(), response.headers, provider, model);
+        final String body = await response.stream.bytesToString();
+        if (tokensPerDayFrom(body) case final ({int limit, int? used}) day) {
+          usage?.learnedTokensPerDay(model, day.limit, used: day.used);
+        }
+        throw errorForStatus(response.statusCode, body, response.headers, provider, model);
       }
 
-      final ({String text, String? finishReason}) answer =
+      final ({String text, String? finishReason, int tokens}) answer =
           await readStream(response.stream, idleTimeout: provider.idleTimeout, cancel: cancel);
+      usage?.usedTokens(model, answer.tokens);
       switch (answer.finishReason) {
         case 'length':
         case 'max_tokens':
@@ -360,17 +338,13 @@ class LlmClient implements ModelClient {
       rethrow;
     } on TimeoutException {
       throw CorrectionException(
-        '$model stopped responding mid-answer. '
-        '${provider.selfHosted ? 'The model server may be overloaded.' : 'Check your internet connection.'}',
+        '$model stopped responding mid-answer. Check your internet connection.',
         transient: true,
       );
     } on SocketException {
-      // A server that is not running is a reason to try the next model, not
-      // to wait: it will not start by itself.
+      // No connection is a reason to try the next model, not to wait.
       throw CorrectionException(
-        provider.id == Providers.ollama
-            ? 'Ollama is not running on this computer. Open the Ollama app, or run "ollama serve"'
-            : 'Could not reach ${provider.label} at ${provider.baseUrl}',
+        'Could not reach ${provider.label} at ${provider.baseUrl}',
         modelUnavailable: true,
         unreachable: true,
       );
@@ -434,13 +408,14 @@ class LlmClient implements ModelClient {
   /// Reads the server-sent event stream, keeping only the answer: reasoning
   /// arrives on its own field and never reaches the parser, though it does
   /// keep the stream from counting as silent.
-  static Future<({String text, String? finishReason})> readStream(
+  static Future<({String text, String? finishReason, int tokens})> readStream(
     Stream<List<int>> body, {
     required Duration idleTimeout,
     CancellationToken? cancel,
   }) async {
     final StringBuffer text = StringBuffer();
     String? finishReason;
+    int tokens = 0;
     final Stream<String> lines = body.timeout(idleTimeout).transform(utf8.decoder).transform(const LineSplitter());
 
     await for (final String line in lines) {
@@ -460,6 +435,11 @@ class LlmClient implements ModelClient {
       if (decoded['error'] case final Object error) {
         throw CorrectionException('The model server returned an error: ${_messageOf(error)}', transient: true);
       }
+      // The tokens the answer used: OpenAI's `usage`, or Groq's own
+      // `x_groq.usage`, on the last chunk.
+      final Object? used = decoded['usage'] ??
+          (decoded['x_groq'] is Map<String, dynamic> ? (decoded['x_groq'] as Map<String, dynamic>)['usage'] : null);
+      if (used is Map<String, dynamic> && used['total_tokens'] is num) tokens = (used['total_tokens'] as num).toInt();
       final Object? choices = decoded['choices'];
       if (choices is! List || choices.isEmpty || choices.first is! Map<String, dynamic>) continue;
       final Map<String, dynamic> choice = choices.first as Map<String, dynamic>;
@@ -467,7 +447,7 @@ class LlmClient implements ModelClient {
       if (delta is Map<String, dynamic> && delta['content'] is String) text.write(delta['content'] as String);
       if (choice['finish_reason'] case final String reason) finishReason = reason;
     }
-    return (text: text.toString(), finishReason: finishReason);
+    return (text: text.toString(), finishReason: finishReason, tokens: tokens);
   }
 
   /// The JSON in [text]. Reasoning models may put `<think>…</think>` before
@@ -511,9 +491,7 @@ class LlmClient implements ModelClient {
     switch (status) {
       case 404:
         return CorrectionException(
-          provider.id == Providers.ollama
-              ? '$model is not installed. Run "ollama pull ${provider.modelId(model)}" first'
-              : '${provider.label} does not serve $model',
+          '${provider.label} does not serve $model',
           modelUnavailable: true,
         );
       case 413:
@@ -524,19 +502,23 @@ class LlmClient implements ModelClient {
       case 402:
       case 429:
         final Duration? retryAfter = retryAfterFrom(detail, headers);
-        // Our own servers have no allowance: a 429 there means busy.
-        if (provider.selfHosted) {
-          return CorrectionException('${provider.label} is busy.', transient: true, retryAfter: retryAfter);
-        }
         // A per-minute limit clears by itself: wait and retry the same model.
         // A daily allowance does not come back today, so the next model is
         // asked. When the provider does not say which, retry briefly, then
         // move on.
-        final QuotaWindow window = quotaWindow(body);
+        QuotaWindow window = quotaWindow(body);
+        // Groq's daily allowance is a rolling one: when it says the tokens
+        // come back within a few minutes, the script waits for them rather
+        // than stopping for the day.
+        if (window == QuotaWindow.perDay && retryAfter != null && retryAfter <= shortDailyWait) {
+          window = QuotaWindow.perMinute;
+        }
         return CorrectionException(
           rateLimitMessage(provider, model, retryAfter, window: window, freeTier: lower.contains('free')),
           transient: true,
-          retryAfter: retryAfter,
+          // A per-minute limit always clears within the minute: waited out
+          // even when the provider does not say for how long.
+          retryAfter: retryAfter ?? (window == QuotaWindow.perMinute ? const Duration(seconds: 5) : null),
           quotaExhausted: window != QuotaWindow.perMinute,
           dailyQuota: window == QuotaWindow.perDay,
           quotaLimit: window == QuotaWindow.perMinute ? null : quotaLimitFrom(body),
@@ -550,15 +532,6 @@ class LlmClient implements ModelClient {
         }
         return CorrectionException('${provider.label} refused the request: $detail');
     }
-    if (status >= 520 && status <= 530) {
-      // Cloudflare answering for an origin that is gone: the Kaggle notebook
-      // or its tunnel has stopped. It will not come back by retrying.
-      return CorrectionException(
-        '${provider.label} is not reachable: ${ProviderHealth.describeStatus(status, body)}',
-        modelUnavailable: true,
-        unreachable: true,
-      );
-    }
     if (status >= 500) {
       final bool busy = status == 503 ||
           lower.contains('high demand') ||
@@ -567,7 +540,7 @@ class LlmClient implements ModelClient {
       return CorrectionException(
         busy
             ? '$model is busy right now.'
-            : '${provider.label} had a problem (${ProviderHealth.describeStatus(status, body)}). Trying again may work.',
+            : '${provider.label} had a problem (error $status). Trying again may work.',
         transient: true,
       );
     }
@@ -593,6 +566,15 @@ class LlmClient implements ModelClient {
     return message.toString();
   }
 
+  /// The daily token allowance a refusal names, as Groq words it: "on tokens
+  /// per day (TPD): Limit 200000, Used 199500, Requested 1800".
+  static ({int limit, int? used})? tokensPerDayFrom(String body) {
+    final RegExpMatch? m =
+        RegExp(r'tokens per day[^:]*:\s*limit\s*(\d+)(?:,\s*used\s*(\d+))?', caseSensitive: false).firstMatch(body);
+    if (m == null) return null;
+    return (limit: int.parse(m.group(1)!), used: int.tryParse(m.group(2) ?? ''));
+  }
+
   /// The allowance a 429 names — "limit: 20" in the error text, or a
   /// `quotaValue` in its details.
   static int? quotaLimitFrom(String body) {
@@ -601,24 +583,36 @@ class LlmClient implements ModelClient {
     return match == null ? null : int.tryParse(match.group(1)!);
   }
 
-  /// Which quota a 429 hit, from the `quotaId` of each violation Google
-  /// reports (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, …).
+  /// Which allowance a 429 hit, as Groq words it: "on tokens per minute
+  /// (TPM)", "on requests per day (RPD)".
   static QuotaWindow quotaWindow(String body) {
-    final Iterable<String> ids =
-        RegExp(r'"quotaId"\s*:\s*"([^"]+)"').allMatches(body).map((RegExpMatch match) => match.group(1)!);
-    if (ids.any((String id) => id.contains('PerDay'))) return QuotaWindow.perDay;
-    if (ids.any((String id) => id.contains('PerMinute'))) return QuotaWindow.perMinute;
+    final String lower = body.toLowerCase();
+    if (lower.contains('per day') || lower.contains('(tpd)') || lower.contains('(rpd)')) return QuotaWindow.perDay;
+    if (lower.contains('per minute') || lower.contains('(tpm)') || lower.contains('(rpm)')) {
+      return QuotaWindow.perMinute;
+    }
     return QuotaWindow.unknown;
   }
 
-  /// The wait a provider asked for: a `retry-after` header, or "retry in
-  /// 34.7s" in the error text.
+  /// The wait a provider asked for: a `retry-after` header, or "try again
+  /// in 7.66s" / "try again in 1m23.5s" / "try again in 545ms" in the error
+  /// text.
   static Duration? retryAfterFrom(String detail, Map<String, String> headers) {
     final int? header = int.tryParse(headers['retry-after']?.trim() ?? '');
     if (header != null && header > 0) return Duration(seconds: header);
-    final RegExpMatch? match = RegExp(r'retry in ([0-9]+(?:\.[0-9]+)?)s', caseSensitive: false).firstMatch(detail);
-    final double? seconds = match == null ? null : double.tryParse(match.group(1)!);
-    return seconds != null && seconds > 0 ? Duration(seconds: seconds.ceil()) : null;
+    final RegExpMatch? millis =
+        RegExp(r'(?:retry|try again) in ([0-9]+(?:\.[0-9]+)?)ms', caseSensitive: false).firstMatch(detail);
+    if (millis != null) {
+      return Duration(milliseconds: math.max(1, double.parse(millis.group(1)!).ceil()));
+    }
+    final RegExpMatch? match = RegExp(r'(?:retry|try again) in (?:([0-9]+)h)?(?:([0-9]+)m)?([0-9]+(?:\.[0-9]+)?)s',
+            caseSensitive: false)
+        .firstMatch(detail);
+    if (match == null) return null;
+    final double seconds = (int.tryParse(match.group(1) ?? '') ?? 0) * 3600 +
+        (int.tryParse(match.group(2) ?? '') ?? 0) * 60 +
+        (double.tryParse(match.group(3)!) ?? 0);
+    return seconds > 0 ? Duration(seconds: seconds.ceil()) : null;
   }
 
   /// The message in an error body: `{"error": {"message": …}}`, the same in
@@ -663,8 +657,7 @@ class LlmClient implements ModelClient {
       if (response.statusCode != 200) {
         return (
           ok: false,
-          message: '${provider.label} answered with an error '
-              '(${ProviderHealth.describeStatus(response.statusCode, response.body)}).',
+          message: '${provider.label} answered with an error (${response.statusCode}).',
         );
       }
       final Object? data = (jsonDecode(response.body) as Map<String, dynamic>)['data'];
@@ -677,18 +670,14 @@ class LlmClient implements ModelClient {
       if (served.isNotEmpty && !served.contains(id) && !served.contains('$id:latest')) {
         return (
           ok: false,
-          message: provider.id == Providers.ollama
-              ? 'Ollama is running, but $id is not installed. In a terminal, run: ollama pull $id'
-              : '${provider.label} is reachable but does not serve $id.',
+          message: '${provider.label} is reachable but does not serve $id.',
         );
       }
       return (ok: true, message: 'Ready: ${provider.label} serves $id.');
     } on SocketException {
       return (
         ok: false,
-        message: provider.id == Providers.ollama
-            ? 'Ollama is not running on this computer. Open the Ollama app, or run "ollama serve".'
-            : 'Could not reach ${provider.label} at ${provider.baseUrl}.',
+        message: 'Could not reach ${provider.label} at ${provider.baseUrl}.',
       );
     } on TimeoutException {
       return (ok: false, message: '${provider.label} did not answer in time.');

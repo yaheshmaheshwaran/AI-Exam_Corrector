@@ -3,7 +3,7 @@ import 'package:exam_corrector/domain/json_read.dart';
 /// Who is using the application.
 enum AppRole {
   admin('College admin', 'Register your college and approve its teachers.'),
-  teacher('Teacher', 'Mark papers, manage syllabi and publish results.'),
+  teacher('Teacher', 'Mark papers and publish results.'),
   student('Student', 'See your published marks.');
 
   const AppRole(this.label, this.description);

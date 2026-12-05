@@ -1,7 +1,9 @@
 /// Where a model runs: one OpenAI-compatible server.
 ///
-/// Every provider Marklume uses speaks the same chat-completions API, so one
-/// client serves them all; what differs is the address, the key, and how the
+/// Marklume uses one provider, Groq's free tier (chosen 2026-12-04: Gemini's
+/// free tier is off for the teacher's projects, Mistral's free API ended in
+/// November 2026, and NVIDIA's free service took over ten minutes a script).
+/// What differs between providers is the address, the key, and how the
 /// server behaves — whether it holds an answer to a JSON Schema, how long it
 /// may stay silent, whether its allowance is a day's.
 class ModelProvider {
@@ -11,9 +13,6 @@ class ModelProvider {
     required this.baseUrl,
     this.apiKey,
     this.keyName,
-    this.addressName,
-    this.selfHosted = false,
-    this.needsKey = true,
     this.jsonSchema = true,
     this.sendsEffort = false,
     this.dailyAllowance = false,
@@ -23,8 +22,8 @@ class ModelProvider {
     this.totalTimeout = const Duration(minutes: 15),
   });
 
-  /// The prefix that names it in a model name: `gemini` in
-  /// `gemini/gemini-3.5-flash`.
+  /// The prefix that names it in a model name: `groq` in
+  /// `groq/openai/gpt-oss-120b`.
   final String id;
 
   /// What the teacher calls it.
@@ -34,14 +33,8 @@ class ModelProvider {
   final String? baseUrl;
   final String? apiKey;
 
-  /// The setting that holds its key, and its address, for messages.
+  /// The setting that holds its key, for messages.
   final String? keyName;
-  final String? addressName;
-
-  /// On our own hardware (Kaggle, this computer): a 429 means busy, never
-  /// out of allowance, and a server that stops answering is skipped a while.
-  final bool selfHosted;
-  final bool needsKey;
 
   /// Whether it accepts `response_format: json_schema`; otherwise it is asked
   /// for a JSON object, with the schema written into the instruction.
@@ -64,12 +57,11 @@ class ModelProvider {
   /// How long it may stay silent mid-answer.
   final Duration idleTimeout;
 
-  /// How long one answer may take in all. A server that hangs — streams a
-  /// little, then nothing, or keeps a connection open without answering — is
-  /// left for the next model instead of waited on.
+  /// How long one answer may take in all. A server that hangs is given up on
+  /// rather than waited on.
   final Duration totalTimeout;
 
-  bool get isConfigured => (baseUrl?.isNotEmpty ?? false) && (!needsKey || (apiKey?.isNotEmpty ?? false));
+  bool get isConfigured => (baseUrl?.isNotEmpty ?? false) && (apiKey?.isNotEmpty ?? false);
 
   /// The model's name on the server: [model] without this provider's prefix.
   String modelId(String model) => model.startsWith('$id/') ? model.substring(id.length + 1) : model;
@@ -77,8 +69,8 @@ class ModelProvider {
 
 /// A model name split into its provider and the server's own name for it.
 ///
-/// Only the first slash separates them: `nvidia/moonshotai/kimi-k3` is
-/// `moonshotai/kimi-k3` on NVIDIA.
+/// Only the first slash separates them: `groq/openai/gpt-oss-120b` is
+/// `openai/gpt-oss-120b` on Groq.
 ({String provider, String model})? parseModelName(String name) {
   final String trimmed = name.trim();
   final int slash = trimmed.indexOf('/');
@@ -92,23 +84,9 @@ class Providers {
 
   final Map<String, ModelProvider> _byId;
 
-  static const String gemini = 'gemini';
-  static const String nvidia = 'nvidia';
-  static const String server = 'server';
-  static const String ollama = 'ollama';
-
-  static const String geminiKeyName = 'GEMINI_API_KEY';
-  static const String googleKeyName = 'GOOGLE_API_KEY';
-  static const String nvidiaKeyName = 'NVIDIA_API_KEY';
-  static const String serverAddressName = 'EXAM_CORRECTOR_MODEL_SERVER_URL';
-  static const String serverKeyName = 'EXAM_CORRECTOR_MODEL_SERVER_KEY';
-  static const String ollamaAddressName = 'EXAM_CORRECTOR_OLLAMA_URL';
-  static const String geminiAddressName = 'EXAM_CORRECTOR_GEMINI_URL';
-  static const String nvidiaAddressName = 'EXAM_CORRECTOR_NVIDIA_URL';
-
-  static const String defaultGeminiUrl = 'https://generativelanguage.googleapis.com/v1beta/openai';
-  static const String defaultNvidiaUrl = 'https://integrate.api.nvidia.com/v1';
-  static const String defaultOllamaUrl = 'http://localhost:11434/v1';
+  static const String groq = 'groq';
+  static const String groqKeyName = 'GROQ_API_KEY';
+  static const String defaultGroqUrl = 'https://api.groq.com/openai/v1';
 
   /// Every provider, configured or not, in a fixed order.
   Iterable<ModelProvider> get all => _byId.values;
@@ -123,75 +101,22 @@ class Providers {
 
   /// Builds every provider from settings; [read] returns null for a setting
   /// that is not there.
-  static Providers fromSettings(String? Function(String key) read) {
-    String? address(String key, [String? fallback]) => _trimmed(read(key)) ?? fallback;
-    return Providers(<String, ModelProvider>{
-      gemini: ModelProvider(
-        id: gemini,
-        label: 'Gemini',
-        baseUrl: address(geminiAddressName, defaultGeminiUrl),
-        apiKey: read(geminiKeyName) ?? read(googleKeyName),
-        keyName: geminiKeyName,
-        sendsEffort: true,
-        dailyAllowance: true,
-        maxAnswerTokens: 65536,
-        headerTimeout: const Duration(seconds: 120),
-        // Gemini sends nothing while it thinks, which on a marking request
-        // can be minutes.
-        idleTimeout: const Duration(seconds: 300),
-        totalTimeout: const Duration(minutes: 15),
-      ),
-      nvidia: ModelProvider(
-        id: nvidia,
-        label: 'NVIDIA',
-        baseUrl: address(nvidiaAddressName, defaultNvidiaUrl),
-        apiKey: read(nvidiaKeyName),
-        keyName: nvidiaKeyName,
-        // Its free endpoints accept a JSON object but not every schema.
-        jsonSchema: false,
-        // A hidden daily limit: once refused twice, rest until tomorrow.
-        dailyAllowance: true,
-        maxAnswerTokens: 32768,
-        // The free endpoints are known to hang; a short leash lets the next
-        // model take over instead of the run stalling.
-        headerTimeout: const Duration(seconds: 60),
-        idleTimeout: const Duration(seconds: 90),
-        totalTimeout: const Duration(minutes: 10),
-      ),
-      server: ModelProvider(
-        id: server,
-        label: 'GPU server',
-        baseUrl: address(serverAddressName),
-        apiKey: read(serverKeyName),
-        keyName: serverKeyName,
-        addressName: serverAddressName,
-        selfHosted: true,
-        needsKey: false,
-        idleTimeout: const Duration(seconds: 300),
-        totalTimeout: const Duration(minutes: 30),
-      ),
-      ollama: ModelProvider(
-        id: ollama,
-        label: 'This computer (Ollama)',
-        baseUrl: address(ollamaAddressName, defaultOllamaUrl),
-        addressName: ollamaAddressName,
-        selfHosted: true,
-        needsKey: false,
-        // A laptop sends nothing until it has loaded the model and read the
-        // prompt, which can take minutes.
-        headerTimeout: const Duration(minutes: 10),
-        idleTimeout: const Duration(minutes: 10),
-        totalTimeout: const Duration(minutes: 60),
-      ),
-    });
-  }
-
-  static String? _trimmed(String? value) {
-    if (value == null) return null;
-    String url = value.trim();
-    while (url.endsWith('/')) {
-      url = url.substring(0, url.length - 1);
-    }
-    return url.isEmpty ? null : url;
-  }
+  static Providers fromSettings(String? Function(String key) read) => Providers(<String, ModelProvider>{
+        groq: ModelProvider(
+          id: groq,
+          label: 'Groq',
+          baseUrl: defaultGroqUrl,
+          apiKey: read(groqKeyName),
+          keyName: groqKeyName,
+          // The free tier counts tokens per day as well as requests, and
+          // tokens per minute: a per-minute limit is waited out, a daily one
+          // waits for tomorrow.
+          dailyAllowance: true,
+          jsonSchema: false,
+          maxAnswerTokens: 8192,
+          headerTimeout: const Duration(seconds: 60),
+          idleTimeout: const Duration(seconds: 60),
+          totalTimeout: const Duration(minutes: 5),
+        ),
+      });
 }

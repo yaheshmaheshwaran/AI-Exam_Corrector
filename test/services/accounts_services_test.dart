@@ -226,13 +226,11 @@ void main() {
         'open_requests': 1,
         'accepted_requests': 0,
         'declined_requests': 2,
-        'badges': 1,
       };
       final StudentStatus status = SupabaseResultsRepository.statusFrom(overview);
       expect(status.resultId, '7');
       expect(status.openRequests, 1);
       expect(status.declinedRequests, 2);
-      expect(status.badges, 1);
     });
   });
 

@@ -37,10 +37,6 @@ class AccountException extends AppException {
   final bool offline;
 }
 
-/// A syllabus file could not be read or understood.
-class SyllabusException extends AppException {
-  const SyllabusException(super.message);
-}
 
 /// The teacher's answer key file could not be read.
 class AnswerKeyException extends AppException {

@@ -10,7 +10,6 @@ void main() {
     test('falls back to defaults when nothing is set', () {
       final AppConfig config = AppConfig.fromMap(const <String, String>{});
       expect(config.reviewThreshold, AppConstants.defaultReviewThreshold);
-      expect(config.backgroundProcessing, isFalse);
       expect(config.developerMode, isFalse);
       expect(config.cacheEnabled, isTrue);
       expect(config.warnings, isEmpty);
@@ -18,15 +17,13 @@ void main() {
 
     test('reads overrides, and real environment variables win over saved settings and .env', () {
       final AppConfig config = AppConfig.fromMap(
-        const <String, String>{AppConfig.backgroundName: 'yes'},
+        const <String, String>{AppConfig.developerModeName: 'yes'},
         fallback: const <String, String>{
-          AppConfig.backgroundName: 'false',
+          AppConfig.developerModeName: 'false',
           AppConfig.reviewThresholdName: '0.85',
-          AppConfig.developerModeName: 'on',
           AppConfig.cacheName: '0',
         },
       );
-      expect(config.backgroundProcessing, isTrue);
       expect(config.reviewThreshold, 0.85);
       expect(config.developerMode, isTrue);
       expect(config.cacheEnabled, isFalse);
@@ -35,10 +32,10 @@ void main() {
     test('a value that cannot be used never stops the app: it is named and defaulted', () {
       final AppConfig config = AppConfig.fromMap(const <String, String>{
         AppConfig.reviewThresholdName: '1.5',
-        AppConfig.backgroundName: 'sometimes',
+        AppConfig.developerModeName: 'sometimes',
       });
       expect(config.reviewThreshold, AppConstants.defaultReviewThreshold);
-      expect(config.backgroundProcessing, isFalse);
+      expect(config.developerMode, isFalse);
       expect(config.warnings, hasLength(2));
     });
 

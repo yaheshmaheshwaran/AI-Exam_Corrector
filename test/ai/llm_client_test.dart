@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -11,45 +9,41 @@ import 'package:exam_corrector/ai/ai_settings.dart';
 import 'package:exam_corrector/ai/llm_client.dart';
 import 'package:exam_corrector/ai/model_request.dart';
 import 'package:exam_corrector/ai/model_roles.dart';
-import 'package:exam_corrector/ai/provider_health.dart';
 import 'package:exam_corrector/ai/providers.dart';
 import 'package:exam_corrector/ai/usage.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 
-const Map<String, String> _keys = <String, String>{
-  Providers.geminiKeyName: 'g-key',
-  Providers.nvidiaKeyName: 'n-key',
-  Providers.serverAddressName: 'http://gpu.local:8000/v1/',
-  Providers.serverKeyName: 'secret',
-};
+const String _marker = 'groq/openai/gpt-oss-120b';
+const String _checker = 'groq/qwen/qwen3.8-27b';
+
+const Map<String, String> _keys = <String, String>{Providers.groqKeyName: 'gsk-key'};
 
 AiSettings _settings({Map<String, String> values = _keys, int retries = 0}) =>
     AiSettings.fromMap(values, fallback: <String, String>{AiSettings.retriesName: '$retries'});
 
-/// [settings] with one provider replaced, for timeouts a test can wait out.
-AiSettings _with(AiSettings settings, ModelProvider replacement) => settings.copyWith(
-      providers: Providers(<String, ModelProvider>{
-        for (final ModelProvider p in settings.providers.all) p.id: p.id == replacement.id ? replacement : p,
-      }),
-    );
-
-ModelProvider _fast(ModelProvider p, {Duration? header, Duration? idle, Duration? total}) => ModelProvider(
-      id: p.id,
-      label: p.label,
-      baseUrl: p.baseUrl,
-      apiKey: p.apiKey,
-      keyName: p.keyName,
-      addressName: p.addressName,
-      selfHosted: p.selfHosted,
-      needsKey: p.needsKey,
-      jsonSchema: p.jsonSchema,
-      sendsEffort: p.sendsEffort,
-      dailyAllowance: p.dailyAllowance,
-      maxAnswerTokens: p.maxAnswerTokens,
-      headerTimeout: header ?? p.headerTimeout,
-      idleTimeout: idle ?? p.idleTimeout,
-      totalTimeout: total ?? p.totalTimeout,
-    );
+/// [settings] with Groq's time limits shortened, for timeouts a test can wait
+/// out.
+AiSettings _fast(AiSettings settings, {Duration? header, Duration? total}) {
+  final ModelProvider p = settings.providers.byId(Providers.groq)!;
+  return settings.copyWith(
+    providers: Providers(<String, ModelProvider>{
+      Providers.groq: ModelProvider(
+        id: p.id,
+        label: p.label,
+        baseUrl: p.baseUrl,
+        apiKey: p.apiKey,
+        keyName: p.keyName,
+        jsonSchema: p.jsonSchema,
+        sendsEffort: p.sendsEffort,
+        dailyAllowance: p.dailyAllowance,
+        maxAnswerTokens: p.maxAnswerTokens,
+        headerTimeout: header ?? p.headerTimeout,
+        idleTimeout: p.idleTimeout,
+        totalTimeout: total ?? p.totalTimeout,
+      ),
+    }),
+  );
+}
 
 const Map<String, Object?> _schema = <String, Object?>{
   'type': 'object',
@@ -59,13 +53,12 @@ const Map<String, Object?> _schema = <String, Object?>{
   'required': <String>['marks'],
 };
 
-ModelRequest _request({int maxTokens = 8000, String effort = 'high'}) => ModelRequest(
+ModelRequest _request({int maxTokens = 4000}) => ModelRequest(
       purpose: 'marking',
       systemInstruction: 'You mark exams.',
-      parts: <ContentPart>[const TextPart('QUESTION 1'), ImagePart(Uint8List.fromList(<int>[1, 2, 3]))],
+      parts: const <ContentPart>[TextPart('Question 11 (2 marks)')],
       schema: _schema,
       maxTokens: maxTokens,
-      effort: effort,
       truncationHint: 'Too long.',
     );
 
@@ -78,7 +71,7 @@ Stream<List<int>> _sse(String text, {String finish = 'stop'}) {
         ],
       };
   final List<Map<String, Object?>> events = <Map<String, Object?>>[
-    chunk(<String, Object?>{'reasoning_content': 'thinking about it'}),
+    chunk(<String, Object?>{'reasoning': 'thinking about it'}),
     chunk(<String, Object?>{'content': text.substring(0, text.length ~/ 2)}),
     chunk(<String, Object?>{'content': text.substring(text.length ~/ 2)}),
     chunk(<String, Object?>{}, finish),
@@ -93,11 +86,23 @@ http.StreamedResponse _ok(String text, {String finish = 'stop'}) =>
 http.StreamedResponse _status(int status, String body, {Map<String, String> headers = const <String, String>{}}) =>
     http.StreamedResponse(Stream<List<int>>.value(utf8.encode(body)), status, headers: headers);
 
+/// Groq's 429, as it words a per-minute or a daily limit.
+String _groqLimit({required bool daily}) => jsonEncode(<String, Object?>{
+      'error': <String, Object?>{
+        'message': daily
+            ? 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_x` service tier `on_demand` '
+                'on tokens per day (TPD): Limit 200000, Used 199500, Requested 1800. Please try again in 7m12.5s.'
+            : 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_x` service tier `on_demand` '
+                'on tokens per minute (TPM): Limit 8000, Used 7200, Requested 1500. Please try again in 3.75s.',
+        'type': 'tokens',
+        'code': 'rate_limit_exceeded',
+      },
+    });
+
 LlmClient _client(
   Future<http.StreamedResponse> Function(http.BaseRequest request, Map<String, dynamic> body) handler, {
   AiSettings? settings,
   UsageMonitor? usage,
-  ProviderHealth? health,
 }) {
   final AiSettings resolved = settings ?? _settings();
   return LlmClient(
@@ -105,7 +110,6 @@ LlmClient _client(
     retryDelays: const <Duration>[],
     maxRetryWait: Duration.zero,
     usage: usage,
-    health: health,
     client: MockClient.streaming((http.BaseRequest request, http.ByteStream body) async {
       final String text = await body.bytesToString();
       return handler(request, text.isEmpty ? <String, dynamic>{} : jsonDecode(text) as Map<String, dynamic>);
@@ -115,7 +119,7 @@ LlmClient _client(
 
 void main() {
   group('the request', () {
-    test('Gemini: one chat-completions request with images, schema, effort and no prefix', () async {
+    test('one chat-completions request to Groq: a JSON object, no effort, the schema in the instruction', () async {
       late http.BaseRequest raw;
       late Map<String, dynamic> sent;
       final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
@@ -124,53 +128,31 @@ void main() {
         return _ok('{"marks": 2}');
       });
 
-      final ModelResponse response = await client.requestJson(_request(), models: <String>['gemini/gemini-3.8-flash']);
+      final ModelResponse response = await client.requestJson(_request(), models: <String>[_marker]);
 
       expect(response.payload, <String, Object?>{'marks': 2});
-      expect(response.model, 'gemini/gemini-3.8-flash');
-      expect(raw.url.toString(), '${Providers.defaultGeminiUrl}/chat/completions');
-      expect(raw.headers['authorization'], 'Bearer g-key');
-      expect(sent['model'], 'gemini-3.8-flash');
+      expect(response.model, _marker);
+      expect(raw.url.toString(), '${Providers.defaultGroqUrl}/chat/completions');
+      expect(raw.headers['authorization'], 'Bearer gsk-key');
+      expect(sent['model'], 'openai/gpt-oss-120b', reason: 'the model keeps its own slash');
       expect(sent['temperature'], 0);
-      expect(sent['reasoning_effort'], 'high');
-      expect((sent['response_format'] as Map<String, dynamic>)['type'], 'json_schema');
+      expect(sent['response_format'], <String, Object?>{'type': 'json_object'});
+      expect(sent.containsKey('reasoning_effort'), isFalse);
       final List<dynamic> messages = sent['messages'] as List<dynamic>;
       expect((messages.first as Map<String, dynamic>)['content'], contains('"required":["marks"]'));
       final List<dynamic> content = (messages.last as Map<String, dynamic>)['content'] as List<dynamic>;
-      expect(content.first, <String, Object?>{'type': 'text', 'text': 'QUESTION 1'});
-      expect(((content.last as Map<String, dynamic>)['image_url'] as Map<String, dynamic>)['url'],
-          'data:image/png;base64,AQID');
-    });
-
-    test('NVIDIA: the model keeps its own slash, gets a JSON object, and no effort', () async {
-      late http.BaseRequest raw;
-      late Map<String, dynamic> sent;
-      final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        raw = request;
-        sent = body;
-        return _ok('{"marks": 1}');
-      });
-
-      await client.requestJson(_request(), models: <String>['nvidia/moonshotai/kimi-k3']);
-
-      expect(raw.url.toString(), '${Providers.defaultNvidiaUrl}/chat/completions');
-      expect(raw.headers['authorization'], 'Bearer n-key');
-      expect(sent['model'], 'moonshotai/kimi-k3');
-      expect(sent['response_format'], <String, Object?>{'type': 'json_object'});
-      expect(sent.containsKey('reasoning_effort'), isFalse);
+      expect(content.single, <String, Object?>{'type': 'text', 'text': 'Question 11 (2 marks)'});
     });
 
     test('a model name splits at its first slash only', () {
-      expect(parseModelName('nvidia/moonshotai/kimi-k3'), (provider: 'nvidia', model: 'moonshotai/kimi-k3'));
-      expect(parseModelName('gemini-3.6-flash'), isNull);
-      expect(parseModelName('server/'), isNull);
+      expect(parseModelName(_marker), (provider: 'groq', model: 'openai/gpt-oss-120b'));
+      expect(parseModelName('gpt-oss-120b'), isNull);
+      expect(parseModelName('groq/'), isNull);
     });
 
-    test('answers are sized to what each server allows, and a cap wins', () {
-      final Providers providers = _settings().providers;
-      ModelProvider p(String id) => providers.byId(id)!;
-      expect(LlmClient.requestBody(p('gemini'), 'gemini/x', _request(maxTokens: 32000))['max_tokens'], 32000);
-      expect(LlmClient.requestBody(p('server'), 'server/x', _request(maxTokens: 32000))['max_tokens'], 8192);
+    test('answers are sized to what Groq allows, and a cap wins', () {
+      final ModelProvider groq = _settings().providers.byId(Providers.groq)!;
+      expect(LlmClient.requestBody(groq, _marker, _request(maxTokens: 32000))['max_tokens'], 8192);
       final ModelRequest capped = ModelRequest(
         purpose: 'reading',
         systemInstruction: '',
@@ -180,7 +162,7 @@ void main() {
         answerCap: 500,
         enforceSchema: false,
       );
-      final Map<String, Object?> body = LlmClient.requestBody(p('server'), 'server/x', capped);
+      final Map<String, Object?> body = LlmClient.requestBody(groq, _marker, capped);
       expect(body['max_tokens'], 500);
       expect(body.containsKey('response_format'), isFalse);
       expect(body['messages'] as List<dynamic>, hasLength(1));
@@ -202,7 +184,7 @@ void main() {
         return _ok(calls == 1 ? 'The student gets two marks.' : '{"marks": 2}');
       });
 
-      final ModelResponse response = await client.requestJson(_request(), models: <String>['gemini/gemini-3.8-flash']);
+      final ModelResponse response = await client.requestJson(_request(), models: <String>[_marker]);
 
       expect(calls, 2);
       expect(response.payload, <String, Object?>{'marks': 2});
@@ -213,263 +195,152 @@ void main() {
           _client((http.BaseRequest request, Map<String, dynamic> body) async => _ok('{"marks"', finish: 'length'));
 
       await expectLater(
-        client.requestJson(_request(), models: <String>['gemini/gemini-3.8-flash']),
+        client.requestJson(_request(), models: <String>[_marker]),
         throwsA(isA<CorrectionException>().having((CorrectionException e) => e.truncated, 'truncated', isTrue)),
       );
     });
   });
 
   group('moving down the list', () {
-    test('Ollama not running: the next model answers', () async {
-      final List<String> asked = <String>[];
-      final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        asked.add(body['model'] as String);
-        if (request.url.host == 'localhost') throw const SocketException('Connection refused');
-        return _ok('{"marks": 0}');
-      });
-
-      final ModelResponse response = await client.requestJson(
-        _request(),
-        models: <String>['ollama/qwen3-vl:8b', 'server/Qwen/Qwen3-VL-8B-Instruct'],
-      );
-
-      expect(asked, <String>['qwen3-vl:8b', 'Qwen/Qwen3-VL-8B-Instruct']);
-      expect(response.model, 'server/Qwen/Qwen3-VL-8B-Instruct');
-    });
-
-    test('a provider without its key is skipped, and named when nothing answers', () async {
-      final AiSettings noNvidia = _settings(values: const <String, String>{Providers.geminiKeyName: 'g-key'});
-      final LlmClient answering = _client(
+    test('without the key, it says which key to add', () async {
+      final LlmClient client = _client(
         (http.BaseRequest request, Map<String, dynamic> body) async => _ok('{"marks": 1}'),
-        settings: noNvidia,
-      );
-      final ModelResponse response = await answering.requestJson(
-        _request(),
-        models: <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.8-flash'],
-      );
-      expect(response.model, 'gemini/gemini-3.8-flash');
-
-      final LlmClient failing = _client(
-        (http.BaseRequest request, Map<String, dynamic> body) async => _status(503, '{"error":{"message":"overloaded"}}'),
-        settings: noNvidia,
+        settings: _settings(values: const <String, String>{}),
       );
       await expectLater(
-        failing.requestJson(_request(), models: <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.8-flash']),
-        throwsA(isA<CorrectionException>().having(
-          (CorrectionException e) => e.message,
-          'message',
-          allOf(contains(Providers.nvidiaKeyName), contains('busy')),
-        )),
+        client.requestJson(_request(), models: <String>[_marker]),
+        throwsA(isA<CorrectionException>()
+            .having((CorrectionException e) => e.message, 'message', contains(Providers.groqKeyName))),
       );
     });
 
-    test('a server that never starts answering is left for the next model', () async {
-      final AiSettings settings = _with(
-        _settings(),
-        _fast(_settings().providers.byId('nvidia')!, header: const Duration(milliseconds: 50)),
-      );
+    test('a model that never starts answering is left for the next', () async {
       final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        if (request.url.host == 'integrate.api.nvidia.com') return Completer<http.StreamedResponse>().future;
+        if (body['model'] == 'openai/gpt-oss-120b') return Completer<http.StreamedResponse>().future;
         return _ok('{"marks": 4}');
-      }, settings: settings);
+      }, settings: _fast(_settings(), header: const Duration(milliseconds: 50)));
 
-      final ModelResponse response = await client.requestJson(
-        _request(),
-        models: <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.8-flash'],
-      );
+      final ModelResponse response = await client.requestJson(_request(), models: <String>[_marker, _checker]);
 
-      expect(response.model, 'gemini/gemini-3.8-flash');
-    });
-
-    test('a hosted provider that hung is left alone for a while, then asked again', () async {
-      DateTime now = DateTime(2026, 10, 6, 12);
-      final AiSettings settings = _with(
-        _settings(),
-        _fast(_settings().providers.byId('nvidia')!, header: const Duration(milliseconds: 30)),
-      );
-      final List<String> hosts = <String>[];
-      final LlmClient client = LlmClient(
-        () => settings,
-        retryDelays: const <Duration>[],
-        clock: () => now,
-        client: MockClient.streaming((http.BaseRequest request, http.ByteStream body) async {
-          await body.drain<void>();
-          hosts.add(request.url.host);
-          if (request.url.host == 'integrate.api.nvidia.com') return Completer<http.StreamedResponse>().future;
-          return _ok('{"marks": 1}');
-        }),
-      );
-      const List<String> chain = <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.8-flash'];
-
-      await client.requestJson(_request(), models: chain);
-      expect(client.isResting('nvidia/z-ai/glm-5.3'), isTrue, reason: 'the whole provider rests');
-
-      hosts.clear();
-      await client.requestJson(_request(), models: chain);
-      expect(hosts, <String>['generativelanguage.googleapis.com']);
-
-      now = now.add(LlmClient.hungRest + const Duration(seconds: 1));
-      hosts.clear();
-      await client.requestJson(_request(), models: chain);
-      expect(hosts.first, 'integrate.api.nvidia.com');
+      expect(response.model, _checker);
     });
 
     test('an answer that stalls mid-way is left once its time is up', () async {
-      final AiSettings settings = _with(
-        _settings(),
-        _fast(_settings().providers.byId('nvidia')!, total: const Duration(milliseconds: 80)),
-      );
       final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        if (request.url.host == 'integrate.api.nvidia.com') {
+        if (body['model'] == 'openai/gpt-oss-120b') {
           // Starts answering, then keeps the connection open without a word.
           final StreamController<List<int>> stalled = StreamController<List<int>>();
-          stalled.add(utf8.encode('data: {"choices":[{"delta":{"reasoning_content":"…"}}]}\n\n'));
+          stalled.add(utf8.encode('data: {"choices":[{"delta":{"reasoning":"…"}}]}\n\n'));
           addTearDown(stalled.close);
           return http.StreamedResponse(stalled.stream, 200);
         }
         return _ok('{"marks": 5}');
-      }, settings: settings);
+      }, settings: _fast(_settings(), total: const Duration(milliseconds: 80)));
 
       final List<String> progress = <String>[];
       final ModelResponse response = await client.requestJson(
         _request(),
-        models: <String>['nvidia/moonshotai/kimi-k3', 'gemini/gemini-3.8-flash'],
+        models: <String>[_marker, _checker],
         onProgress: progress.add,
       );
 
-      expect(response.model, 'gemini/gemini-3.8-flash');
+      expect(response.model, _checker);
       expect(progress.single, contains('took longer than'));
     });
   });
 
-  group('allowances', () {
-    String violation(String quotaId) => jsonEncode(<Object?>[
-          <String, Object?>{
-            'error': <String, Object?>{
-              'code': 429,
-              'message': 'Quota exceeded for metric generate_content_free_tier_requests, limit: 20. '
-                  'Please retry in 12.5s.',
-              'details': <Object?>[
-                <String, Object?>{
-                  'violations': <Object?>[
-                    <String, Object?>{'quotaId': quotaId, 'quotaValue': '20'},
-                  ],
-                },
-              ],
-            },
-          },
-        ]);
+  group("Groq's allowances", () {
+    test('a per-minute token limit waits and retries the same model', () async {
+      int calls = 0;
+      final UsageMonitor usage = UsageMonitor();
+      final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
+        calls++;
+        if (calls <= 3) return _status(429, _groqLimit(daily: false));
+        return _ok('{"marks": 2}');
+      }, settings: _settings(retries: 1), usage: usage);
 
-    test("Gemini's daily allowance moves on and is remembered until the reset", () async {
-      final DateTime now = DateTime.utc(2026, 10, 6, 10);
-      final UsageMonitor usage = UsageMonitor(clock: () => now, dailyAllowance: (String m) => m.startsWith('gemini/'));
+      final ModelResponse response = await client.requestJson(_request(), models: <String>[_marker]);
+
+      expect(calls, 4, reason: 'waited out more often than an error is retried');
+      expect(response.model, _marker);
+      expect(usage.isExhausted(_marker), isFalse, reason: 'a minute is not a day');
+    });
+
+    test('a daily limit moves to the next model and is remembered', () async {
+      final DateTime now = DateTime.utc(2026, 12, 4, 10);
+      final UsageMonitor usage = UsageMonitor(clock: () => now, dailyAllowance: (String m) => m.startsWith('groq/'));
       final List<String> asked = <String>[];
       final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
         asked.add(body['model'] as String);
-        if (body['model'] == 'gemini-3.8-flash') {
-          return _status(429, violation('GenerateRequestsPerDayPerProjectPerModel-FreeTier'));
-        }
+        if (body['model'] == 'openai/gpt-oss-120b') return _status(429, _groqLimit(daily: true));
         return _ok('{"marks": 1}');
       }, usage: usage, settings: _settings(retries: 2));
 
-      final ModelResponse response = await client.requestJson(
-        _request(),
-        models: <String>['gemini/gemini-3.8-flash', 'nvidia/moonshotai/kimi-k3'],
-      );
+      final ModelResponse response = await client.requestJson(_request(), models: <String>[_marker, _checker]);
 
-      expect(response.model, 'nvidia/moonshotai/kimi-k3');
-      expect(asked, <String>['gemini-3.8-flash', 'moonshotai/kimi-k3']);
-      expect(usage.exhaustedUntil('gemini/gemini-3.8-flash'), UsageMonitor.nextQuotaReset(now));
-      expect(usage.today['gemini/gemini-3.8-flash']!.limit, 20);
+      expect(response.model, _checker);
+      expect(asked, <String>['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']);
+      expect(usage.isExhausted(_marker), isTrue);
     });
 
-    test('a per-minute limit waits and retries the same model', () async {
-      int calls = 0;
+    test('a daily allowance that comes back within minutes is waited for, not spent', () {
+      final ModelProvider groq = _settings().providers.byId(Providers.groq)!;
+      final CorrectionException soon = LlmClient.errorForStatus(
+          429,
+          '{"error":{"message":"Rate limit reached on tokens per day (TPD): Limit 200000. Please try again in 1m52s."}}',
+          const <String, String>{},
+          groq,
+          _marker);
+      expect(soon.quotaExhausted, isFalse);
+      expect(soon.retryAfter, const Duration(seconds: 112));
+    });
+
+    test('the limits Groq states and the tokens an answer used are recorded', () async {
+      final UsageMonitor usage = UsageMonitor();
       final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        calls++;
-        if (calls == 1) return _status(429, violation('GenerateRequestsPerMinutePerProjectPerModel-FreeTier'));
-        return _ok('{"marks": 2}');
-      }, settings: _settings(retries: 2));
+        final String used = 'data: ${jsonEncode(<String, Object?>{
+          'choices': <Object?>[],
+          'x_groq': <String, Object?>{
+            'usage': <String, Object?>{'total_tokens': 1234},
+          },
+        })}\n\n';
+        final List<int> stream = <int>[
+          ...await _sse('{"marks": 1}').expand((List<int> b) => b).toList(),
+        ];
+        final String text = utf8.decode(stream).replaceFirst('data: [DONE]', '${used}data: [DONE]');
+        return http.StreamedResponse(Stream<List<int>>.value(utf8.encode(text)), 200, headers: const <String, String>{
+          'x-ratelimit-limit-requests': '1000',
+          'x-ratelimit-remaining-requests': '999',
+        });
+      }, usage: usage);
+      await client.requestJson(_request(), models: <String>[_marker]);
+      expect(usage.limitsOf(_marker)!.requestsLeft, 999);
+      expect(usage.today[_marker]!.tokens, 1234);
+      expect(usage.dailyLeft(_marker)!.share, closeTo(0.999, 1e-9));
 
-      final ModelResponse response = await client.requestJson(
-        _request(),
-        models: <String>['gemini/gemini-3.8-flash', 'nvidia/moonshotai/kimi-k3'],
-      );
-
-      expect(calls, 2);
-      expect(response.model, 'gemini/gemini-3.8-flash');
+      expect(LlmClient.tokensPerDayFrom(_groqLimit(daily: true)), (limit: 200000, used: 199500));
+      expect(LlmClient.tokensPerDayFrom(_groqLimit(daily: false)), isNull);
     });
 
-    test('a per-minute limit is waited out patiently, more often than an error is retried', () async {
-      int calls = 0;
-      final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        calls++;
-        if (calls <= 4) return _status(429, violation('GenerateRequestsPerMinutePerProjectPerModel-FreeTier'));
-        return _ok('{"marks": 2}');
-      }, settings: _settings(retries: 1));
-
-      final ModelResponse response = await client.requestJson(_request(), models: <String>['gemini/gemini-3.8-flash']);
-
-      expect(calls, 5);
-      expect(response.payload, <String, Object?>{'marks': 2});
-    });
-
-    test('the error and its wait are read from either error shape', () {
-      final ModelProvider gemini = _settings().providers.byId('gemini')!;
-      final CorrectionException error = LlmClient.errorForStatus(
-          429, violation('GenerateRequestsPerDayPerProjectPerModel-FreeTier'), const <String, String>{}, gemini, 'g');
-      expect(error.dailyQuota, isTrue);
-      expect(error.retryAfter, const Duration(seconds: 13));
+    test("the window and the wait are read from Groq's wording", () {
+      final ModelProvider groq = _settings().providers.byId(Providers.groq)!;
+      final CorrectionException minute =
+          LlmClient.errorForStatus(429, _groqLimit(daily: false), const <String, String>{}, groq, _marker);
+      expect(minute.quotaExhausted, isFalse);
+      expect(minute.retryAfter, const Duration(seconds: 4));
+      final CorrectionException day =
+          LlmClient.errorForStatus(429, _groqLimit(daily: true), const <String, String>{}, groq, _marker);
+      expect(day.dailyQuota, isTrue);
+      expect(day.retryAfter, const Duration(seconds: 433));
+      expect(LlmClient.retryAfterFrom('', const <String, String>{'retry-after': '7'}), const Duration(seconds: 7));
+      expect(LlmClient.retryAfterFrom('Please try again in 545ms.', const <String, String>{}),
+          const Duration(milliseconds: 545));
+      final CorrectionException noWait = LlmClient.errorForStatus(
+          429, '{"error":{"message":"Rate limit reached on tokens per minute (TPM). Slow down."}}',
+          const <String, String>{}, groq, _marker);
+      expect(noWait.retryAfter, isNotNull, reason: 'a minute limit is waited out');
       expect(LlmClient.messageFromErrorBody('{"error":{"message":"bad"}}'), 'bad');
       expect(LlmClient.messageFromErrorBody('<html>'), 'an error page');
-    });
-
-    test('a server on our own hardware is busy, never out of allowance', () {
-      final Providers providers = _settings().providers;
-      expect(
-        LlmClient.errorForStatus(429, '', const <String, String>{}, providers.byId('ollama')!, 'ollama/x')
-            .quotaExhausted,
-        isFalse,
-      );
-      expect(
-        LlmClient.errorForStatus(429, '', const <String, String>{}, providers.byId('nvidia')!, 'nvidia/x')
-            .quotaExhausted,
-        isTrue,
-      );
-    });
-  });
-
-  group('our own servers', () {
-    test('a stopped Kaggle tunnel is marked down and skipped next time', () async {
-      final ProviderHealth health = ProviderHealth();
-      final List<String> hosts = <String>[];
-      final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
-        hosts.add(request.url.host);
-        if (request.url.host == 'gpu.local') return _status(530, '<html>origin down</html>');
-        return _ok('{"marks": 1}');
-      }, health: health);
-      const List<String> chain = <String>['server/Qwen/Qwen3-VL-8B-Instruct', 'gemini/gemini-3.1-flash-lite'];
-
-      await client.requestJson(_request(), models: chain);
-      expect(health.isDown('server'), isTrue);
-      expect(health.statusOf('server').reason, contains('tunnel'));
-
-      hosts.clear();
-      await client.requestJson(_request(), models: chain);
-      expect(hosts, <String>['generativelanguage.googleapis.com']);
-    });
-
-    test('a model Ollama has not pulled says how to pull it', () async {
-      final LlmClient client = _client(
-        (http.BaseRequest request, Map<String, dynamic> body) async =>
-            _status(404, '{"error":{"message":"model not found"}}'),
-      );
-      await expectLater(
-        client.requestJson(_request(), models: <String>['ollama/qwen3-vl:8b']),
-        throwsA(isA<CorrectionException>()
-            .having((CorrectionException e) => e.modelUnavailable, 'modelUnavailable', isTrue)
-            .having((CorrectionException e) => e.message, 'message', contains('ollama pull qwen3-vl:8b'))),
-      );
     });
   });
 
@@ -481,25 +352,22 @@ void main() {
       return calls == 1 ? _status(503, 'busy') : _ok('{"marks": 1}');
     }, usage: usage, settings: _settings(retries: 1));
 
-    await client.requestJson(_request(), models: <String>['gemini/gemini-3.8-flash']);
+    await client.requestJson(_request(), models: <String>[_marker]);
 
-    expect(usage.today['gemini/gemini-3.8-flash']!.requests, 2);
+    expect(usage.today[_marker]!.requests, 2);
     expect(usage.recent.single.status, CallStatus.succeeded);
   });
 
-  test('a role sends to its own models', () async {
+  test('a job sends to its own models', () async {
     final List<String> asked = <String>[];
-    final AiSettings settings = _settings().copyWith(
-      roles: ModelRoles.defaults.withChain(ModelRole.reader, <String>['gemini/gemini-3.5-flash-lite']),
-    );
     final LlmClient client = _client((http.BaseRequest request, Map<String, dynamic> body) async {
       asked.add(body['model'] as String);
       return _ok('{"marks": 1}');
-    }, settings: settings);
+    });
 
-    await client.requestRole(ModelRole.reader, _request());
+    await client.requestRole(ModelRole.checker, _request());
 
-    expect(asked, <String>['gemini-3.5-flash-lite']);
+    expect(asked, <String>['qwen/qwen3.8-27b']);
   });
 
   group('Test connection', () {
@@ -508,31 +376,30 @@ void main() {
           client: MockClient((http.Request request) async => http.Response(jsonEncode(body), status)),
         );
 
-    test("finds Gemini's model under its listed name", () async {
+    test('finds the model Groq lists', () async {
       final ({bool ok, String message}) result = await answering(200, <String, Object?>{
         'data': <Object?>[
-          <String, Object?>{'id': 'models/gemini-3.1-flash-lite'},
+          <String, Object?>{'id': 'openai/gpt-oss-120b'},
         ],
-      }).check('gemini/gemini-3.1-flash-lite');
+      }).check(_marker);
       expect(result.ok, isTrue);
     });
 
-    test('says how to pull a model Ollama does not have', () async {
+    test('says when Groq does not serve it', () async {
       final ({bool ok, String message}) result = await answering(200, <String, Object?>{
         'data': <Object?>[
-          <String, Object?>{'id': 'llama3:latest'},
+          <String, Object?>{'id': 'llama-4'},
         ],
-      }).check('ollama/qwen3-vl:8b-instruct');
+      }).check(_marker);
       expect(result.ok, isFalse);
-      expect(result.message, contains('ollama pull qwen3-vl:8b-instruct'));
+      expect(result.message, contains('does not serve'));
     });
 
-    test('asks for the key a provider needs', () async {
-      final ({bool ok, String message}) result = await LlmClient(
-        () => _settings(values: const <String, String>{}),
-      ).check('nvidia/moonshotai/kimi-k3');
+    test('asks for the key', () async {
+      final ({bool ok, String message}) result =
+          await LlmClient(() => _settings(values: const <String, String>{})).check(_marker);
       expect(result.ok, isFalse);
-      expect(result.message, contains(Providers.nvidiaKeyName));
+      expect(result.message, contains(Providers.groqKeyName));
     });
   });
 }

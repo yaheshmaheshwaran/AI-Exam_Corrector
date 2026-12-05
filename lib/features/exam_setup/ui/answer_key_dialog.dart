@@ -20,7 +20,12 @@ typedef AnswerKeyReview = ({Map<String, String> edits, bool checked});
 /// cancelled. Owns its text fields' controllers, so they outlive the closing
 /// animation.
 class AnswerKeyDialog extends StatefulWidget {
-  const AnswerKeyDialog({super.key, required this.paper, this.answerKey, this.aiStatus});
+  const AnswerKeyDialog({
+    super.key,
+    required this.paper,
+    this.answerKey,
+    this.aiStatus,
+  });
 
   final QuestionPaper paper;
   final AnswerKey? answerKey;
@@ -37,7 +42,11 @@ class AnswerKeyDialog extends StatefulWidget {
   }) =>
       showAppDialog<AnswerKeyReview>(
         context: context,
-        builder: (BuildContext context) => AnswerKeyDialog(paper: paper, answerKey: key, aiStatus: aiStatus),
+        builder: (BuildContext context) => AnswerKeyDialog(
+          paper: paper,
+          answerKey: key,
+          aiStatus: aiStatus,
+        ),
       );
 
   @override
@@ -214,3 +223,4 @@ class _AnswerKeyDialogState extends State<AnswerKeyDialog> {
     );
   }
 }
+

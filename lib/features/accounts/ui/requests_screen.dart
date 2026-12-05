@@ -323,13 +323,8 @@ class _DetailState extends State<_Detail> {
     return value;
   }
 
-  /// The paper's mark step, from the standard it was marked to.
-  double get _step {
-    final String standard = _result?.standard ?? '';
-    if (standard.contains('whole marks')) return 1;
-    if (standard.contains('quarter marks')) return 0.25;
-    return 0.5;
-  }
+  /// The paper's mark step: half marks.
+  double get _step => 0.5;
 
   void _nudge(double by) {
     final double next = ((_value ?? _request.currentMarks) + by).clamp(0, _request.maximum).toDouble();

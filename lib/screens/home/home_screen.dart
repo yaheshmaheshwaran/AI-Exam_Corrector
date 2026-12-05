@@ -4,40 +4,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'package:exam_corrector/ai/model_roles.dart';
-import 'package:exam_corrector/app/observable_listenable.dart';
 import 'package:exam_corrector/core/utils/duration_format.dart';
 import 'package:exam_corrector/domain/exam_assessment.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
-import 'package:exam_corrector/domain/syllabus.dart';
 import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/models/published_result.dart';
 import 'package:exam_corrector/features/results/ui/page_inspector_screen.dart';
 import 'package:exam_corrector/features/accounts/ui/requests_screen.dart';
 import 'package:exam_corrector/features/accounts/ui/student_status_screen.dart';
-import 'package:exam_corrector/features/results/ui/question_detail_screen.dart';
 import 'package:exam_corrector/domain/processing_job.dart';
 import 'package:exam_corrector/services/export/report_exporter.dart';
 import 'package:exam_corrector/services/ui_sound.dart';
-import 'package:exam_corrector/services/syllabus/syllabus_library.dart';
 import 'package:exam_corrector/state/correction_controller.dart';
 import 'package:exam_corrector/features/exam_setup/ui/answer_key_dialog.dart';
 import 'package:exam_corrector/features/exam_setup/ui/answer_key_section.dart';
-import 'package:exam_corrector/features/marking_style/ui/moderation_chip.dart';
 import 'package:exam_corrector/marking/exam/answer_key.dart';
-import 'package:exam_corrector/features/results/ui/class_results_view.dart';
 import 'package:exam_corrector/features/exam_setup/ui/guidance_input.dart';
-import 'package:exam_corrector/features/marking_style/ui/marking_standard_dialog.dart';
 import 'package:exam_corrector/features/marking_run/ui/model_usage_indicator.dart';
+import 'package:exam_corrector/features/marking_style/ui/strictness_switch.dart';
 import 'package:exam_corrector/features/exam_setup/ui/pdf_upload.dart';
 import 'package:exam_corrector/features/marking_run/ui/processing_panel.dart';
 import 'package:exam_corrector/features/results/ui/mapping_view.dart';
-import 'package:exam_corrector/features/results/ui/results_view.dart';
 import 'package:exam_corrector/features/marking_run/marking_run.dart' show MarkingRunFeature;
 import 'package:exam_corrector/features/settings/ui/settings_dialog.dart';
-import 'package:exam_corrector/features/syllabus/ui/syllabus_library_dialog.dart';
-import 'package:exam_corrector/features/syllabus/ui/syllabus_section.dart';
 import 'package:exam_corrector/shared/ui/ui.dart';
 
 part 'publish_dialogs.dart';
@@ -48,9 +38,8 @@ part 'setup_rail.dart';
 /// it beside the rail, and a status line along the foot.
 ///
 /// Marking is the setup column beside the results. Students and Requests
-/// open beside the rail too, and so does anything opened from them — a
-/// question's evidence, the page inspector — so the rail is always there.
-/// Syllabi and Settings open as dialogs.
+/// open beside the rail too, and so does anything opened from them — the
+/// page inspector — so the rail is always there. Settings opens as a dialog.
 ///
 /// The screen owns no marking logic. It collects input, calls the controller,
 /// shows processing as it happens, and opens each question's evidence.
@@ -192,54 +181,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Publishes the whole class under one subject and exam, each script under
-  /// its own roll number.
-  Future<void> _publishClass(CorrectionController controller) async {
-    final List<MarkedScript> scripts = controller.scripts;
-    final int first = scripts.indexWhere((MarkedScript s) => s.result != null);
-    if (first < 0) return;
-    final ({String rollNo, String subjectCode, String exam}) defaults =
-        await controller.publishDefaults(scripts[first]);
-    if (!mounted) return;
-    final ({String subjectCode, String exam, Map<int, String> rollNos})? chosen =
-        await showAppDialog<({String subjectCode, String exam, Map<int, String> rollNos})>(
-      context: context,
-      builder: (BuildContext context) => _PublishClassDialog(
-        scripts: scripts,
-        subjectCode: defaults.subjectCode,
-        exam: defaults.exam,
-      ),
-    );
-    if (chosen == null) return;
-    await controller.publishClass(
-      subjectCode: chosen.subjectCode,
-      exam: chosen.exam,
-      rollNos: chosen.rollNos,
-    );
-  }
-
   Future<void> _editAnswerKey(CorrectionController controller) async {
     final AnswerKey? key = await controller.answerKey();
     final QuestionPaper? paper = controller.keyPaper;
     if (!mounted || paper == null) return;
     final ({String writer, bool checked})? ai = controller.aiKeyStatus;
-    final AnswerKeyReview? review = await AnswerKeyDialog.show(context, paper: paper, key: key, aiStatus: ai);
-    if (review != null) await controller.saveAnswerKeyEdits(review.edits, checked: ai == null ? null : review.checked);
-  }
-
-  Future<void> _editStandard(CorrectionController controller) async {
-    final ({MarkingStandard standard, bool asDefault})? chosen = await MarkingStandardDialog.show(
+    final AnswerKeyReview? review = await AnswerKeyDialog.show(
       context,
-      controller.markingStandard,
-      sections: <String>[
-        for (final QuestionSection section
-            in controller.assessment?.questionPaper.sections ?? const <QuestionSection>[])
-          section.sectionId,
-      ],
+      paper: paper,
+      key: key,
+      aiStatus: ai,
     );
-    if (chosen != null) {
-      await controller.setMarkingStandard(chosen.standard, asDefault: chosen.asDefault);
-    }
+    if (review != null) await controller.saveAnswerKeyEdits(review.edits, checked: ai == null ? null : review.checked);
   }
 
   Future<void> _showError(String message) async {
@@ -345,14 +298,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => _go(_Place.requests),
           ),
         ],
-        if (controller.hasSyllabusLibrary)
-          AppRailItem(
-            key: const Key('open-syllabi'),
-            icon: Icons.menu_book_outlined,
-            label: 'Syllabi',
-            tooltip: 'Syllabus library',
-            onPressed: () => SyllabusLibraryDialog.show(context, controller),
-          ),
       ],
       footer: <Widget>[
         AppRailItem(
@@ -381,19 +326,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _workflow(CorrectionController controller, BuildContext page) {
     final bool busy = controller.isBusy;
 
-    final List<MarkedScript> scripts = controller.scripts;
     final Widget answerSheet = PdfUpload(
-      title: controller.isClass ? "Students' answer sheets" : "Student's answer sheet",
-      hint: 'Choose the completed script — or select a '
-          "whole class's scripts at once (PDF or photo).",
+      title: "Student's answer sheet",
+      hint: 'Choose the completed script (PDF or photo).',
       document: controller.answerSheet,
-      summary: controller.isClass
-          ? '${scripts.length} answer sheets · '
-              '${scripts.where((MarkedScript s) => s.document.needsRendering).length} scanned'
-          : null,
       isLoading: controller.isChoosing && controller.answerSheet == null,
       onChoose: busy ? null : controller.chooseAnswerSheet,
-      onAdd: controller.canAddScripts ? controller.addAnswerSheets : null,
     );
 
     final Widget questionPaper = PdfUpload(
@@ -403,9 +341,6 @@ class _HomeScreenState extends State<HomeScreen> {
       document: controller.questionPaper,
       isLoading: controller.isChoosing && controller.questionPaper == null,
       onChoose: busy ? null : controller.chooseQuestionPaper,
-      footer: controller.hasSyllabusLibrary && controller.questionPaper != null
-          ? _SyllabusLine(controller: controller)
-          : null,
     );
 
     final Widget guidance = GuidanceInput(
@@ -417,39 +352,16 @@ class _HomeScreenState extends State<HomeScreen> {
       paperScheme: controller.paperScheme,
     );
 
-    final Widget? standard = !controller.hasMarkingStandards
-        ? null
-        : MarkingStandardSection(
-            standard: controller.markingStandard,
-            onLevel: busy
-                ? null
-                : (MarkingLevel level) =>
-                    controller.setMarkingStandard(controller.markingStandard.copyWith(level: level)),
-            onRules: busy ? null : () => _editStandard(controller),
-            moderation: controller.markedPaper != null
-                ? ModerationChip(
-                    applied: controller.moderation,
-                    suggested: controller.suggestedModeration,
-                    samples: controller.moderationSampleCount,
-                    agreement: controller.agreement,
-                    onApply: busy ? null : controller.applyModeration,
-                    onRemove: busy ? null : controller.removeModeration,
-                  )
-                : null,
-          );
-
-    // One line above the command: can marking start, and if not, what is
+    // One line above the command: can the run start, and if not, what is
     // still needed.
     final List<String> missing = <String>[
-      if (controller.answerSheet == null && scripts.isEmpty) 'the answer sheet',
+      if (controller.answerSheet == null) 'the answer sheet',
       if (controller.questionPaper == null) 'the question paper',
     ];
     final (String, ToneKind) readiness = controller.isProcessing
-        ? (controller.scanOnly ? 'Scanning' : 'Correction in progress', ToneKind.primary)
+        ? ('Scanning and marking', ToneKind.primary)
         : controller.canCorrect
-            ? (controller.isClass
-                ? '${scripts.length} scripts ready to mark'
-                : (controller.scanOnly ? 'Ready to scan' : 'Ready to correct'), ToneKind.success)
+            ? ('Ready to scan and mark', ToneKind.success)
             : missing.isNotEmpty
                 ? ('Needs ${missing.join(' and ')}', ToneKind.neutral)
                 : ('', ToneKind.neutral);
@@ -457,12 +369,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final Widget action = _RailAction(
       readiness: readiness.$1,
       readinessTone: readiness.$2,
-      label: controller.isClass ? 'Mark all ${scripts.length} scripts' : (controller.scanOnly ? 'Scan' : 'Correct paper'),
-      onCorrect: !controller.canCorrect
-          ? null
-          : controller.isClass
-              ? controller.markAll
-              : controller.startCorrection,
+      label: 'Scan & mark',
+      onCorrect: controller.canCorrect ? controller.startCorrection : null,
       onCancel: controller.isProcessing ? controller.cancelProcessing : null,
     );
 
@@ -473,27 +381,20 @@ class _HomeScreenState extends State<HomeScreen> {
       paperChosen: controller.questionPaper != null,
       onChoose: busy || controller.questionPaper == null || controller.isReadingKey ? null : controller.chooseAnswerKey,
       onRemove: busy || controller.isReadingKey ? null : controller.removeAnswerKey,
-      // A background run marks while the teacher checks the key: what they
-      // change is applied to the scripts it has already marked.
-      onReview: (busy && !controller.isBackgroundRun) || controller.keyPaper == null
-          ? null
-          : () => _editAnswerKey(controller),
+      onReview: busy || controller.keyPaper == null ? null : () => _editAnswerKey(controller),
       aiKey: controller.aiKeyStatus,
+      writing: controller.isWritingAiKey,
+      writer: controller.keyWriter,
+      problem: controller.aiKeyProblem,
+      onWrite: busy || controller.questionPaper == null || controller.isWritingAiKey ? null : controller.writeAiKey,
     );
 
-    // Scanning only for now: the answer key, marking standard and syllabus
-    // come back with the marking redesign. The guidance box stays — a mark
-    // scheme typed there is mapped to its questions.
-    final List<Widget> sections = <Widget>[
-      answerSheet,
-      questionPaper,
-      if (controller.scanOnly) ...<Widget>[guidance] else ...<Widget>[
-        answerKey,
-        guidance,
-        ?standard,
-        if (controller.hasSyllabusLibrary) SyllabusSection(controller: controller),
-      ],
-    ];
+    final Widget strictness = StrictnessSection(
+      selected: controller.strictness,
+      onChanged: busy ? null : controller.setStrictness,
+    );
+
+    final List<Widget> sections = <Widget>[answerSheet, questionPaper, answerKey, strictness, guidance];
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -511,8 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (stacked) {
           // Once there is something to show, it comes first: the inputs are
           // chosen by then. The command stays in reach at the foot.
-          final bool resultsFirst =
-              controller.isProcessing || controller.assessment != null || controller.showingClass;
+          final bool resultsFirst = controller.isProcessing || controller.assessment != null;
           final Widget results = Padding(
             padding: const EdgeInsets.fromLTRB(AppTheme.floatInset, 0, AppTheme.floatInset, AppTheme.floatInset),
             child: SizedBox(
@@ -583,136 +483,80 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// The results pane: processing as it happens, the class, or one script.
+  /// The results pane: the run as it happens, then the script — mapped and
+  /// marked.
   _ResultsPane _results(CorrectionController controller, BuildContext page, {required bool compact}) {
     final bool busy = controller.isBusy;
-    final List<MarkedScript> scripts = controller.scripts;
     final ExamAssessment? assessment = controller.assessment;
-    final int? position = controller.batchPosition;
-    // In a background run the class stays usable: the progress panel shows
-    // only for the script being marked, when the teacher opens it.
-    final bool watching = controller.isProcessing &&
-        (!controller.isBackgroundRun ||
-            (!controller.showingClass && (controller.currentScript?.processing ?? false)));
+    final bool watching = controller.isProcessing;
     Widget body;
     final List<Widget> actions;
     if (watching && controller.job == null) {
-      // Marking has started but nothing has been counted yet.
-      body = SkeletonRows(label: controller.scanOnly ? 'Starting to scan' : 'Starting to mark');
+      // The run has started but nothing has been counted yet.
+      body = const SkeletonRows(label: 'Starting to scan');
       actions = const <Widget>[];
-    } else if (watching && controller.job != null) {
+    } else if (watching) {
       // Only the panel follows the progress; the rest of the window waits
       // for the next stage.
       body = ListenableBuilder(
         listenable: controller.progress,
-        builder: (BuildContext context, _) => ProcessingPanel(
-          job: controller.job!,
-          scriptLabel: position == null
-              ? null
-              : 'Script $position of ${scripts.length}: '
-                  '${scripts[position - 1].document.fileName}',
-        ),
+        builder: (BuildContext context, _) => ProcessingPanel(job: controller.job!),
       );
       actions = const <Widget>[];
-    } else if (controller.showingClass) {
-      final DateTime? backAt = controller.markingBackAt;
-      body = ClassResultsView(
-        scripts: scripts,
-        onOpen: controller.openScript,
-        onRemove: busy ? null : controller.removeScript,
-        marksLookHigh: controller.classMarksLookHigh,
-        agreement: controller.agreement,
-        markingBackAt: backAt,
-        lastRun: controller.lastRun,
-      );
-      final bool anyMarked = scripts.any((MarkedScript s) => s.result != null);
-      actions = <Widget>[
-        if (controller.canPublish)
-          OutlinedButton.icon(
-            key: const Key('publish-class'),
-            onPressed: anyMarked && !busy ? () => _publishClass(controller) : null,
-            icon: const Icon(Icons.campaign_outlined, size: 16),
-            label: const Text('Publish to students'),
-          ),
-        OutlinedButton.icon(
-          onPressed: anyMarked ? controller.exportClass : null,
-          icon: const Icon(Icons.download_outlined, size: 16),
-          label: const Text('Export class…'),
-        ),
-      ];
-    } else if (controller.scanOnly && assessment != null && assessment.result == null && controller.job?.error == null) {
+    } else if (assessment != null) {
       body = MappingView(
         assessment: assessment,
+        reviews: controller.reviews,
         summary: MarkingRunFeature.mappedSummary(assessment),
         onOpenPages: () => PageInspectorScreen.open(page, assessment),
+        onRemark: controller.canCorrect ? controller.startCorrection : null,
+        strictness: controller.strictness,
+        onStrictness: busy ? null : controller.setStrictness,
       );
       actions = <Widget>[
-        if (controller.isClass)
-          TextButton.icon(
-            onPressed: controller.showClass,
-            icon: const Icon(Icons.arrow_back, size: 14),
-            label: const Text('All scripts'),
-          ),
         OutlinedButton.icon(
           key: const Key('open-pages'),
           onPressed: () => PageInspectorScreen.open(page, assessment),
           icon: const Icon(Icons.find_in_page_outlined, size: 16),
           label: const Text('Pages'),
         ),
-      ];
-    } else {
-      body = ResultsView(
-        emptyDetail: _EmptyChecklist(
-          steps: <({String label, bool done, bool optional})>[
-            (
-              label: controller.isClass ? "Choose the students' answer sheets" : "Choose the student's answer sheet",
-              done: controller.answerSheet != null || scripts.isNotEmpty,
-              optional: false,
-            ),
-            (label: 'Choose the question paper', done: controller.questionPaper != null, optional: false),
-            (label: 'Add your answer key', done: controller.teacherKey != null, optional: true),
-          ],
-          closing: controller.canCorrect
-              ? 'Everything needed is here. Press ${controller.isClass ? 'Mark all' : (controller.scanOnly ? 'Scan' : 'Correct paper')} to start.'
-              : 'Choose what is still needed in the panel on the left.',
-        ),
-        assessment: assessment,
-        reviews: controller.reviews,
-        pendingCorrections: controller.hasPendingCorrections,
-        onRemark: controller.canCorrect ? controller.startCorrection : null,
-        onOpenQuestion: (String questionId) =>
-            QuestionDetailScreen.open(page, controller, questionId),
-      );
-      actions = <Widget>[
-        if (controller.isClass)
-          TextButton.icon(
-            onPressed: controller.showClass,
-            icon: const Icon(Icons.arrow_back, size: 14),
-            label: const Text('All scripts'),
-          ),
-        if (assessment != null)
+        if (assessment.result != null) ...<Widget>[
+          const SizedBox(width: 8),
           _ResultActions(
             assessment: assessment,
             compact: compact,
             developerMode: controller.config.developerMode,
-            onExport: assessment.result == null ? null : _export,
+            onExport: _export,
             onInspect: () => PageInspectorScreen.open(page, assessment),
-            onPublish: !controller.canPublish || assessment.result == null || busy
-                ? null
-                : () => _publish(controller),
+            onPublish: !controller.canPublish || busy ? null : () => _publish(controller),
             publishBlocker: controller.currentScript == null
                 ? null
                 : controller.publishBlocker(controller.currentScript!),
           ),
+        ],
       ];
+    } else {
+      body = _Placeholder(
+        icon: Icons.fact_check_outlined,
+        message: 'The scanned and marked script will appear here.',
+        detail: _EmptyChecklist(
+          steps: <({String label, bool done, bool optional})>[
+            (label: "Choose the student's answer sheet", done: controller.answerSheet != null, optional: false),
+            (label: 'Choose the question paper', done: controller.questionPaper != null, optional: false),
+            (label: 'Add your answer key', done: controller.teacherKey != null, optional: true),
+          ],
+          closing: controller.canCorrect
+              ? 'Everything needed is here. Press Scan & mark to start.'
+              : 'Choose what is still needed in the panel on the left.',
+        ),
+      );
+      actions = const <Widget>[];
     }
 
     // What the pane shows changes with a short fade, not a jump.
     final String showing = watching
         ? (controller.job == null ? 'starting' : 'processing')
-        : controller.showingClass
-            ? 'class'
-            : 'script-${identityHashCode(assessment)}';
+        : 'script-${identityHashCode(assessment)}';
     final bool still = MediaQuery.maybeDisableAnimationsOf(page) ?? false;
     body = AnimatedSwitcher(
       duration: still ? Duration.zero : AppMotion.normal,
@@ -724,16 +568,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return _ResultsPane(
-      title: watching
-          ? (controller.scanOnly ? 'Scanning' : 'Marking')
-          : controller.showingClass
-              ? 'Class results'
-              : controller.isClass && controller.answerSheet != null
-                  ? controller.answerSheet!.fileName
-                  : 'Correction result',
-      subtitle: watching || controller.showingClass || assessment == null
-          ? null
-          : _ResultActions.summary(assessment),
+      title: watching ? 'Scanning and marking' : 'Correction result',
+      subtitle: watching || assessment == null ? null : _ResultActions.summary(assessment),
       actions: actions,
       body: body,
     );
@@ -810,5 +646,49 @@ class _PlaceObserver extends NavigatorObserver with ChangeNotifier {
       _stack.add(newRoute);
     }
     _changed();
+  }
+}
+
+/// What the results pane shows before there is anything to show.
+class _Placeholder extends StatelessWidget {
+  const _Placeholder({required this.icon, required this.message, this.detail});
+
+  final IconData icon;
+  final String message;
+  final Widget? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors c = context.colors;
+    final Widget? detail = this.detail;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.surfaceMuted,
+                  border: Border.all(color: c.border),
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                ),
+                child: Icon(icon, size: 22, color: c.textMuted),
+              ),
+              const SizedBox(height: 14),
+              Text(message, textAlign: TextAlign.center, style: context.text.titleSmall.copyWith(fontSize: 14)),
+              if (detail != null) ...<Widget>[
+                const SizedBox(height: 14),
+                detail,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

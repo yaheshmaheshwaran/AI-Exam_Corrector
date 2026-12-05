@@ -35,11 +35,116 @@ class ModelCall {
   Duration elapsed(DateTime now) => (finishedAt ?? now).difference(startedAt);
 }
 
+/// A model's limits as its provider last stated them — Groq sends them with
+/// every answer: requests a day and tokens a minute, each with how many are
+/// left.
+class ProviderLimits {
+  const ProviderLimits({
+    required this.seenAt,
+    this.requestsPerDay,
+    this.requestsLeft,
+    this.requestsReset,
+    this.tokensPerMinute,
+    this.tokensLeft,
+    this.tokensReset,
+  });
+
+  final DateTime seenAt;
+  final int? requestsPerDay;
+  final int? requestsLeft;
+
+  /// How long until the requests are all back.
+  final Duration? requestsReset;
+  final int? tokensPerMinute;
+
+  /// Tokens left in the current minute.
+  final int? tokensLeft;
+  final Duration? tokensReset;
+
+  /// Read from a response's headers (`x-ratelimit-limit-requests`, …);
+  /// null when the provider sent none.
+  static ProviderLimits? fromHeaders(Map<String, String> headers, DateTime now) {
+    int? number(String name) => int.tryParse(headers[name]?.trim() ?? '');
+    final ProviderLimits limits = ProviderLimits(
+      seenAt: now,
+      requestsPerDay: number('x-ratelimit-limit-requests'),
+      requestsLeft: number('x-ratelimit-remaining-requests'),
+      requestsReset: parseWait(headers['x-ratelimit-reset-requests']),
+      tokensPerMinute: number('x-ratelimit-limit-tokens'),
+      tokensLeft: number('x-ratelimit-remaining-tokens'),
+      tokensReset: parseWait(headers['x-ratelimit-reset-tokens']),
+    );
+    return limits.requestsPerDay == null && limits.tokensPerMinute == null ? null : limits;
+  }
+
+  /// `2m59.56s`, `7.66s`, `545ms`, `1h2m3s` as a duration.
+  static Duration? parseWait(String? text) {
+    final String value = text?.trim() ?? '';
+    if (value.isEmpty) return null;
+    final RegExpMatch? ms = RegExp(r'^([0-9.]+)ms$').firstMatch(value);
+    if (ms != null) return Duration(milliseconds: double.parse(ms.group(1)!).ceil());
+    final RegExpMatch? m = RegExp(r'^(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9.]+)s)?$').firstMatch(value);
+    if (m == null || value.isEmpty) return null;
+    final double seconds = (int.tryParse(m.group(1) ?? '') ?? 0) * 3600 +
+        (int.tryParse(m.group(2) ?? '') ?? 0) * 60 +
+        (double.tryParse(m.group(3) ?? '') ?? 0);
+    return Duration(milliseconds: (seconds * 1000).ceil());
+  }
+
+  /// The share of today's requests left, 0..1; null when not stated.
+  double? get requestsShare {
+    final int? limit = requestsPerDay;
+    final int? left = requestsLeft;
+    if (limit == null || left == null || limit <= 0) return null;
+    return (left / limit).clamp(0.0, 1.0);
+  }
+
+  JsonMap toJson() => <String, Object?>{
+        'seenAt': seenAt.toUtc().toIso8601String(),
+        'requestsPerDay': ?requestsPerDay,
+        'requestsLeft': ?requestsLeft,
+        'requestsReset': ?requestsReset?.inMilliseconds,
+        'tokensPerMinute': ?tokensPerMinute,
+        'tokensLeft': ?tokensLeft,
+        'tokensReset': ?tokensReset?.inMilliseconds,
+      };
+
+  static ProviderLimits? fromJson(JsonMap json) {
+    final DateTime? seen = DateTime.tryParse(readString(json['seenAt']) ?? '')?.toLocal();
+    if (seen == null) return null;
+    Duration? wait(Object? ms) => readInt(ms) == null ? null : Duration(milliseconds: readInt(ms)!);
+    return ProviderLimits(
+      seenAt: seen,
+      requestsPerDay: readInt(json['requestsPerDay']),
+      requestsLeft: readInt(json['requestsLeft']),
+      requestsReset: wait(json['requestsReset']),
+      tokensPerMinute: readInt(json['tokensPerMinute']),
+      tokensLeft: readInt(json['tokensLeft']),
+      tokensReset: wait(json['tokensReset']),
+    );
+  }
+}
+
+/// How much of a model's daily allowance is left, by the tighter of its
+/// limits.
+typedef DailyLeft = ({double share, String by});
+
 /// A model's use today.
 class DayUsage {
-  DayUsage({this.requests = 0, this.failures = 0, this.rateLimited = 0, this.quotaRefusals = 0, this.limit});
+  DayUsage({
+    this.requests = 0,
+    this.failures = 0,
+    this.rateLimited = 0,
+    this.quotaRefusals = 0,
+    this.limit,
+    this.tokens = 0,
+  });
 
   int requests;
+
+  /// Tokens used today: what this app sent and got back, or what the
+  /// provider said had been used, whichever is more.
+  int tokens;
   int failures;
   int rateLimited;
 
@@ -55,6 +160,7 @@ class DayUsage {
         'rateLimited': rateLimited,
         'quotaRefusals': quotaRefusals,
         'limit': ?limit,
+        if (tokens > 0) 'tokens': tokens,
       };
 
   static DayUsage fromJson(JsonMap json) => DayUsage(
@@ -63,6 +169,7 @@ class DayUsage {
         rateLimited: readInt(json['rateLimited']) ?? 0,
         quotaRefusals: readInt(json['quotaRefusals']) ?? 0,
         limit: readInt(json['limit']),
+        tokens: readInt(json['tokens']) ?? 0,
       );
 }
 
@@ -106,6 +213,13 @@ class UsageMonitor with Observable {
   final List<ModelCall> _recent = <ModelCall>[];
   final Map<String, DayUsage> _today = <String, DayUsage>{};
   final Map<String, DateTime> _exhaustedUntil = <String, DateTime>{};
+
+  /// Each model's limits as last stated, today.
+  final Map<String, ProviderLimits> _limits = <String, ProviderLimits>{};
+
+  /// Each model's daily token allowance, once the provider has named it —
+  /// it does not change from day to day, so it is kept.
+  final Map<String, int> _tokensPerDay = <String, int>{};
   String _day = '';
   int _nextId = 0;
 
@@ -142,6 +256,31 @@ class UsageMonitor with Observable {
 
   bool isExhausted(String model) => exhaustedUntil(model) != null;
 
+  /// [model]'s limits as its provider last stated them today; null before
+  /// its first answer.
+  ProviderLimits? limitsOf(String model) {
+    _rollOver();
+    return _limits[model];
+  }
+
+  /// [model]'s daily token allowance, once its provider has named it.
+  int? tokensPerDay(String model) => _tokensPerDay[model];
+
+  /// How much of [model]'s daily allowance is left: requests by what the
+  /// provider last said, tokens by what has been used against the named
+  /// allowance — whichever is tighter. Null when neither is known.
+  DailyLeft? dailyLeft(String model) {
+    _rollOver();
+    final double? requests = _limits[model]?.requestsShare;
+    final int? perDay = _tokensPerDay[model];
+    final double? tokens = perDay == null || perDay <= 0
+        ? null
+        : ((perDay - (_today[model]?.tokens ?? 0)) / perDay).clamp(0.0, 1.0).toDouble();
+    if (requests == null && tokens == null) return null;
+    if (tokens != null && (requests == null || tokens <= requests)) return (share: tokens, by: 'tokens');
+    return (share: requests!, by: 'requests');
+  }
+
   // --------------------------------------------------------------------------
   // Events, from the model client
   // --------------------------------------------------------------------------
@@ -163,6 +302,35 @@ class UsageMonitor with Observable {
     call
       ..status = CallStatus.running
       ..retryAt = null;
+    _save();
+    notifyListeners();
+  }
+
+  /// [model]'s provider stated its limits with an answer.
+  void sawLimits(String model, Map<String, String> headers) {
+    final ProviderLimits? limits = ProviderLimits.fromHeaders(headers, now);
+    if (limits == null) return;
+    _rollOver();
+    _limits[model] = limits;
+    _save();
+    notifyListeners();
+  }
+
+  /// [model] used [tokens] on one answer.
+  void usedTokens(String model, int tokens) {
+    if (tokens <= 0) return;
+    _rollOver();
+    _usage(model).tokens += tokens;
+    _save();
+    notifyListeners();
+  }
+
+  /// [model]'s provider named its daily token allowance — and, when it said,
+  /// how much of it is used.
+  void learnedTokensPerDay(String model, int perDay, {int? used}) {
+    _rollOver();
+    _tokensPerDay[model] = perDay;
+    if (used != null && used > _usage(model).tokens) _usage(model).tokens = used;
     _save();
     notifyListeners();
   }
@@ -291,6 +459,7 @@ class UsageMonitor with Observable {
     if (day == _day) return;
     _day = day;
     _today.clear();
+    _limits.clear();
   }
 
   /// Reads the saved counts, when there are any for today.
@@ -305,6 +474,14 @@ class UsageMonitor with Observable {
         for (final MapEntry<String, Object?> entry in (readMap(json['models']) ?? const <String, Object?>{}).entries) {
           if (readMap(entry.value) case final JsonMap usage) _today[entry.key] = DayUsage.fromJson(usage);
         }
+        for (final MapEntry<String, Object?> entry in (readMap(json['limits']) ?? const <String, Object?>{}).entries) {
+          if (readMap(entry.value) case final JsonMap saved) {
+            if (ProviderLimits.fromJson(saved) case final ProviderLimits limits) _limits[entry.key] = limits;
+          }
+        }
+      }
+      for (final MapEntry<String, Object?> entry in (readMap(json['tokensPerDay']) ?? const <String, Object?>{}).entries) {
+        if (readInt(entry.value) case final int perDay) _tokensPerDay[entry.key] = perDay;
       }
       for (final MapEntry<String, Object?> entry
           in (readMap(json['exhaustedUntil']) ?? const <String, Object?>{}).entries) {
@@ -338,6 +515,10 @@ class UsageMonitor with Observable {
         'exhaustedUntil': <String, Object?>{
           for (final MapEntry<String, DateTime> e in _exhaustedUntil.entries) e.key: e.value.toUtc().toIso8601String(),
         },
+        'limits': <String, Object?>{
+          for (final MapEntry<String, ProviderLimits> e in _limits.entries) e.key: e.value.toJson(),
+        },
+        'tokensPerDay': Map<String, Object?>.of(_tokensPerDay),
       });
       try {
         await target.parent.create(recursive: true);

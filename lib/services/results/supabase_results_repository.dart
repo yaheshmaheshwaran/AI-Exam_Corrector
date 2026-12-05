@@ -137,10 +137,8 @@ class SupabaseResultsRepository implements ResultsRepository, StudentDirectory {
       total: readDouble(row['total']) ?? base.total,
       maximum: readDouble(row['maximum']) ?? base.maximum,
       percentage: readDouble(row['percentage']) ?? base.percentage,
-      totalRounding: base.totalRounding,
       paperHash: base.paperHash,
       scriptHash: base.scriptHash,
-      standard: base.standard,
       sections: base.sections,
       questions: base.questions,
       pages: pages,
@@ -191,10 +189,8 @@ class SupabaseResultsRepository implements ResultsRepository, StudentDirectory {
       total: result.total,
       maximum: result.maximum,
       percentage: result.percentage,
-      totalRounding: result.totalRounding,
       paperHash: result.paperHash,
       scriptHash: result.scriptHash,
-      standard: result.standard,
       sections: result.sections,
       questions: result.questions,
       pages: kept,
@@ -480,7 +476,6 @@ class SupabaseResultsRepository implements ResultsRepository, StudentDirectory {
       openRequests: readInt(row['open_requests']) ?? 0,
       acceptedRequests: readInt(row['accepted_requests']) ?? 0,
       declinedRequests: readInt(row['declined_requests']) ?? 0,
-      badges: readInt(row['badges']) ?? 0,
     );
   }
 

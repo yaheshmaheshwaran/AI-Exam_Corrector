@@ -4,7 +4,6 @@ import 'package:exam_corrector/marking/marking_settings.dart';
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/core/utils/marks_format.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/question_label.dart';
 import 'package:exam_corrector/domain/question_paper.dart';
 import 'package:exam_corrector/marking/stage_store.dart';
@@ -175,8 +174,9 @@ class AnswerKey {
     return null;
   }
 
-  /// The right option of a multiple-choice question, when the teacher's key
-  /// gives one — or their correction is nothing but an option.
+  /// The right option of a multiple-choice question: the teacher's
+  /// correction when it is nothing but an option, else their own key's, else
+  /// the one the approved AI key names ("Select the correct option: b) …").
   String? optionFor(String questionId) {
     final String? edited = edits[questionId];
     if (edited != null && edited.trim().isNotEmpty) {
@@ -185,7 +185,12 @@ class AnswerKey {
           .firstMatch(edited);
       return only?.group(1)!.toLowerCase();
     }
-    return teacher[questionId]?.option;
+    if (teacher[questionId] case final TeacherKeyEntry own when !own.isEmpty) return own.option;
+    final AnswerKeyEntry? entry = entries[questionId];
+    if (entry == null || entry.points.length != 1) return null;
+    final RegExpMatch? named = RegExp(r'correct option\s*(?:is)?\s*:?\s*\(?\s*([a-e])\s*\)', caseSensitive: false)
+        .firstMatch(entry.points.single.criterion);
+    return named?.group(1)!.toLowerCase();
   }
 
   /// The teacher's key may state a length: "about 300 words".
@@ -213,13 +218,11 @@ class AnswerKeyTask {
   const AnswerKeyTask({
     required this.question,
     this.section,
-    this.syllabus = '',
     this.choice = '',
   });
 
   final Question question;
   final QuestionSection? section;
-  final String syllabus;
   final String choice;
 }
 
@@ -231,8 +234,6 @@ abstract class AnswerKeyEngine {
   Future<Map<String, AnswerKeyEntry>> prepare(
     List<AnswerKeyTask> tasks, {
     required String guidance,
-    required String course,
-    required MarkingStandard standard,
     StageProgress? onProgress,
     CancellationToken? cancel,
   });
@@ -240,10 +241,13 @@ abstract class AnswerKeyEngine {
 
 /// [AnswerKeyEngine] that asks the model, from the questions alone.
 class ModelAnswerKeyEngine implements AnswerKeyEngine {
-  ModelAnswerKeyEngine(this._client, this._settingsProvider);
+  ModelAnswerKeyEngine(this._client, this._settingsProvider, {this.purpose = 'answer key'});
 
   final ModelClient _client;
   final MarkingSettings Function() _settingsProvider;
+
+  /// What its requests are called where the teacher sees the AI at work.
+  final String purpose;
 
   static const String version = 'answer-key:v1';
 
@@ -264,7 +268,7 @@ For each question, write the key a fair but demanding teacher marks against:
 - diagram_expected / example_expected: whether a full answer needs them.
 - notes: anything the marker must know — alternatives to accept, common errors that earn nothing. Keep it short.
 
-When the question lists what the answer must contain ("label the nucleus, the membrane…", "any three advantages"), each listed item is its own point. When a syllabus reference is given, pitch the depth to it: it shows what the course teaches, not the answers. When the teacher's guidance covers a question, follow it.''';
+When the question lists what the answer must contain ("label the nucleus, the membrane…", "any three advantages"), each listed item is its own point. When the teacher's guidance covers a question, follow it.''';
 
   static final Map<String, Object?> schema = <String, Object?>{
     'type': 'object',
@@ -312,19 +316,8 @@ When the question lists what the answer must contain ("label the nucleus, the me
   static String buildRequest(
     List<AnswerKeyTask> tasks, {
     required String guidance,
-    required String course,
-    required MarkingStandard standard,
   }) {
     final StringBuffer out = StringBuffer();
-    if (course.trim().isNotEmpty) {
-      out
-        ..writeln('COURSE: ${course.trim()}')
-        ..writeln();
-    }
-    out.writeln('MARKING STANDARD: ${standard.level.label} — ${standard.level.description}');
-    if (standard.collegeRules.trim().isNotEmpty) {
-      out.writeln('COLLEGE RULES: ${standard.collegeRules.trim()}');
-    }
     if (guidance.trim().isNotEmpty) {
       out
         ..writeln("TEACHER'S MARKING GUIDANCE:")
@@ -338,9 +331,6 @@ When the question lists what the answer must contain ("label the nucleus, the me
       out.writeln('Question: ${q.questionText.trim().isEmpty ? '(wording not printed)' : q.questionText.trim()}');
       out.writeln('Maximum marks: ${formatMarks(q.maximumMarks ?? 0)}');
       if (task.choice.isNotEmpty) out.writeln('One alternative of a choice: ${task.choice}.');
-      if (task.syllabus.trim().isNotEmpty) {
-        out.writeln('Syllabus reference (not an answer key): ${task.syllabus.trim()}');
-      }
       out.writeln();
     }
     out.writeln('TASK: Write the answer key for every question above. Set question_id '
@@ -352,8 +342,6 @@ When the question lists what the answer must contain ("label the nucleus, the me
   Future<Map<String, AnswerKeyEntry>> prepare(
     List<AnswerKeyTask> tasks, {
     required String guidance,
-    required String course,
-    required MarkingStandard standard,
     StageProgress? onProgress,
     CancellationToken? cancel,
   }) async {
@@ -367,7 +355,7 @@ When the question lists what the answer must contain ("label the nucleus, the me
       cancel?.throwIfCancelled();
       final List<AnswerKeyTask> chunk = tasks.sublist(start, (start + perRequest).clamp(0, tasks.length));
       onProgress?.call('Preparing the answer key…', start / tasks.length);
-      keys.addAll(await _prepareSplitting(chunk, config, guidance: guidance, course: course, standard: standard, cancel: cancel));
+      keys.addAll(await _prepareSplitting(chunk, config, guidance: guidance, cancel: cancel));
     }
     return keys;
   }
@@ -376,17 +364,15 @@ When the question lists what the answer must contain ("label the nucleus, the me
     List<AnswerKeyTask> chunk,
     MarkingSettings config, {
     required String guidance,
-    required String course,
-    required MarkingStandard standard,
     CancellationToken? cancel,
   }) async {
     try {
       final ModelResponse response = await _client.requestJson(
         ModelRequest(
-          purpose: 'answer key',
+          purpose: purpose,
           systemInstruction: systemPrompt,
           parts: <ContentPart>[
-            TextPart(buildRequest(chunk, guidance: guidance, course: course, standard: standard)),
+            TextPart(buildRequest(chunk, guidance: guidance)),
           ],
           schema: schema,
           maxTokens: config.maxTokens,
@@ -403,7 +389,7 @@ When the question lists what the answer must contain ("label the nucleus, the me
       final int half = chunk.length ~/ 2;
       return <String, AnswerKeyEntry>{
         for (final List<AnswerKeyTask> part in <List<AnswerKeyTask>>[chunk.sublist(0, half), chunk.sublist(half)])
-          ...await _prepareSplitting(part, config, guidance: guidance, course: course, standard: standard, cancel: cancel),
+          ...await _prepareSplitting(part, config, guidance: guidance, cancel: cancel),
       };
     }
   }

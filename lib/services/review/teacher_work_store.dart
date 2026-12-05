@@ -65,7 +65,6 @@ class TeacherWorkStore {
 
   static const String _answerKeyKey = 'answer-key-latest';
   static const String _answerKeyEditsKey = 'answer-key-edits';
-  static const String _moderationKey = 'moderation';
   static const String _teacherKeyKey = 'teacher-key';
   static const String _answerKeyCheckedKey = 'answer-key-checked';
 
@@ -107,11 +106,15 @@ class TeacherWorkStore {
     if (!_store.enabled) await StageStore(_store.root).remove(paperHash, _teacherKeyKey);
   }
 
-  /// The teacher's marks the paper is moderated by, and the moderation in
-  /// force.
-  Future<JsonMap?> moderation(String paperHash) => _read(paperHash, _moderationKey);
+  // Named `teacher-` so clearing the cache keeps it.
+  static const String _strictnessKey = 'teacher-strictness';
 
-  Future<void> saveModeration(String paperHash, JsonMap value) => _store.write(paperHash, _moderationKey, value);
+  /// How strictly the paper is marked — `easy`, `medium`, `hard`; null when
+  /// the teacher has not chosen.
+  Future<String?> strictness(String paperHash) async => readString((await _read(paperHash, _strictnessKey))?['mode']);
+
+  Future<void> saveStrictness(String paperHash, String mode) =>
+      _store.write(paperHash, _strictnessKey, <String, Object?>{'mode': mode});
 
   /// Teacher work is read even when stage caching is turned off: it is the
   /// teacher's record, not a cache.

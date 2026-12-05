@@ -143,16 +143,32 @@ void main() {
       await tester.pump();
     }
     expect(tester.takeException(), isNull);
-    // Snaps stay closed until a card's toggle opens them.
+    // Snaps stay closed until a question's toggle opens them.
     await tester.drag(find.byType(ListView), const Offset(0, 100000));
     await tester.pumpAndSettle();
     expect(find.byType(PageSnap, skipOffstage: false), findsNothing);
+    // A question opens in place; its snaps open from there.
+    await tester.tap(find.byKey(const ValueKey<String>('question-row-Q1')));
+    await tester.pumpAndSettle();
     final Finder toggle = find.byKey(const Key('snaps-toggle-Q1'));
     expect(toggle, findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.byType(PageSnap), findsNWidgets(2), reason: 'the question, and its answer on page 1');
     expect(tester.takeException(), isNull);
+
+    // The mapped answers as text (DUMP_ANSWERS=<file>), for a marking test.
+    if (Platform.environment['DUMP_ANSWERS'] case final String out when out.isNotEmpty) {
+      File(out).writeAsStringSync(const JsonEncoder.withIndent(' ').convert(<String, Object?>{
+        for (final Question q in paper.markable)
+          q.questionId: <String, Object?>{
+            'label': q.displayNumber,
+            'question': q.questionText,
+            'marks': q.maximumMarks,
+            'answer': answers[q.questionId]?.text ?? '',
+          },
+      }));
+    }
 
     // Each answer's area on each page (what its snaps show), for checking.
     for (final Question q in paper.markable) {

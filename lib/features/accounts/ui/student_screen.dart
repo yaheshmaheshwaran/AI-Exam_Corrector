@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:exam_corrector/core/errors/app_exception.dart';
 import 'package:exam_corrector/core/utils/marks_format.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/models/account.dart';
 import 'package:exam_corrector/models/correction_request.dart';
 import 'package:exam_corrector/models/published_result.dart';
 import 'package:exam_corrector/services/results/results_repository.dart';
 import 'package:exam_corrector/services/window_chrome.dart';
 import 'package:exam_corrector/features/results/ui/answer_view.dart';
-import 'package:exam_corrector/features/syllabus/ui/syllabus_badge.dart';
 import 'package:exam_corrector/shared/ui/text_prompt_dialog.dart';
 import 'package:exam_corrector/shared/ui/ui.dart';
 
@@ -377,7 +375,6 @@ class _ResultViewState extends State<_ResultView> {
                           .join('   ·   '),
                       style: theme.textTheme.bodySmall,
                     ),
-                  if (result.standard.isNotEmpty) Text('Marked to: ${result.standard}', style: muted),
                 ],
               ),
             ),
@@ -479,22 +476,11 @@ class _QuestionCardState extends State<_QuestionCard> {
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
-                  if (question.badge != SyllabusBadge.none) ...<Widget>[
-                    SyllabusBadgeChip(
-                      badge: question.badge,
-                      bonus: question.bonus,
-                      tooltip: question.bonus > 0
-                          ? 'Your answer covers what the syllabus teaches here: '
-                              '+${formatMarks(question.bonus)} bonus, included in your marks.'
-                          : 'Your answer covers what the syllabus teaches here.',
-                    ),
-                    const SizedBox(width: 8),
-                  ],
                   Text(
                     '${formatMarks(question.marks)} / ${formatMarks(question.maximum)}',
                     key: ValueKey<String>('student-marks-${question.questionId}'),
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: question.badge == SyllabusBadge.none ? context.colors.primary : context.colors.bonus,
+                      color: context.colors.primary,
                     ),
                   ),
                 ],

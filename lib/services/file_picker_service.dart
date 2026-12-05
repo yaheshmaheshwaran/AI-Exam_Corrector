@@ -41,26 +41,6 @@ class FilePickerService {
     return file?.path;
   }
 
-  /// Several scripts at once — a class set. Empty if the teacher cancelled.
-  Future<List<String>> pickDocuments() async {
-    final List<XFile> files = await openFiles(
-      acceptedTypeGroups: const <XTypeGroup>[_documentGroup],
-      confirmButtonText: 'Select',
-    );
-    return <String>[for (final XFile file in files) file.path];
-  }
-
-  /// A course syllabus as the college published it: a PDF with text, a
-  /// PowerPoint deck, a Word document, or a text file.
-  Future<String?> pickSyllabus() async {
-    final XFile? file = await openFile(
-      acceptedTypeGroups: const <XTypeGroup>[
-        XTypeGroup(label: 'Syllabus', extensions: <String>['pdf', 'pptx', 'docx', 'txt', 'md']),
-      ],
-    );
-    return file?.path;
-  }
-
   /// The teacher's own answer key, typed: a PDF with text, a Word document,
   /// or a text file.
   Future<String?> pickAnswerKey() async {

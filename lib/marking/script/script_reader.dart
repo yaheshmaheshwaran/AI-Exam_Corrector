@@ -7,7 +7,7 @@ import 'package:exam_corrector/domain/json_read.dart';
 
 /// Stage 3 of the pipeline: an answer sheet's pages read into regions and
 /// evidence. The OCR server's reader (`lib/scanning/ocr_page_reader.dart`)
-/// is the one in use; the Gemini page reader stays until it is deleted.
+/// is the one in use.
 abstract class ScriptReader {
   /// Changes whenever what [read] returns would change, so a cached readout
   /// from another reader or version is never reused.

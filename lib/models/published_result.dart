@@ -2,7 +2,6 @@ import 'package:exam_corrector/domain/exam_assessment.dart';
 import 'package:exam_corrector/domain/exam_document.dart';
 import 'package:exam_corrector/domain/page_region.dart';
 import 'package:exam_corrector/domain/json_read.dart';
-import 'package:exam_corrector/domain/marking_standard.dart';
 import 'package:exam_corrector/domain/teacher_review.dart';
 import 'package:exam_corrector/models/correction_result.dart';
 import 'package:exam_corrector/models/question_result.dart';
@@ -75,16 +74,9 @@ class PublishedQuestion {
     this.questionText = '',
     this.answerText = '',
     this.answerBoxes = const <AnswerBox>[],
-    this.badge = SyllabusBadge.none,
-    this.bonus = 0,
   });
 
   final String number;
-
-  /// The syllabus badge the answer earned, and the bonus mark that came
-  /// with it (already inside [marks]).
-  final SyllabusBadge badge;
-  final double bonus;
 
   /// What the paper asked.
   final String questionText;
@@ -130,14 +122,10 @@ class PublishedQuestion {
         questionText: questionText,
         answerText: answerText,
         answerBoxes: answerBoxes,
-        badge: badge,
-        bonus: bonus,
       );
 
   JsonMap toJson() => <String, Object?>{
         'number': number,
-        if (badge != SyllabusBadge.none) 'badge': badge.name,
-        if (bonus > 0) 'bonus': bonus,
         'questionId': questionId,
         'section': ?section,
         'aiMarks': ?aiMarks,
@@ -167,8 +155,6 @@ class PublishedQuestion {
       questionText: readRawString(json['questionText']) ?? '',
       answerText: readRawString(json['answerText']) ?? '',
       answerBoxes: readObjects(json['answerBoxes'], AnswerBox.fromJson),
-      badge: readEnum(SyllabusBadge.values, json['badge'], SyllabusBadge.none),
-      bonus: readDouble(json['bonus']) ?? 0,
     );
   }
 }
@@ -223,10 +209,8 @@ class PublishedResult {
     this.rollNo = '',
     this.subjectCode = '',
     this.exam = '',
-    this.totalRounding = TotalRounding.none,
     this.paperHash = '',
     this.scriptHash = '',
-    this.standard = '',
     this.sections = const <PublishedSection>[],
     this.questions = const <PublishedQuestion>[],
     this.pages = const <PublishedPage>[],
@@ -262,9 +246,6 @@ class PublishedResult {
   /// Which exam: "CAT 1", "Model exam".
   final String exam;
 
-  /// How the college rounds the total, so it can be worked out again when a
-  /// mark changes.
-  final TotalRounding totalRounding;
   final String paperHash;
   final String scriptHash;
 
@@ -278,9 +259,6 @@ class PublishedResult {
   final double total;
   final double maximum;
   final double percentage;
-
-  /// The marking standard, in one line.
-  final String standard;
   final List<PublishedSection> sections;
   final List<PublishedQuestion> questions;
 
@@ -308,10 +286,8 @@ class PublishedResult {
       total: reviews.finalTotal(result),
       maximum: result.maximumTotalMarks,
       percentage: reviews.finalPercentage(result),
-      totalRounding: result.totalRounding,
       paperHash: assessment.questionPaper.documentId,
       scriptHash: assessment.answerSheet.documentId,
-      standard: result.standard,
       sections: <PublishedSection>[
         for (final SectionTotal section in SectionTotal.of(result, reviews, assessment.questionPaper))
           PublishedSection(
@@ -333,8 +309,6 @@ class PublishedResult {
             explanation: q.evaluation,
             comment: reviews[q.questionId]?.comment ?? '',
             counted: q.counted,
-            badge: q.syllabusBadge,
-            bonus: q.syllabusAward?.bonus ?? 0,
             questionText: assessment.questionPaper.byId(q.questionId)?.questionText ?? q.questionText,
             answerText: assessment.answers[q.questionId]?.text ?? '',
             answerBoxes: <AnswerBox>[
@@ -382,16 +356,14 @@ class PublishedResult {
 
   /// This result with one question's mark changed — by an accepted
   /// correction — and every total worked out again: OR alternatives that do
-  /// not count stay out, and the college's rounding applies.
+  /// not count stay out.
   PublishedResult withMark(String questionId, double marks, {String? comment}) {
     final List<PublishedQuestion> changed = <PublishedQuestion>[
       for (final PublishedQuestion q in questions)
         q.questionId == questionId ? q.copyWith(marks: marks, comment: comment) : q,
     ];
     final Iterable<PublishedQuestion> counted = changed.where((PublishedQuestion q) => q.counted);
-    final double total = totalRounding.apply(
-      counted.fold<double>(0, (double sum, PublishedQuestion q) => sum + q.marks),
-    );
+    final double total = counted.fold<double>(0, (double sum, PublishedQuestion q) => sum + q.marks);
     return PublishedResult(
       id: id,
       rollNo: rollNo,
@@ -404,10 +376,8 @@ class PublishedResult {
       total: total,
       maximum: maximum,
       percentage: maximum > 0 ? total / maximum * 100 : 0,
-      totalRounding: totalRounding,
       paperHash: paperHash,
       scriptHash: scriptHash,
-      standard: standard,
       sections: <PublishedSection>[
         for (final PublishedSection s in sections)
           PublishedSection(
@@ -441,7 +411,6 @@ class PublishedResult {
         'rollNo': rollNo,
         'subjectCode': subjectCode,
         'exam': exam,
-        if (totalRounding != TotalRounding.none) 'totalRounding': totalRounding.name,
         'paperHash': paperHash,
         'scriptHash': scriptHash,
         'student': student,
@@ -451,7 +420,6 @@ class PublishedResult {
         'total': total,
         'maximum': maximum,
         'percentage': percentage,
-        if (standard.isNotEmpty) 'standard': standard,
         'sections': <JsonMap>[for (final PublishedSection s in sections) s.toJson()],
         'questions': <JsonMap>[for (final PublishedQuestion q in questions) q.toJson()],
         if (pages.isNotEmpty) 'pages': <JsonMap>[for (final PublishedPage p in pages) p.toJson()],
@@ -465,7 +433,6 @@ class PublishedResult {
       rollNo: readRawString(json['rollNo']) ?? '',
       subjectCode: readRawString(json['subjectCode']) ?? '',
       exam: readRawString(json['exam']) ?? '',
-      totalRounding: readEnum(TotalRounding.values, json['totalRounding'], TotalRounding.none),
       paperHash: readRawString(json['paperHash']) ?? '',
       scriptHash: readRawString(json['scriptHash']) ?? '',
       student: readRawString(json['student']) ?? '',
@@ -475,7 +442,6 @@ class PublishedResult {
       total: readDouble(json['total']) ?? 0,
       maximum: readDouble(json['maximum']) ?? 0,
       percentage: readDouble(json['percentage']) ?? 0,
-      standard: readRawString(json['standard']) ?? '',
       sections: readObjects(json['sections'], PublishedSection.fromJson),
       questions: readObjects(json['questions'], PublishedQuestion.fromJson),
       pages: readObjects(json['pages'], PublishedPage.fromJson),
